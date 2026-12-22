@@ -290,7 +290,7 @@ components. Actions supporting one component are disabled with a reason for mult
 Edit selected components opens a lazy, generated bulk editor with only shared visible properties.
 Mixed values are identified without replacing them until edited. Save applies all supported edits as
 one command; Cancel discards the draft. Unsupported members or locks refuse the whole change.
-Bulk-editor/Retry closure is limited to 4,700 bytes; command search to 4,500, quick-add to 3,750.
+Bulk-editor/Retry closure is limited to 4,750 bytes; command search to 4,500, quick-add to 3,750.
 
 ### Bulk planning and Data loading
 
@@ -329,3 +329,24 @@ Try the root-rule badges and inherited visibility chips in the playground at
 `http://127.0.0.1:4173/builder.html?signals&theme=material` (all five registered themes work).
 The shared `fixtures/forms/logic/build-signals.json` drives the demo, unit and browser proof.
 No Logic/map UI request is needed for these initial Build signals.
+
+## Root Logic authoring (M09c)
+
+Use the header Logic tab for root rules, searchable category filters, sentence/raw conditions,
+When/If/Then/Otherwise actions and a service-isolated test panel. Valid edits are atomic UpdateLogic
+commands; invalid drafts never change history. Generated Settings → Logic lists component-related rules
+and offers Add logic, refusing navigation until a dirty modal draft is saved or cancelled. Builder always
+registers core/logic; normal form hosts and Node validation opt in separately.
+
+The dependency map loads as a separate request immediately after interactive Logic mount. Build never
+loads either body; idle preload imports Logic/JSON without mounting or fetching the map. Loading/failure/
+Retry and lifecycle cancellation use the normal feature contract. Deploy the complete asset directory,
+including features/logic{,-retry}.js and features/map{,-retry}.js, under assetBase when configured. All
+styles use the instance nonce/token sheet. Angular strict CSP uses the AOT CLI example, rather than the
+Vite JIT development host. See the [author guide](../../apps/docs/builder-author-guide.md) for a full task,
+tester exclusions and browser/Node registration.
+
+Current M09c consumer ceilings (Brotli, ADR-0022; supersede historical checkpoint figures above):
+UI32,600 / builder-core8,300 / enabled full77,200 / no-logic form29,200 / opt-in increment7,000;
+Logic11,750 / map10,000 / Settings8,000 (planned Logic-tab allowance up to8,400 if measured) /
+bulk4,750; aggregate Logic/JSON/map28,000 and with Settings36,000. Other limits remain unchanged.

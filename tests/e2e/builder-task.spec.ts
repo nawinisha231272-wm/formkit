@@ -191,7 +191,8 @@ for (const input of ["mouse", "keyboard"] as const)
     else {
       const build = page.getByRole("tab", { name: "Build", exact: true });
       await tabTo(build, true);
-      // Logic is disabled: arrows skip it and reach Data, then Preview.
+      // M09c activates Logic: traverse Logic, Data, then Preview.
+      await page.keyboard.press("ArrowRight");
       await page.keyboard.press("ArrowRight");
       await page.keyboard.press("ArrowRight");
     }

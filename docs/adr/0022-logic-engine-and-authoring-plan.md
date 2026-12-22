@@ -1,8 +1,77 @@
 # ADR-0022 — Logic engine placement, lazy authoring and M09c allowances
 
-Status: **accepted by the owner on 2026-11-10; budget amendments accepted 2026-11-11, 2026-11-12 and 2026-11-16**
+Status: **accepted by the owner on 2026-11-10; budget amendments accepted 2026-11-11, 2026-11-12, 2026-11-16 and 2026-12-08**
 Date: 2026-11-09
 Milestone: M09c (accepted plan; implementation evidence remains pending)
+
+## Owner correctness headroom — accepted 2026-12-08
+
+The measured post-consolidation correctness build is 77,240 bytes. The owner approves an
+enabled-full gate of **77,250** for this source. Only correctness/regression fixes found during
+remaining delivery may raise that gate as needed to **77,500**, and lazy Logic as needed to
+**11,900**. Record each rise and its cause; new features may not spend this margin. All other
+ceilings remain unchanged. The measured-stage enabled-full gate is 77,250 and Logic is 11,750.
+The final pinned verify measured full 77,220, UI 32,411 and core 7,597; remaining gates passed.
+Evidence is recorded in progress.md and the M09c delivery report.
+
+## M09c latest correctness stage — full-closure STOP, 2026-12-08
+
+After the single consolidation candidate was rejected and the pre-approved fallback applied,
+retained Settings/draft/map correctness fixes measure UI**32,474/32,600**, core**7,597/8,300**,
+full**77,240/77,200 (FAIL +40)**, Logic**11,698/11,750**, map4,067/10,000, Settings7,857/8,000,
+bulk4,704/4,750, no-logic29,111/29,200 and opt-in6,362/7,000. All other lazy/aggregate gates pass.
+STOP under the owner's explicit maximum. No second consolidation campaign, ceiling increase, commit
+or push. No drift allowance or Settings8,400 allowance used. Owner decision: measured full77,250,
+or explicit narrow40-byte recovery authorization. The draft remains uncommitted; no merge/M09d.
+
+[Exact stages, source changes, test-intent disclosures, retained failures and raw evidence](../reviews/m09c-consolidation-2026-12-08.md).
+The 135 three-browser host/editor/task checks passed before the final draft/map corrections; nine
+new units pass. Latest targeted editor regressions **39 PASS** in all three browsers; full pinned verify,
+final timing/counts, images and fresh author trial still pending. Pushed5f97962's first CI succeeded
+at attempt1 (43934916546); it does not verify this draft. GitHub CLI is reauthenticated. Dev4173 runs.
+
+## Owner one-session consolidation and fallback — 2026-12-08
+
+One shared sentence-control/input/message consolidation candidate was measured and **rejected**:
+Logic11,792 (+79), full77,203 (+29), Settings8,078 (+151), bulk4,853 (+149). Existing controls,
+messages, ARIA and tests were retained; no extra deferrals were introduced. The single candidate
+reused Settings field/operator controls and primitives and shared translation helpers, but consumer
+bundling grew. It was restored wholesale; source hashes of all five touched existing editor/helper
+files exactly match the prior prototype. No further consolidation/byte-hunting pass is authorized.
+
+The retained measurement is **UI32,439/core7,554/full77,174**, Logic11,713/map4,067,
+Settings7,927/bulk4,704, no-logic29,111/opt-in6,362. Apply the owner's **pre-approved fallback**:
+Logic ceiling **11,750** and full enabled ceiling **77,200** (measured rounded up50). All other
+ceilings stay unchanged. No standing drift or Settings8,400 allowance used. Local evidence:
+`docs/reviews/m09c-consolidation-2026-12-08.md`. The size STOP is resolved; UI/browser/host/CSP/
+performance/author/visual/full verify and first-attempt CI still remain. GitHub CLI currently returns
+401 Bad credentials; do not infer remote success, rerun CI or push without full verify. M09c stays
+open; no merge or M09d.
+
+## Real-body measurement STOP — 2026-11-16
+
+The first uncommitted real editor/map prototype exceeds full77,000 by174 (77,174) and
+Logic10,000 by1,713 (11,713); map4,067 and other gates pass. No standing drift rule applies to
+new Logic source. Preserve all ceilings and stop for the owner; the focused consolidation and
+measured-stage cap options are in [the evidence report](../reviews/m09c-logic-body-budget.md).
+This records a failure, not acceptance or a changed allowance. Nothing from this draft is pushed.
+
+## Owner lazy-budget drift rules — accepted 2026-11-16
+
+The owner approves bulk editor **4,750** (measured4,707; its own source unchanged). This is an
+explicit approval, not a use of the new standing drift allowance. All initial gates remain UI32,600,
+core8,300/full77,000/no-logic29,200/increment7,000. Logic/map bodies remain10,000 each.
+
+For the rest of M09c, an unchanged lazy chunk may receive a ceiling increase **only for shared-chunk
+bundling drift**, to its measured size rounded up to50, by at most2%. Preserve source hashes and
+before/after shared closure evidence; list every use and its cause in the delivery report. Do not
+use this for own-source growth or silently compound the allowance. Settings may rise to at most
+**8,400 specifically for the planned component Logic tab**; keep the currently enforced8,000 until
+an actual measured need is recorded. Any other overage remains a STOP. No compaction campaign for
+sub200-byte gaps; ordinary feature compaction is allowed.
+
+Initial-hook size STOP is resolved. The current hook measurement is UI32,450/core7,528/full76,538,
+Settings7,913 and bulk4,707. The real editor/test/map bodies are not yet measured or delivered.
 
 ## Owner final M09c initial allowance — accepted 2026-11-16
 

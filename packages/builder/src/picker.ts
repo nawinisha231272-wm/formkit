@@ -8,6 +8,7 @@ export function picker(
   initial: string,
   change: (value: string) => void,
   element: typeof import("./types").element,
+  decorate?: (option: HTMLElement, value: string) => void,
 ) {
   const host = element(ui.document, "label", label, "ofb-picker");
   const input = element(ui.document, "input");
@@ -89,6 +90,7 @@ export function picker(
     list.replaceChildren();
     matches.forEach((choice, index) => {
       const item = element(ui.document, "div", choice.label);
+      decorate?.(item, choice.value);
       item.id = `${list.id}-${index}`;
       item.setAttribute("role", "option");
       item.setAttribute("aria-selected", String(index === active));

@@ -8,7 +8,7 @@ test("workbench modes use the live form and submission schema without remounting
   await page.goto("/builder.html");
   await expect(
     page.getByRole("tab", { name: "Logic", exact: true }),
-  ).toBeDisabled();
+  ).toBeEnabled();
   const history = await page.evaluate(
     () => window.miniBuilder.builder.getState().history.past.length,
   );

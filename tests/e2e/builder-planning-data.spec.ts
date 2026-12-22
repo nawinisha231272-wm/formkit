@@ -362,10 +362,9 @@ test("destroy cancels a pending Data mount", async ({ page }) => {
   });
   await page.goto(cold);
   await page.getByRole("tab", { name: "Data", exact: true }).click();
-  await expect(page.locator(".ofb-data-panel")).toHaveAttribute(
-    "aria-busy",
-    "true",
-  );
+  await expect(
+    page.locator(".ofb-data-panel:not(.ofb-logic-panel)"),
+  ).toHaveAttribute("aria-busy", "true");
   await page.evaluate(() => window.nestedBuilder.destroy());
   release();
   await expect(page.locator(".of-builder")).toHaveCount(0);

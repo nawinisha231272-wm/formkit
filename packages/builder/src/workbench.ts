@@ -2,12 +2,12 @@ import { builderIssues } from "./issues";
 import { icon } from "./icons";
 import { actionButton, chip, tabs } from "./primitives";
 import { element } from "./types";
-import type { UI } from "./types";
+import type { UI, LogicRequest } from "./types";
 import type { FormController } from "@ourform/renderer-dom";
 import type { FeatureLoader } from "./feature-loader";
 import { featureOutlet } from "./feature-outlet";
 
-type Mode = "build" | "data" | "preview" | "json";
+type Mode = "logic" | "build" | "data" | "preview" | "json";
 interface WorkbenchContext {
   root: Element;
   shell: HTMLElement;
@@ -147,6 +147,17 @@ export function workbench(context: WorkbenchContext) {
   dataPanel.tabIndex = -1;
   const dataOutlet = featureOutlet(dataPanel, ui, context.features);
   let dataView: { update(): void } | undefined;
+  const logicPanel = element(
+    ui.document,
+    "section",
+    "",
+    "ofb-logic-panel of-builder-chrome",
+  );
+  const logicOutlet = featureOutlet(logicPanel, ui, context.features);
+  let logicView:
+    | ReturnType<(typeof import("./features/logic"))["mountLogic"]>
+    | undefined;
+  let request: LogicRequest | undefined;
   const switchMode = (value: Mode) => {
     active = value;
     shell.dataset.ofbView = value;
@@ -155,6 +166,22 @@ export function workbench(context: WorkbenchContext) {
     previewPanel.hidden = value !== "preview";
     jsonPanel.hidden = value !== "json";
     dataPanel.hidden = value !== "data";
+    logicPanel.hidden = value !== "logic";
+    if (value === "logic") {
+      if (logicView) {
+        logicView.update(true);
+        if (request) logicView.open(request);
+        request = undefined;
+      } else
+        logicOutlet.open("logic", ({ mountLogic }) => {
+          logicView = mountLogic(logicPanel, ui, context.features);
+          if (request) logicView.open(request);
+          request = undefined;
+        });
+    } else {
+      logicOutlet.cancel();
+      logicView?.update(false);
+    }
     modeTabs.set(value);
     content.setAttribute("aria-labelledby", `${contentId}-${value}`);
     if (value === "data") {
@@ -171,7 +198,7 @@ export function workbench(context: WorkbenchContext) {
     ui.t("ofb.modes"),
     [
       { value: "build", label: ui.t("ofb.build") },
-      { value: "logic", label: ui.t("ofb.logic"), disabled: true },
+      { value: "logic", label: ui.t("ofb.logic") },
       { value: "data", label: ui.t("ofb.data") },
       { value: "preview", label: ui.t("ofb.preview") },
       { value: "json", label: ui.t("ofb.json") },
@@ -180,9 +207,6 @@ export function workbench(context: WorkbenchContext) {
     (value) => switchMode(value as Mode),
   );
   modeTabs.element.classList.add("ofb-mode-tabs");
-  modeTabs.buttons.find((b) => b.dataset.tab === "logic")!.title = ui.t(
-    "ofb.logicUnavailable",
-  );
   const contentId = `ofb-mode-${globalThis.crypto.randomUUID()}`;
   for (const b of modeTabs.buttons) {
     b.id = `${contentId}-${b.dataset.tab}`;
@@ -203,7 +227,7 @@ export function workbench(context: WorkbenchContext) {
   );
   const pane = element(ui.document, "div", "", "ofb-mode-content");
   pane.append(grid, bottom);
-  bottom.append(dataPanel);
+  bottom.append(dataPanel, logicPanel);
   content.append(pane);
   shell.prepend(header);
   shell.append(content);
@@ -236,6 +260,7 @@ export function workbench(context: WorkbenchContext) {
     issues.replaceChildren(ui.t("ofb.issues", { count }));
     content.setAttribute("aria-labelledby", `${contentId}-${active}`);
     if (active === "data") dataView?.update();
+    if (active === "logic") logicView?.update(true);
   }
   switchMode("build");
   update();
@@ -244,13 +269,21 @@ export function workbench(context: WorkbenchContext) {
   const mobile = () => {
     if (media.matches) switchMode("preview");
     for (const b of modeTabs.buttons)
-      b.disabled =
-        b.dataset.tab === "logic" ||
-        (media.matches && b.dataset.tab !== "preview");
+      b.disabled = media.matches && b.dataset.tab !== "preview";
     actions.hidden = media.matches;
     shell.toggleAttribute("data-ofb-readonly", media.matches);
   };
   media.addEventListener("change", mobile, { signal: ui.signal });
   mobile();
-  return { update, switchMode, markSaved, markSaveFailed, syncLook };
+  return {
+    update,
+    switchMode,
+    markSaved,
+    markSaveFailed,
+    syncLook,
+    showLogic(next: LogicRequest) {
+      request = next;
+      switchMode("logic");
+    },
+  };
 }

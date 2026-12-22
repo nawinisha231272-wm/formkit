@@ -174,3 +174,9 @@ state inherited from ancestors. Central checks cover rule commands, JSON replace
 Rule conditions/triggers/priority/otherwise cannot bypass the lock. Reading a locked source to drive
 an editable target remains allowed, as do unrelated actions in a mixed-target rule. Key/structure
 locks continue to permit logic edits. Locks do not modify form JSON.
+
+`componentLogicRules(compiledForm, componentId)` returns readonly original rule records that read or
+affect the component/subtree, including inherited ancestor visibility/disabled/read-only state and
+disabled rules. It uses compiled reads (including expanded object leaves), not raw-expression parsing.
+Unknown ids return an empty list; caption-only ancestor properties do not affect child fields. This
+inspection helper neither evaluates rules nor mutates form/session state.

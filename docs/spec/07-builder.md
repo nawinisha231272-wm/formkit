@@ -413,3 +413,19 @@ builder-core **8,300**, enabled builder full **76,200**, matched no-logic form *
 opt-in increment **7,000**. Preserve no-logic full 68,500, package/lazy budgets and ≤1.10 edit ratios.
 Record every actual rise and its cause; above any maximum STOP with measured options. These
 allowances cover remaining runtime work only; they do not grant later-milestone budgets.
+
+### M09c component rule inspection and editor delivery
+
+The public headless `componentLogicRules(form,id)` helper returns readonly original rules related to
+subtree reads/targets and inherited ancestor visibility/disabled/read-only actions, including disabled
+rules. Unknown ids yield an empty list. Caption-only ancestor properties do not imply child influence.
+Root Logic list/test/map use the same per-instance engine and command validation; the test panel mirrors
+trusted models/pure functions but excludes external providers, effect callbacks, custom validators and
+other root rules in private throwaway sessions. It must preserve host schema/session/history and dispose
+on completion, error or cancellation. The UI states that scope; it is not an executable-code sandbox.
+
+Valid edits publish immediately through UpdateLogic; invalid drafts have visible errors without history.
+Settings modal/Add drafts cannot be silently discarded by a Logic link. Map imports only after an
+interactive Logic mount, with its own loading/reason/Retry. Primary/Retry entries share one implementation.
+Owner fallback accepted2026-12-08: Logic11,750 and full77,200 after the single rejected consolidation pass;
+other ceilings unchanged. No new form JSON or host option is introduced by this editor delivery.

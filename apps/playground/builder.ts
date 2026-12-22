@@ -21,6 +21,7 @@ import { materialBuilderTheme } from "@ourform/builder/themes/material";
 import { defineLayout } from "@ourform/sdk";
 import { customerReference } from "./builder-fields";
 import signals from "../../fixtures/forms/logic/build-signals.json";
+import logicOnboarding from "../../fixtures/forms/logic/onboarding.json";
 import approved from "../../fixtures/forms/builder-ux/customer-onboarding.json";
 import approvedData from "../../fixtures/forms/builder-ux/customer-onboarding.data.json";
 import feedback from "../../fixtures/forms/feedback.json";
@@ -29,38 +30,40 @@ import { employeeFields } from "../vanilla-example/src/employee-fields";
 const query = new URLSearchParams(location.search);
 const schema = query.has("signals")
   ? signals
-  : query.has("empty")
-    ? { $formVersion: "1.0", id: "new-form", display: "form", components: [] }
-    : query.has("large")
-      ? {
-          $formVersion: "1.0",
-          id: "large-builder",
-          display: "form",
-          components: Array.from({ length: 500 }, (_, i) => ({
-            id: `field_${i}`,
-            type: "text",
-            key: `field${i}`,
-            label: `Field ${i + 1}`,
-          })),
-        }
-      : query.has("approved")
-        ? approved
-        : query.has("fixture")
-          ? nested
-          : query.has("locks")
-            ? {
-                ...feedback,
-                components: [
-                  ...feedback.components,
-                  {
-                    id: "cmp_comment",
-                    type: "textarea",
-                    key: "comment",
-                    label: "Comment",
-                  },
-                ],
-              }
-            : feedback;
+  : query.has("logic")
+    ? logicOnboarding
+    : query.has("empty")
+      ? { $formVersion: "1.0", id: "new-form", display: "form", components: [] }
+      : query.has("large")
+        ? {
+            $formVersion: "1.0",
+            id: "large-builder",
+            display: "form",
+            components: Array.from({ length: 500 }, (_, i) => ({
+              id: `field_${i}`,
+              type: "text",
+              key: `field${i}`,
+              label: `Field ${i + 1}`,
+            })),
+          }
+        : query.has("approved")
+          ? approved
+          : query.has("fixture")
+            ? nested
+            : query.has("locks")
+              ? {
+                  ...feedback,
+                  components: [
+                    ...feedback.components,
+                    {
+                      id: "cmp_comment",
+                      type: "textarea",
+                      key: "comment",
+                      label: "Comment",
+                    },
+                  ],
+                }
+              : feedback;
 const card = defineLayout({
   type: "acme.card",
   title: "SDK card",
@@ -140,7 +143,9 @@ const options = {
     query.get("dataPreload") === "none" ? ("none" as const) : ("idle" as const),
   ...(query.has("assetBase") ? { assetBase: query.get("assetBase")! } : {}),
   ...(query.has("styleNonce") ? { styleNonce: query.get("styleNonce")! } : {}),
-  ...(query.has("approved") ? { data: approvedData } : {}),
+  ...(query.has("approved") || query.has("logic")
+    ? { data: approvedData }
+    : {}),
   theme: query.get("theme") ?? "base",
   themeMode: query.get("mode") === "dark" ? "dark" : "light",
   chrome: {
@@ -218,6 +223,7 @@ document.getElementById("builder")!.addEventListener("of-save", () => {
     window.setTimeout(() => controller.markSaved(), 500);
 });
 if (query.has("signals")) controller.builder.select("source");
+else if (query.has("logic")) controller.builder.select("customerType");
 else if (query.has("approved")) controller.builder.select("email");
 else if (!query.has("empty") && !query.has("fixture") && !query.has("large"))
   controller.builder.select(query.has("locks") ? "cmp_name" : "cmp_rating");

@@ -1,13 +1,13 @@
 # Build a nested form with the OurForm builder
 
-This guide uses the M09b branch and public UI/API only. The builder runs in your application;
+This guide uses the M09c branch and public UI/API only. The builder runs in your application;
 it does not send forms or answers to a service. The playground's custom Customer reference field
 is a normal SDK registration, with no component-specific builder UI.
 
 ## Start from a clean checkout
 
 ```sh
-git clone --branch m09b-builder-ux https://github.com/nawinisha231272-wm/formkit.git
+git clone --branch m09c-logic-rules https://github.com/nawinisha231272-wm/formkit.git
 cd formkit
 npx --yes --package=node@22.22.3 --package=pnpm@10.10.0 pnpm install --frozen-lockfile
 npx --yes --package=node@22.22.3 --package=pnpm@10.10.0 pnpm build
@@ -134,6 +134,8 @@ capture only the outer viewport; capture the relevant scrolled states separately
 ```ts
 import { createBuilder } from "@ourform/builder";
 import { builtinComponents } from "@ourform/components";
+import { bootstrap4Theme } from "@ourform/themes/bootstrap4";
+import { bootstrap4BuilderTheme } from "@ourform/builder/themes/bootstrap4";
 import {
   defineField,
   stringValue,
@@ -175,6 +177,8 @@ const builder = createBuilder(
   },
   {
     fields: [...builtinComponents, reference],
+    themes: [bootstrap4Theme],
+    builderThemes: [bootstrap4BuilderTheme],
     theme: "bootstrap4",
     chrome: { theme: "match-form", density: "comfortable" },
     onSchemaChange: ({ definition, patch }) => console.log(definition, patch),
@@ -184,8 +188,9 @@ const builder = createBuilder(
 
 Use an empty, caller-owned mount; call `builder.destroy()` when it is removed. A builder title makes
 registered components available in the palette. Headless slot declarations make SDK layouts drop
-targets automatically. Theme packages export form themes and builderTheme descriptors; the browser
-presets include Base/Neutral, Bootstrap 4, Bootstrap 5, Tailwind and Material. Pin chrome independently
+targets automatically. Register form themes from `@ourform/themes/<name>` and matching builder recipes from
+`@ourform/builder/themes/<name>` explicitly on each instance. The playground registers all five;
+applications pay for only the themes they register. Neutral chrome needs no additional recipe. Pin chrome independently
 with `chrome.theme`, or supply custom `builderThemes` using `defineBuilderTheme`. See [the builder README](../../packages/builder/README.md)
 for locks, filtered palettes, hidden editor groups/properties, icon overrides and host events.
 
@@ -222,3 +227,79 @@ the latter remains required in M11. A trial does not approve implementation scre
 The form selector is **Theme**. Keyboard destination and wrap controls are inside More, not the main
 inspector. Static Read-only/Disabled and Tooltip/Prefix/Suffix are generated Display properties;
 Description is visible help, while Tooltip is a hover title.
+
+## Author a Business customers root rule (M09c)
+
+Start with `http://127.0.0.1:4173/builder.html?approved` at a desktop width. This has the
+ready-made onboarding fields and a legacy Company-details visibility condition, but no root rules.
+For a completed example and compiled graph use `?logic`; start the exercise from `?approved` so
+you author the rule yourself. `?signals` is a smaller example. None of these pages stores form data
+remotely. Save your exported JSON outside the checkout before refreshing the page.
+
+1. Choose the header **Logic** tab, then **New rule**. Set **Rule name** to **Business customers**.
+   Valid changes apply immediately, one builder command per edit; there is no separate Apply/Save
+   for a rule. Header Save still asks your application to persist the whole definition.
+2. In **When**, keep **A field changes**. Remove the initial **Full name** trigger, then use
+   **Add trigger field** to choose **Customer type**. Pickers accept a typed filter, arrows and Enter;
+   merely typing without selecting leaves the current choice unchanged. With no explicit trigger
+   fields, the condition reads trigger the rule.
+3. In **If**, choose **Add condition**. Choose **Customer type · equals · Business**. Radio/Select
+   values use their configured options; Number comparisons use numeric inputs/operators. Add condition
+   or Add group builds nested All/Any groups. The optional **Write as expression** view edits the same
+   condition. **is one of** saves OR-of-equality expressions, never an executable string or literal list.
+4. In **Then**, choose **Add action** three times and configure these rows. Each action has an
+   **Action** picker and a **Component** picker. An intermediate incomplete row may show a diagnostic;
+   finish its required selections to commit it. Nothing invalid enters schema or history.
+
+   | Action    | Component       | Remaining settings                                            |
+   | --------- | --------------- | ------------------------------------------------------------- |
+   | Show      | Company details | None                                                          |
+   | Require   | Tax ID          | None                                                          |
+   | Set value | Order reference | Value source: Literal value; Value type: Text; Value: company |
+
+   When changing an action kind, choose an eligible target if the previous one is no longer offered.
+   Set property lists only trusted model capabilities. Values may be typed scalar literals, another
+   field's value or a compact expression. Registered functions are trusted application code; form JSON
+   cannot contain JavaScript. The function argument editor contains JSON expressions, not code.
+
+5. Keep **Otherwise → Revert this rule's contributions**. Set values remain user-editable; revert
+   clears a rule-set value only if the user has not subsequently edited it. State actions are derived
+   continuously; calculations/submit assignments follow the authoritative browser/Node contract.
+6. Use **Test this rule**. Enter `{"customerType":"business"}` in **Sample values (field ids to
+   JSON values)** and choose **Run test**. These are stable component ids (inspect the canvas name tag
+   or JSON view), not labels, keys or dotted data paths. The test runs only the selected rule plus legacy
+   formulas in a disposable session. Expect Tax ID required and Order reference = company. Ordinary
+   required-field errors from empty samples can also appear. The original form, preview values,
+   selection and history remain unchanged; external services, other root rules, custom validators
+   and effect callbacks are excluded. Pure functions and value adapters are trusted code, not a JS VM.
+7. The **Dependency map** appears automatically after the editor is interactive. Reads → rule →
+   action targets are compiler metadata. Disabled/unfinished rules remain inspectable. Expand
+   **Compiled value edges** for exact data dependencies and **Legacy expression dependencies** for
+   existing formulas/conditions. Clicking a rule opens it; clicking a field opens its Settings.
+   Compile errors name cycles and invalid references; warnings show conflicting contributions.
+8. Switch to **Preview**, select **Business** for Customer type and check Company details/Tax ID and
+   Order reference. Change to Individual and confirm the state reverts. Try Undo/Redo in Logic, enable/
+   disable, Duplicate rule, Move rule up/down and Delete rule. Action handles support pointer drag
+   and Alt+Up/Down. Rule search and category filters do not change the saved definition.
+9. Switch to **Build**. Customer type shows its Controls count; conditional components show an info
+   chip. Open a field's Settings → Logic for related rules and **Add logic**. Save or cancel a dirty
+   modal draft before navigating: the link refuses to discard it. Drawer edits are already live.
+
+Invalid expressions remain local with an explanation. Undo/Redo or an external edit can invalidate a
+local draft; reload it before overwriting a changed rule. Root logic is saved under `logic` and references
+stable component ids. Builder setup registers the opt-in runtime automatically. Ordinary form hosts
+and customer Node validation must explicitly register `createLogic()` from `@ourform/core/logic`;
+otherwise a definition containing `logic` returns `missing-logic`.
+
+### Self-hosted lazy assets and CSP
+
+Logic UI and the dependency map are separate entries. Build loads neither; `preload: "idle"` imports
+Logic/JSON but never the map. Opening Logic requests the map separately only after the editor mounts.
+A failed request shows its reason and Retry without blocking editing. Leaving the mode or destroying
+the builder cancels stale mounts; returning uses cached imports without mutating schema/history.
+
+Deploy the entire emitted builder asset directory (including retry entries), and use `assetBase` for
+its HTTP(S) directory. Use `styleNonce` with your app's CSP nonce; no eval/unsafe-eval or remote service
+is needed by the SDK. React/Vite, vanilla, Angular CLI/AOT and script-tag examples cover strict CSP.
+The Vite Angular development examples use Angular's JIT compiler; use the AOT Angular CLI example
+for a strict-CSP deployment. Registered fonts/styles/assets must be available locally for offline use.

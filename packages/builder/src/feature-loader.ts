@@ -32,8 +32,12 @@ const imports: Imports = {
     attempt === 0 ? import("./settings") : import("./features/settings-retry"),
   json: () => import("./features/json"),
   history: () => import("./features/history"),
-  logic: () => import("./features/logic"),
-  map: () => import("./features/map"),
+  logic: (attempt) =>
+    attempt === 0
+      ? import("./features/logic")
+      : import("./features/logic-retry"),
+  map: (attempt) =>
+    attempt === 0 ? import("./features/map") : import("./features/map-retry"),
   commands: (attempt) =>
     attempt === 0
       ? import("./features/commands")

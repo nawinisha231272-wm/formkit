@@ -666,6 +666,7 @@ export function createBuilderController(
     redo,
     preview: () => preview,
   });
+  ui.logic = bench.showLogic;
   function assertAlive() {
     if (destroyed) throw new Error("Builder is destroyed.");
   }

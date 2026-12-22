@@ -6,6 +6,117 @@ deviations from spec, open questions.
 
 ## Current state
 
+## M09c owner size decision — 2026-12-08
+
+The owner approved **77,250** for the measured correctness stage (77,240), resolving the
+40-byte STOP below. During remaining delivery, correctness or regression fixes alone may raise
+the enabled full closure to **77,500** and lazy Logic to **11,900**, recording each rise and
+its cause here. New features cannot use that margin. All other ceilings and the full pinned
+verify-before-push requirement remain unchanged. The enforced current gate is 77,250/11,750;
+headroom is not preemptively added to either gate. M09c remains open pending verification,
+visuals, author trial, first-attempt CI and owner review.
+
+## M09c first full delivery checkpoint — 2026-12-08
+
+Full pinned `pnpm verify` passes on the current draft (lint, build, typecheck, unit, browser,
+size and deterministic work-count gates). The final three-browser run includes 1,941 browser
+checks; work-count suite is 16/16. The size gate reports UI 32,411/32,600, builder-core
+7,597/8,300, enabled full 77,220/77,250, no-logic form 29,111/29,200, Logic 11,698/11,750
+and all remaining lazy/aggregate ceilings pass. This uses 30 bytes of the approved measured-stage
+full-closure rounding. The full log is retained in the local Git evidence directory; the exact
+gate JSON is `.git/m09c-size-after-panel-fix.json`.
+
+The run found the Data cancellation test selector also matched the hidden Logic panel. The Data
+panel now has its own class and the CSS targets both panels; the test selects the visible Data
+panel. The cancellation case passed in all three browsers, then full verify passed. Logic visual
+baselines were added for Mac and Linux (12 each: five themes plus test panes and Bootstrap 5/
+Material Settings Logic tabs). Owner visual approval, fresh author trial, current-head CI and
+delivery review remain pending.
+
+## M09c latest correctness stage — full-closure STOP, 2026-12-08
+
+After the single consolidation candidate was rejected and the pre-approved fallback applied,
+retained Settings/draft/map correctness fixes measure UI**32,474/32,600**, core**7,597/8,300**,
+full**77,240/77,200 (FAIL +40)**, Logic**11,698/11,750**, map4,067/10,000, Settings7,857/8,000,
+bulk4,704/4,750, no-logic29,111/29,200 and opt-in6,362/7,000. All other lazy/aggregate gates pass.
+STOP under the owner's explicit maximum. No second consolidation campaign, ceiling increase, commit
+or push. No drift allowance or Settings8,400 allowance used. Owner decision: measured full77,250,
+or explicit narrow40-byte recovery authorization. The draft remains uncommitted; no merge/M09d.
+
+[Exact stages, source changes, test-intent disclosures, retained failures and raw evidence](reviews/m09c-consolidation-2026-12-08.md).
+The 135 three-browser host/editor/task checks passed before the final draft/map corrections; nine
+new units pass. Latest targeted editor regressions **39 PASS** in all three browsers; full pinned verify,
+final timing/counts, images and fresh author trial still pending. Pushed5f97962's first CI succeeded
+at attempt1 (43934916546); it does not verify this draft. GitHub CLI is reauthenticated. Dev4173 runs.
+
+## Owner one-session consolidation and fallback — 2026-12-08
+
+One shared sentence-control/input/message consolidation candidate was measured and **rejected**:
+Logic11,792 (+79), full77,203 (+29), Settings8,078 (+151), bulk4,853 (+149). Existing controls,
+messages, ARIA and tests were retained; no extra deferrals were introduced. The single candidate
+reused Settings field/operator controls and primitives and shared translation helpers, but consumer
+bundling grew. It was restored wholesale; source hashes of all five touched existing editor/helper
+files exactly match the prior prototype. No further consolidation/byte-hunting pass is authorized.
+
+The retained measurement is **UI32,439/core7,554/full77,174**, Logic11,713/map4,067,
+Settings7,927/bulk4,704, no-logic29,111/opt-in6,362. Apply the owner's **pre-approved fallback**:
+Logic ceiling **11,750** and full enabled ceiling **77,200** (measured rounded up50). All other
+ceilings stay unchanged. No standing drift or Settings8,400 allowance used. Local evidence:
+`docs/reviews/m09c-consolidation-2026-12-08.md`. The size STOP is resolved; UI/browser/host/CSP/
+performance/author/visual/full verify and first-attempt CI still remain. GitHub CLI currently returns
+401 Bad credentials; do not infer remote success, rerun CI or push without full verify. M09c stays
+open; no merge or M09d.
+
+## M09c real Logic/map bodies — size STOP, 2026-11-16
+
+The approved4,750 bulk cap resolves the hook-only STOP; the repeated hook gate passes.
+The first real-body production consumer measurement is UI**32,439/32,600**, builder-core
+**7,554/8,300**, full**77,174/77,000**, no-logic**29,111/29,200**, opt-in**6,362/7,000**;
+Logic**11,713/10,000**, map**4,067/10,000**, Settings**7,927/8,000**, bulk**4,704/4,750**.
+Both aggregate lazy gates pass. STOP: full174 over and Logic1,713 over; no further feature work,
+compaction campaign, commit or push. No standing drift allowance used; Settings8,400 permission
+unused. The bodies remain uncommitted and incomplete, not shipped or accepted. Build27 tasks,
+builder typecheck and9 new targeted units pass; final browser/full verify not run on this draft.
+
+[Measured report, raw gate/build/typecheck/unit logs and source fingerprint](reviews/m09c-logic-body-budget.md).
+Owner options: focused consolidation keeping every cap (unmeasured), or measured-stage-only
+Logic11,750/full77,200. Await the explicit STOP decision; no merge/M09d. Pushed checkpoint remains
+5f9796207618312ec28853ca851db6c17a29d9a0; its first-attempt CI is separate from this prototype.
+
+## Owner lazy-budget drift rules — accepted 2026-11-16
+
+The owner approves bulk editor **4,750** (measured4,707; its own source unchanged). This is an
+explicit approval, not a use of the new standing drift allowance. All initial gates remain UI32,600,
+core8,300/full77,000/no-logic29,200/increment7,000. Logic/map bodies remain10,000 each.
+
+For the rest of M09c, an unchanged lazy chunk may receive a ceiling increase **only for shared-chunk
+bundling drift**, to its measured size rounded up to50, by at most2%. Preserve source hashes and
+before/after shared closure evidence; list every use and its cause in the delivery report. Do not
+use this for own-source growth or silently compound the allowance. Settings may rise to at most
+**8,400 specifically for the planned component Logic tab**; keep the currently enforced8,000 until
+an actual measured need is recorded. Any other overage remains a STOP. No compaction campaign for
+sub200-byte gaps; ordinary feature compaction is allowed.
+
+Initial-hook size STOP is resolved. The current hook measurement is UI32,450/core7,528/full76,538,
+Settings7,913 and bulk4,707. The real editor/test/map bodies are not yet measured or delivered.
+
+## M09c initial hooks — historical lazy STOP resolved by owner, 2026-11-16
+
+Verified Build-signals checkpoint **5f9796207618312ec28853ca851db6c17a29d9a0** is committed/pushed
+with **1,077 tested non-document files matching the index**, no missing/extra/mismatched sources.
+Its first Linux Verify is [43934916546](https://github.com/nawinisha231272-wm/formkit/actions/runs/43934916546),
+attempt1, pending; no remote result inferred.
+
+Remaining-hook prototype measures UI **32,450/32,600**, builder-core **7,528/8,300**, full
+**76,538/77,000**, no-logic **29,111/29,200**, opt-in **6,362/7,000**; Settings **7,913/8,000**.
+Only existing bulk lazy closure fails: **4,707/4,700 (+7)**; bulk source/behavior unchanged, Retry4,688.
+One ordinary direct-handler simplification does not recover it; no sub200-byte campaign follows.
+**12 targeted units +45 typecheck tasks PASS**. Logic150/map37 are measurement placeholders;
+no new-source browser/full verification, completed editor/map or shipping pass is claimed. No prototype
+commit/push. [Full measurements/retained logs/options](reviews/m09c-initial-hooks.md).
+Owner decision pending: measurement-only continuation through real bodies with4,700 before push,
+or approve4,750 bulk. All limits remain unchanged; dependent feature work stops.
+
 ## M09c Build-signals checkpoint — full pinned PASS, 2026-11-16
 
 Frozen Node22.22.3/pnpm10.10.0 `caffeinate -diu pnpm verify` exits **0**: **469 units / 78 files /
@@ -727,6 +838,8 @@ Owner follow-up (2026-11-09), cc05111 not approved to merge: preserve context-cl
   [ci-linux-baseline PR #2](https://github.com/nawinisha231272-wm/formkit/pull/2). M08 delivery PR #5 is merged; the gate closure is recorded below under the revised owner decision.
 
 ## Open questions
+
+- Resolved 2026-11-16: owner approves bulk4,750, standing ≤2% rounded50 shared-bundling drift only for unchanged lazy sources, and Settings≤8,400 for its planned component Logic tab; every use must be reported. Logic/map10,000 unchanged. [Original hook measurement](reviews/m09c-initial-hooks.md).
 
 - Resolved 2026-11-16: owner approves retained Build-signals full76,400 and final remaining M09c initial77,000; all other gates unchanged. Measure remaining hooks first; no further sub200-byte compaction campaigns. [Original failures retained](reviews/m09c-build-signals-budget.md).
 
