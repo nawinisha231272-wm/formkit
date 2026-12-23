@@ -34,14 +34,17 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: "pnpm --filter @ourform/playground preview",
-      url: "http://127.0.0.1:4174",
-      reuseExistingServer: !process.env.CI,
+      command:
+        "pnpm --filter @ourform/playground exec vite preview --host 127.0.0.1 --port 4274 --strictPort",
+      url: "http://127.0.0.1:4274",
+      reuseExistingServer:
+        !process.env.CI && !process.env.OURFORM_ISOLATE_E2E_SERVERS,
     },
     {
       command: "pnpm --filter @ourform/playground dev",
       url: "http://127.0.0.1:4173",
-      reuseExistingServer: !process.env.CI,
+      reuseExistingServer:
+        !process.env.CI && !process.env.OURFORM_ISOLATE_E2E_SERVERS,
     },
     ...[
       "vanilla-example",
@@ -52,8 +55,9 @@ export default defineConfig({
       "angular-cli-example",
     ].map((name, index) => ({
       command: `pnpm --filter @ourform/${name} dev`,
-      url: `http://127.0.0.1:${4181 + index}`,
-      reuseExistingServer: !process.env.CI,
+      url: `http://127.0.0.1:${index === 4 ? 4285 : 4181 + index}`,
+      reuseExistingServer:
+        !process.env.CI && !process.env.OURFORM_ISOLATE_E2E_SERVERS,
     })),
   ],
 });

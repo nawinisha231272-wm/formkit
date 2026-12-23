@@ -33,6 +33,44 @@ baselines were added for Mac and Linux (12 each: five themes plus test panes and
 Material Settings Logic tabs). Owner visual approval, fresh author trial, current-head CI and
 delivery review remain pending.
 
+The following docs checkpoint verify attempt failed after 1,804 passes and 137 WebKit
+`page.goto: Could not connect to the server` failures. The failure log is preserved at
+`docs/reviews/m09c-consolidation-evidence/attempt1-checkpoint-verify-webkit-server-failure.log.gz`.
+The runner had `reuseExistingServer: true` for local verification, so Playwright did not own the
+4173 process; at diagnosis no 4173 listener remained. The evidence establishes an unowned local
+server lifecycle, but not what external event ended that process. `pnpm verify` now opts into
+Playwright-owned isolated e2e servers; the config refuses reuse in that mode. The first isolated
+rerun then proved a separate collision: port 4174 was owned by a same-repository Vite preview
+PID 39262 (parent 39231), started Nov 12 and still listening; port 4185 was also occupied by
+the repository's script-tag preview PID 39470. Neither was stopped. E2e preview and script-tag
+servers now use 4274 and 4285, with direct test URLs updated. The owner demo port remains 4173.
+At the next diagnosis, `pmset` showed Low Power Mode off, idle sleep 0, and `caffeinate` holding
+sleep assertions; no sleep event is evidenced for the collision rerun. The historical 4173
+server termination cause remains unproven. Full verify must pass under this isolated lifecycle
+before the checkpoint is pushed.
+
+Resolution: the isolated rerun completed with exit 0: 478 unit tests, 1,941 browser checks and
+16 work-count checks passed; lint, build, typecheck and all size gates passed. Playwright now
+owns the 4173 test server in verify mode, and its preview/script-tag fixtures use 4274/4285 to
+avoid the two live listeners above. The 4174/4185 services were left running. `pmset` at rerun
+showed Low Power Mode off and `caffeinate` active. No test deadlines, retry counts or assertions
+changed. This proves the fixed configuration succeeds; the historical 4173 process termination
+cause remains unknown.
+
+The first push Verify run for `135a87a77c1cc6666213893b5e4ae6b738365ea` passed on attempt 1:
+[CI run 51082754300](https://github.com/nawinisha231272-wm/formkit/actions/runs/51082754300).
+The standalone paired advisory benchmark passed with 15 samples. Median edit comparisons were
+plain 100/500/1,000: 26.5/40.3, 79.5/99.6, 212.5/236.4 ms (main/branch); ratios
+0.658/0.798/0.899. The 1,000-field compile ratio was 1.155, advisory only.
+
+Author trial attempt 1: isolated session, no conversation context, clean clone at
+`135a87a77c1cc6666213893b5e4ae6b738365ea`. It passed CLI help but was **BLOCKED before first
+render** because no browser surface was available (`Browser is not available: iab`; inventory
+`[]`). This is an environment blocker and gives no product verdict; the author task was not
+evaluated. Verbatim prompt/report and the guide task are preserved in
+[attempt-1-blocked](rehearsals/m09c-logic/attempt-1-blocked/). A fresh attempt requires a
+verified browser surface before M09c can be marked READY.
+
 ## M09c latest correctness stage — full-closure STOP, 2026-12-08
 
 After the single consolidation candidate was rejected and the pre-approved fallback applied,

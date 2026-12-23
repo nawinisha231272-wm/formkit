@@ -153,7 +153,7 @@ test("property overlays update offline under strict CSP without fetching runtime
     });
   });
   await page.goto(
-    "http://127.0.0.1:4174/logic-prototype.html?properties&theme=bootstrap5",
+    "http://127.0.0.1:4274/logic-prototype.html?properties&theme=bootstrap5",
   );
   const source = page.getByRole("textbox", { name: "Source", exact: true });
   await expect(source).toBeVisible();

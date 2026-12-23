@@ -26,7 +26,7 @@ const hosts = [
   ["React", "http://127.0.0.1:4182/builder.html", "builderHost", true],
   ["Angular", "http://127.0.0.1:4183/builder.html", "builderHost", true],
   ["Angular 21", "http://127.0.0.1:4184/builder.html", "builderHost", true],
-  ["script-tag", "http://127.0.0.1:4185/", "scriptTagBuilder", false],
+  ["script-tag", "http://127.0.0.1:4285/", "scriptTagBuilder", false],
   ["Angular CLI", "http://127.0.0.1:4186/", "angularCliBuilder", false],
 ] as const;
 for (const [host, url, controllerKey, allThemes] of hosts)

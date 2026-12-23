@@ -6,7 +6,7 @@ const hosts = [
   ["Web Component", "http://127.0.0.1:4181/builder.html?element", false],
   ["React Vite", "http://127.0.0.1:4182/builder.html", false],
   ["Angular Vite", "http://127.0.0.1:4183/builder.html", false],
-  ["self-hosted script tag", "http://127.0.0.1:4185/", false],
+  ["self-hosted script tag", "http://127.0.0.1:4285/", false],
   ["Angular CLI", "http://127.0.0.1:4186/", true],
 ] as const;
 const feature = /\/features\/(settings)\.js(?:\?|$)/;

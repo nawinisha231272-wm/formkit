@@ -175,7 +175,7 @@ test("built static SSR is readable without JS and client remount replaces it wit
 }) => {
   const noJS = await browser.newContext({ javaScriptEnabled: false });
   const server = await noJS.newPage();
-  await server.goto("http://127.0.0.1:4174/onboarding.html");
+  await server.goto("http://127.0.0.1:4274/onboarding.html");
   await expect(server.getByLabel("First name", { exact: true })).toBeVisible();
   await expect(
     server.locator('fieldset[data-field-id="address-panel"] legend'),
@@ -184,7 +184,7 @@ test("built static SSR is readable without JS and client remount replaces it wit
     server.locator('[data-field-id="contact-firstName"]'),
   ).toHaveCount(1);
   await noJS.close();
-  await page.goto("http://127.0.0.1:4174/onboarding.html");
+  await page.goto("http://127.0.0.1:4274/onboarding.html");
   await page.waitForFunction(() => !!window.onboardingDemo);
   expect(await page.evaluate(() => window.onboardingDemo.replaced)).toBe(true);
   await expect(page.locator('[data-field-id="contact-firstName"]')).toHaveCount(
@@ -201,7 +201,7 @@ test("Phase 1 gate: built onboarding edits, themes, validates, submits and reset
     if (!new URL(request.url()).hostname.startsWith("127.0.0.1"))
       external.push(request.url());
   });
-  await page.goto("http://127.0.0.1:4174/onboarding.html");
+  await page.goto("http://127.0.0.1:4274/onboarding.html");
   await page.waitForFunction(() => !!window.onboardingDemo);
   await context.setOffline(true);
   await page
