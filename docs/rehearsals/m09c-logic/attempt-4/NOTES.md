@@ -48,8 +48,9 @@ After rebuilding the builder package, it passed in Chromium, Firefox and WebKit 
 the earlier correction passed 481 unit tests, 1,947 browser checks and 16/16 work-count checks,
 but predates this follow-up. The final verification result is recorded below.
 
-The final pinned `pnpm verify` after these changes passed with exit 0. It passed 482 unit tests,
+The final pinned `pnpm verify` after these changes passed with exit 0, including on exact code
+commit `c016c6a767da71a89348734993ddb8e9587582d2`. It passed 482 unit tests,
 1,947 browser tests in Chromium/Firefox/WebKit, all size gates, and 16/16 work-count checks. The
-picker regression passed in all three browsers. The deterministic run measured 500 index node
-visits in 12.8165 ms, and each bulk Delete/Move/Required case used 500 child commands, one
-publication, and one history entry. Full log: `.git/m09c-final-picker-cleanup-verify-5.log`.
+picker regression passed in all three browsers. The exact-commit run measured 500 index node
+visits in 12.6215 ms, and each bulk Delete/Move/Required case used 500 child commands, one
+publication, and one history entry. Full log: `.git/m09c-final-picker-cleanup-verify-6.log`.

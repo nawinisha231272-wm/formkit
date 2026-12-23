@@ -35,6 +35,15 @@ visited 500 nodes in 12.8165 ms; bulk Delete/Move/Required each used 500 child c
 publication, and one history entry. Advisory timings were 57.32 ms Delete, 297.18 ms Move and
 147.91 ms Required. Picker close/overlap regression passed in Chromium, Firefox, and WebKit.
 
+The exact code checkpoint `c016c6a767da71a89348734993ddb8e9587582d2` then passed the complete
+pinned verify again with exit 0 (`.git/m09c-final-picker-cleanup-verify-6.log`): 482 unit tests,
+1,947 browser tests, all package/consumer size gates, and 16/16 work-count tests. Its 500-field
+measurement was 500 index visits in 12.6215 ms; Delete/Move/Required each used 500 child commands,
+one publication and one history entry (59.18/304.61/147.82 ms advisory). It confirmed the same
+size set: UI 32,462; builder-core 7,545; full closure 77,208; no-logic 29,111; opt-in increment
+6,362; Logic 11,809; map 4,132; Settings 7,934; bulk editor 4,789 (retry 4,779), under the
+recorded gates. This is the full verification evidence for the code commit before push.
+
 ## M09c owner size decision — 2026-12-08
 
 The owner approved **77,250** for the measured correctness stage (77,240), resolving the
