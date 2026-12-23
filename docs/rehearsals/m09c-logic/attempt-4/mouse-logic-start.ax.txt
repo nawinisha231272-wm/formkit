@@ -1,0 +1,44 @@
+- main:
+  - strong: OurForm
+  - navigation "Form location":
+    - text: Forms /
+    - strong: Customer onboarding
+  - text: Draft
+  - tablist "Builder mode":
+    - tab "Build"
+    - tab "Logic" [selected]
+    - tab "Data"
+    - tab "Preview"
+    - tab "JSON"
+  - text: Theme
+  - combobox "Theme":
+    - option "Base" [selected]
+    - option "Bootstrap 4"
+    - option "Bootstrap 5"
+    - option "Tailwind"
+    - option "Material"
+  - group
+  - button "Undo" [disabled]
+  - button "Redo" [disabled]
+  - button "Issues (0)"
+  - button "Save"
+  - status
+  - tabpanel "Logic":
+    - region "Rules":
+      - heading "Rules" [level=3]
+      - text: Find a rule
+      - searchbox "Find a rule"
+      - text: Filter rules
+      - combobox "Filter rules": All rules
+      - paragraph: No rules yet. Add a rule to connect fields and actions.
+      - button "New rule"
+    - paragraph: No rules yet. Add a rule to connect fields and actions.
+    - region "Dependency map":
+      - heading "Dependency map" [level=3]
+      - paragraph: Condition and action reads → rule → targets. Exact value edges are listed separately.
+      - list
+      - group: Compiled value edges
+      - group: Legacy expression dependencies
+      - heading "Logic issues" [level=4]
+      - paragraph: No logic issues.
+  - group: Host schema-change event

@@ -1,0 +1,94 @@
+{
+  "source_export": "mouse-export.json",
+  "expectation_source": "apps/docs/builder-author-guide.md M09c action table and Customer type/Business steps",
+  "documented_rule_exact_match": true,
+  "expected_rule": {
+    "id": "business",
+    "name": "Business customers",
+    "trigger": {
+      "on": "change",
+      "refs": [
+        "customerType"
+      ]
+    },
+    "when": [
+      "eq",
+      {
+        "ref": "customerType"
+      },
+      "business"
+    ],
+    "then": [
+      {
+        "action": "show",
+        "target": "companyDetails"
+      },
+      {
+        "action": "require",
+        "target": "taxId"
+      },
+      {
+        "action": "setValue",
+        "target": "orderReference",
+        "value": "company"
+      }
+    ],
+    "otherwise": "revert"
+  },
+  "exported_rule": {
+    "id": "business",
+    "name": "Business customers",
+    "trigger": {
+      "on": "change",
+      "refs": [
+        "customerType"
+      ]
+    },
+    "when": [
+      "eq",
+      {
+        "ref": "customerType"
+      },
+      "business"
+    ],
+    "then": [
+      {
+        "action": "show",
+        "target": "companyDetails"
+      },
+      {
+        "action": "require",
+        "target": "taxId"
+      },
+      {
+        "action": "setValue",
+        "target": "orderReference",
+        "value": "company"
+      }
+    ],
+    "otherwise": "revert"
+  },
+  "additional_exported_logic": [
+    {
+      "id": "order-caption",
+      "name": "Order reference from customer",
+      "enabled": false
+    },
+    {
+      "id": "receipt-event",
+      "name": "Receipt event",
+      "enabled": "default true"
+    },
+    {
+      "id": "draft",
+      "name": "Unfinished example",
+      "enabled": false
+    }
+  ],
+  "changed_other_rule_known_from_trial_report": {
+    "id": "order-caption",
+    "change": "disabled during the attempt"
+  },
+  "full_remainder_unchanged_proven": false,
+  "reason": "No pre-trial JSON export of the ?logic starting state was retained; the trial report says the author disabled order-caption, so the full exported definition cannot be shown unchanged."
+}

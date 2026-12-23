@@ -1,0 +1,1 @@
+Clean clone at 47d5699b2a8ce79ea38007a12182df59fc7afd5c; exact initial worktree clean. Same-session author had prior attempt-3 task context, so no-context provenance is not claimed.

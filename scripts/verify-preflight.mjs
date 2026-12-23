@@ -18,6 +18,16 @@ export function verifyTestPorts({
       const rows = fallback.stdout.trim().split("\n").slice(1);
       return rows.filter((row) => row.includes(`:${port}`)).join("\n");
     }
+    const probe = spawnSync(
+      process.execPath,
+      [
+        "-e",
+        'const s=require("node:net").connect({host:"127.0.0.1",port:Number(process.argv[1])});s.setTimeout(500,()=>process.exit(2));s.once("connect",()=>process.exit(0));s.once("error",e=>process.exit(e.code==="ECONNREFUSED"?1:2));',
+        String(port),
+      ],
+      { encoding: "utf8", timeout: 1_000 },
+    );
+    if (!probe.error && probe.status === 1) return "";
     throw new Error(`Cannot identify the process using TCP port ${port}`);
   },
   log = console.log,
