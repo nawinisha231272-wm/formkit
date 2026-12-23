@@ -11,7 +11,7 @@ const entrySource =
 const limits = {
   builderUiInitial: 32_600,
   builderCoreInitial: 8_300,
-  fullInitial: 77_250,
+  fullInitial: 77_500,
   logic: 11_750,
   json: 8_000,
   map: 10_000,

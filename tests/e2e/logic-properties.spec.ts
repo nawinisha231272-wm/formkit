@@ -4,6 +4,7 @@ import { builtinComponents } from "@ourform/components";
 import { validateSubmission } from "@ourform/validation";
 import { createLogicPropertiesEngine } from "../../apps/shared/logic-properties";
 import { readFileSync } from "node:fs";
+import { e2eUrl } from "../../scripts/e2e-ports.mjs";
 const definition = JSON.parse(
   readFileSync(
     new URL("../../fixtures/forms/logic/properties.json", import.meta.url),
@@ -32,10 +33,12 @@ for (const host of [
     }) => {
       const errors: string[] = [];
       page.on("pageerror", (e) => errors.push(e.message));
-      const port = host === "React" ? 4182 : 4183;
       await page.goto(
         host === "React" || host === "Angular"
-          ? `http://127.0.0.1:${port}/?properties&theme=${theme}`
+          ? e2eUrl(
+              host === "React" ? "react" : "angular",
+              `/?properties&theme=${theme}`,
+            )
           : `/logic-prototype.html?properties&theme=${theme}`,
       );
       if (host.startsWith("Element"))
@@ -153,7 +156,7 @@ test("property overlays update offline under strict CSP without fetching runtime
     });
   });
   await page.goto(
-    "http://127.0.0.1:4274/logic-prototype.html?properties&theme=bootstrap5",
+    e2eUrl("preview", "/logic-prototype.html?properties&theme=bootstrap5"),
   );
   const source = page.getByRole("textbox", { name: "Source", exact: true });
   await expect(source).toBeVisible();

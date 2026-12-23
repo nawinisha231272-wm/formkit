@@ -1,10 +1,11 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import type {} from "../../apps/shared/logic-effects";
+import { e2eUrl } from "../../scripts/e2e-ports.mjs";
 
-for (const [host, port] of [
-  ["React", 4182],
-  ["Angular", 4183],
+for (const [host, server] of [
+  ["React", "react"],
+  ["Angular", "angular"],
 ] as const)
   for (const theme of [
     "base",
@@ -18,7 +19,7 @@ for (const [host, port] of [
     }) => {
       const errors: string[] = [];
       page.on("pageerror", (error) => errors.push(error.message));
-      await page.goto(`http://127.0.0.1:${port}/?effects&theme=${theme}`);
+      await page.goto(e2eUrl(server, `/?effects&theme=${theme}`));
       const source = page.getByRole("textbox", { name: "Source", exact: true });
       const target = page.getByRole("textbox", { name: "Target", exact: true });
       await source.fill("A");

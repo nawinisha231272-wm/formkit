@@ -1,11 +1,12 @@
 import { expect, test } from "@playwright/test";
+import { e2eUrl } from "../../scripts/e2e-ports.mjs";
 import type {} from "../../apps/vanilla-example/src/data";
 
 for (const shadow of [false, true])
   test(`form element ${shadow ? "shadow" : "light"}: registry updates preserve session, errors, focus and reconnect`, async ({
     page,
   }) => {
-    await page.goto("http://127.0.0.1:4181/");
+    await page.goto(e2eUrl("vanilla", "/"));
     await page.waitForFunction(() => !!window.hostThemes);
     const result = await page.evaluate(async (shadow) => {
       const form = document.createElement(
@@ -130,15 +131,15 @@ for (const shadow of [false, true])
     });
   });
 
-for (const [name, port] of [
-  ["React", 4182],
-  ["Angular", 4183],
-  ["Angular 21", 4184],
+for (const [name, server] of [
+  ["React", "react"],
+  ["Angular", "angular"],
+  ["Angular 21", "angular21"],
 ] as const)
   test(`${name}: changing the themes input preserves controller, field state and focus`, async ({
     page,
   }) => {
-    await page.goto(`http://127.0.0.1:${port}/`);
+    await page.goto(e2eUrl(server, "/"));
     await page.waitForFunction(() => !!window.hostDemo?.setThemes);
     await page.getByLabel("Name", { exact: true }).fill("Ada");
     const before = await page.evaluate(async () => {

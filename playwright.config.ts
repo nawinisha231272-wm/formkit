@@ -1,13 +1,15 @@
 import { defineConfig, devices, webkit } from "@playwright/test";
 import { platform, arch } from "node:os";
 import { fileURLToPath } from "node:url";
+import { e2ePorts, e2eUrl } from "./scripts/e2e-ports.mjs";
+import type { E2eServerName } from "./scripts/e2e-ports.mjs";
 export default defineConfig({
   // Bound concurrent real framework hosts without changing deadlines or assertions.
   workers: 1,
   reporter: "list",
   snapshotPathTemplate: `{testDir}/__screenshots__/${platform()}-${arch()}/{testFilePath}/{projectName}/{arg}{ext}`,
   testDir: "./tests/e2e",
-  use: { baseURL: "http://127.0.0.1:4173" },
+  use: { baseURL: e2eUrl("playground") },
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
     { name: "firefox", use: { ...devices["Desktop Firefox"] } },
@@ -34,28 +36,38 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command:
-        "pnpm --filter @ourform/playground exec vite preview --host 127.0.0.1 --port 4274 --strictPort",
-      url: "http://127.0.0.1:4274",
+      command: `pnpm --filter @ourform/playground exec vite preview --host 127.0.0.1 --port ${e2ePorts.preview} --strictPort`,
+      url: e2eUrl("preview"),
       reuseExistingServer:
         !process.env.CI && !process.env.OURFORM_ISOLATE_E2E_SERVERS,
     },
     {
-      command: "pnpm --filter @ourform/playground dev",
-      url: "http://127.0.0.1:4173",
+      command: `pnpm --filter @ourform/playground exec vite --host 127.0.0.1 --port ${e2ePorts.playground} --strictPort`,
+      url: e2eUrl("playground"),
       reuseExistingServer:
         !process.env.CI && !process.env.OURFORM_ISOLATE_E2E_SERVERS,
     },
-    ...[
-      "vanilla-example",
-      "react-example",
-      "angular-example",
-      "angular21-example",
-      "script-tag-example",
-      "angular-cli-example",
-    ].map((name, index) => ({
-      command: `pnpm --filter @ourform/${name} dev`,
-      url: `http://127.0.0.1:${index === 4 ? 4285 : 4181 + index}`,
+    ...(
+      [
+        ["vanilla-example", "vanilla", "vite"],
+        ["react-example", "react", "vite"],
+        ["angular-example", "angular", "vite"],
+        ["angular21-example", "angular21", "vite"],
+        ["script-tag-example", "scriptTag", "preview"],
+        ["angular-cli-example", "angularCli", "ng"],
+      ] as const satisfies readonly (readonly [
+        string,
+        E2eServerName,
+        "vite" | "preview" | "ng",
+      ])[]
+    ).map(([name, key, kind]) => ({
+      command:
+        kind === "vite"
+          ? `pnpm --filter @ourform/${name} exec vite --host 127.0.0.1 --port ${e2ePorts[key]} --strictPort`
+          : kind === "preview"
+            ? `pnpm --filter @ourform/${name} build && pnpm --filter @ourform/${name} exec vite preview --host 127.0.0.1 --port ${e2ePorts[key]} --strictPort`
+            : `pnpm --filter @ourform/${name} exec ng serve --host 127.0.0.1 --port ${e2ePorts[key]}`,
+      url: e2eUrl(key),
       reuseExistingServer:
         !process.env.CI && !process.env.OURFORM_ISOLATE_E2E_SERVERS,
     })),

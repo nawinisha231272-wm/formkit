@@ -1,6 +1,6 @@
 # ADR-0022 — Logic engine placement, lazy authoring and M09c allowances
 
-Status: **accepted by the owner on 2026-11-10; budget amendments accepted 2026-11-11, 2026-11-12, 2026-11-16 and 2026-12-08**
+Status: **accepted by the owner on 2026-11-10; budget amendments accepted 2026-11-11, 2026-11-12, 2026-11-16, 2026-12-08 and 2026-12-23**
 Date: 2026-11-09
 Milestone: M09c (accepted plan; implementation evidence remains pending)
 
@@ -13,6 +13,17 @@ remaining delivery may raise that gate as needed to **77,500**, and lazy Logic a
 ceilings remain unchanged. The measured-stage enabled-full gate is 77,250 and Logic is 11,750.
 The final pinned verify measured full 77,220, UI 32,411 and core 7,597; remaining gates passed.
 Evidence is recorded in progress.md and the M09c delivery report.
+
+## Owner-approved correctness correction — 2026-12-23
+
+The M09c follow-up fixes the Logic trigger helper so the default-reference hint is rendered only
+when no explicit change-trigger references are selected. The retained correctness fix measures
+the enabled full consumer at **77,254 bytes**, 4 bytes above the 77,250 measured-stage gate.
+Under the 2026-12-08 owner rule, the enforced enabled-full ceiling is therefore **77,500** for
+correctness/regression fixes only. No other size limit changes: Logic remains 11,750 (measured
+11,504), and the UI, builder-core, no-logic, opt-in increment and other lazy gates remain as set.
+The prior over-by-4 verify is retained as evidence; the increased ceiling does not waive full
+verification or any correctness check.
 
 ## M09c latest correctness stage — full-closure STOP, 2026-12-08
 

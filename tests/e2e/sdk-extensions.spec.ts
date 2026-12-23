@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { e2eUrl } from "../../scripts/e2e-ports.mjs";
 import AxeBuilder from "@axe-core/playwright";
 import type {} from "../../apps/playground/sdk-extensions";
 
@@ -238,7 +239,7 @@ test("component test kit mounts composite dependencies and read-only initial dat
 test("SDK scenario F: unchanged portable Rating in the actual Angular host", async ({
   page,
 }) => {
-  await page.goto("http://127.0.0.1:4183/");
+  await page.goto(e2eUrl("angular", "/"));
   await page.waitForFunction(() => !!window.hostDemo);
   const rating = page.getByRole("button", {
     name: "4 of 5 stars",

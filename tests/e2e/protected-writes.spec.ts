@@ -1,17 +1,21 @@
 import { test, expect } from "@playwright/test";
+import { e2eUrl } from "../../scripts/e2e-ports.mjs";
 import type {} from "../../apps/vanilla-example/src/data";
-for (const [host, port] of [
-  ["vanilla", 4181],
-  ["React", 4182],
-  ["Angular 22", 4183],
-  ["Angular 21", 4184],
+for (const [host, server] of [
+  ["vanilla", "vanilla"],
+  ["React", "react"],
+  ["Angular 22", "angular"],
+  ["Angular 21", "angular21"],
 ] as const) {
   for (const protection of ["disabled", "readOnly"] as const) {
     test(`${host}: ${protection} user write restores stored DOM value and API remains writable`, async ({
       page,
     }) => {
       await page.goto(
-        `http://127.0.0.1:${port}/?protected${protection === "readOnly" ? "&readonly" : ""}`,
+        e2eUrl(
+          server,
+          `/?protected${protection === "readOnly" ? "&readonly" : ""}`,
+        ),
       );
       await page.waitForFunction(() => !!window.hostDemo);
       const input = page.getByLabel("Name", { exact: true });
@@ -41,7 +45,7 @@ for (const [host, port] of [
   test(`${host}: schema Read-only and Disabled flags protect fields and keep API writes available`, async ({
     page,
   }) => {
-    await page.goto(`http://127.0.0.1:${port}/?protected`);
+    await page.goto(e2eUrl(server, "/?protected"));
     await page.waitForFunction(() => !!window.hostDemo);
     for (const [key, label] of [
       ["staticReadOnly", "Read-only account"],
@@ -75,7 +79,7 @@ for (const shadow of [false, true])
     test(`Web Component ${shadow ? "shadow" : "light"}: ${protection} user write restores control and API writes work`, async ({
       page,
     }) => {
-      await page.goto("http://127.0.0.1:4181/?protected");
+      await page.goto(e2eUrl("vanilla", "/?protected"));
       await page.waitForFunction(() => !!window.hostDemo);
       const result = await page.evaluate(
         ({ shadow, protection }) => {

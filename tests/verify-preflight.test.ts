@@ -1,5 +1,8 @@
 import { expect, test, vi } from "vitest";
-import { verifyPreflight } from "../scripts/verify-preflight.mjs";
+import {
+  verifyPreflight,
+  verifyTestPorts,
+} from "../scripts/verify-preflight.mjs";
 
 function probe({ lowPower = "1", protectedSleep = false } = {}) {
   const log = vi.fn();
@@ -82,4 +85,56 @@ test("unavailable power probes warn without failing or claiming Low Power Mode i
   expect(output).not.toContain("Active Low Power Mode: OFF");
   const unknown = probe({ lowPower: "" });
   expect(unknown.warnings).toContain("cannot determine Low Power Mode");
+});
+
+test("isolated E2E preflight names occupied ports and never stops their owners", () => {
+  const log = vi.fn();
+  const warn = vi.fn();
+  const findListeners = vi.fn((port: number) =>
+    port === 4711
+      ? "COMMAND PID USER NAME\nvite 123 dharanesh TCP 127.0.0.1:4711"
+      : "",
+  );
+  expect(() =>
+    verifyTestPorts({
+      ports: { playground: 4711, preview: 4712 },
+      isolated: true,
+      findListeners,
+      log,
+      warn,
+    }),
+  ).toThrow(
+    /playground=4711 is occupied[\s\S]*vite 123[\s\S]*no process was stopped/,
+  );
+  expect(findListeners).toHaveBeenCalledWith(4711);
+  expect(findListeners).toHaveBeenCalledWith(4712);
+  expect(log).toHaveBeenCalledWith(
+    "[verify preflight] test port preview=4712 is free.",
+  );
+  expect(warn).not.toHaveBeenCalled();
+});
+
+test("local preflight reports reusable existing servers as warnings", () => {
+  const log = vi.fn();
+  const warn = vi.fn();
+  verifyTestPorts({
+    ports: { playground: 4711 },
+    isolated: false,
+    findListeners: () => "vite 123 dharanesh TCP 127.0.0.1:4711",
+    log,
+    warn,
+  });
+  expect(warn.mock.calls.flat().join("\n")).toContain(
+    "Existing-server reuse is enabled for this local run.",
+  );
+});
+
+test("E2E preflight rejects duplicate port assignments before server startup", () => {
+  expect(() =>
+    verifyTestPorts({
+      ports: { playground: 4711, preview: 4711 },
+      isolated: true,
+      findListeners: () => "",
+    }),
+  ).toThrow(/playground, preview all use 4711/);
 });

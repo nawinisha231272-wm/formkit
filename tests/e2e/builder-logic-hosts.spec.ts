@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { readFileSync } from "node:fs";
+import { e2eUrl } from "../../scripts/e2e-ports.mjs";
 import type { BuilderController } from "@ourform/builder";
 import type { FormDefinition } from "@ourform/schema";
 const fixture = JSON.parse(
@@ -10,24 +11,24 @@ const fixture = JSON.parse(
   ),
 ) as FormDefinition;
 const hosts = [
-  ["DOM", "http://127.0.0.1:4181/builder.html", "builderHost", true],
+  ["DOM", e2eUrl("vanilla", "/builder.html"), "builderHost", true],
   [
     "Element light",
-    "http://127.0.0.1:4181/builder.html?element",
+    e2eUrl("vanilla", "/builder.html?element"),
     "builderHost",
     true,
   ],
   [
     "Element shadow",
-    "http://127.0.0.1:4181/builder.html?element&shadow",
+    e2eUrl("vanilla", "/builder.html?element&shadow"),
     "builderHost",
     true,
   ],
-  ["React", "http://127.0.0.1:4182/builder.html", "builderHost", true],
-  ["Angular", "http://127.0.0.1:4183/builder.html", "builderHost", true],
-  ["Angular 21", "http://127.0.0.1:4184/builder.html", "builderHost", true],
-  ["script-tag", "http://127.0.0.1:4285/", "scriptTagBuilder", false],
-  ["Angular CLI", "http://127.0.0.1:4186/", "angularCliBuilder", false],
+  ["React", e2eUrl("react", "/builder.html"), "builderHost", true],
+  ["Angular", e2eUrl("angular", "/builder.html"), "builderHost", true],
+  ["Angular 21", e2eUrl("angular21", "/builder.html"), "builderHost", true],
+  ["script-tag", e2eUrl("scriptTag", "/"), "scriptTagBuilder", false],
+  ["Angular CLI", e2eUrl("angularCli", "/"), "angularCliBuilder", false],
 ] as const;
 for (const [host, url, controllerKey, allThemes] of hosts)
   for (const theme of allThemes

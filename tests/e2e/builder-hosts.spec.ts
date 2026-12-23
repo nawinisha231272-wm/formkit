@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { test, expect } from "@playwright/test";
+import { e2eUrl } from "../../scripts/e2e-ports.mjs";
 import AxeBuilder from "@axe-core/playwright";
 import { readFileSync } from "node:fs";
 const fixture: unknown = JSON.parse(
@@ -51,12 +52,12 @@ const contact = (page: Page) =>
     .getByRole("tab", { name: "Contact", exact: true })
     .click();
 const hosts = [
-  ["DOM", "http://127.0.0.1:4181/builder.html"],
-  ["element light", "http://127.0.0.1:4181/builder.html?element"],
-  ["element shadow", "http://127.0.0.1:4181/builder.html?element&shadow"],
-  ["React", "http://127.0.0.1:4182/builder.html"],
-  ["Angular 22", "http://127.0.0.1:4183/builder.html"],
-  ["Angular 21", "http://127.0.0.1:4184/builder.html"],
+  ["DOM", e2eUrl("vanilla", "/builder.html")],
+  ["element light", e2eUrl("vanilla", "/builder.html?element")],
+  ["element shadow", e2eUrl("vanilla", "/builder.html?element&shadow")],
+  ["React", e2eUrl("react", "/builder.html")],
+  ["Angular 22", e2eUrl("angular", "/builder.html")],
+  ["Angular 21", e2eUrl("angular21", "/builder.html")],
 ] as const;
 for (const [host, url] of hosts)
   for (const theme of [

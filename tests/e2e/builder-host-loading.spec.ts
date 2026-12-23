@@ -1,13 +1,14 @@
 import { test, expect } from "@playwright/test";
+import { e2eUrl } from "../../scripts/e2e-ports.mjs";
 import type {} from "../../apps/shared/builder-types";
 
 const hosts = [
-  ["vanilla Vite", "http://127.0.0.1:4181/builder.html", false],
-  ["Web Component", "http://127.0.0.1:4181/builder.html?element", false],
-  ["React Vite", "http://127.0.0.1:4182/builder.html", false],
-  ["Angular Vite", "http://127.0.0.1:4183/builder.html", false],
-  ["self-hosted script tag", "http://127.0.0.1:4285/", false],
-  ["Angular CLI", "http://127.0.0.1:4186/", true],
+  ["vanilla Vite", e2eUrl("vanilla", "/builder.html"), false],
+  ["Web Component", e2eUrl("vanilla", "/builder.html?element"), false],
+  ["React Vite", e2eUrl("react", "/builder.html"), false],
+  ["Angular Vite", e2eUrl("angular", "/builder.html"), false],
+  ["self-hosted script tag", e2eUrl("scriptTag", "/"), false],
+  ["Angular CLI", e2eUrl("angularCli", "/"), true],
 ] as const;
 const feature = /\/features\/(settings)\.js(?:\?|$)/;
 

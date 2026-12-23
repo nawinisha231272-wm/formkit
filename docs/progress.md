@@ -12,9 +12,9 @@ The owner approved **77,250** for the measured correctness stage (77,240), resol
 40-byte STOP below. During remaining delivery, correctness or regression fixes alone may raise
 the enabled full closure to **77,500** and lazy Logic to **11,900**, recording each rise and
 its cause here. New features cannot use that margin. All other ceilings and the full pinned
-verify-before-push requirement remain unchanged. The enforced current gate is 77,250/11,750;
-headroom is not preemptively added to either gate. M09c remains open pending verification,
-visuals, author trial, first-attempt CI and owner review.
+verify-before-push requirement remain unchanged. The enforced current gate is 77,500/11,750 after
+the owner-preapproved correctness-fix rule; headroom is not preemptively added to Logic. M09c
+remains open pending the independent author trial, first-attempt CI and owner review.
 
 ## M09c first full delivery checkpoint — 2026-12-08
 
@@ -3592,3 +3592,55 @@ focus from Derived to Source, so it counted Derived blur plus the edit (2 patche
 subscribing; the assertion remains exactly one patch for one edit. No expected count or product behavior
 was relaxed. The earlier 18-pass/3-fail log is retained. Combined calculation tests additionally cover
 the owner's active/inactive/override/forgery cases in Node and the three browsers.
+
+## M09c local server lifecycle and author exercise — 2026-12-23
+
+The pushed checkpoint `7eb5f98582eb3be6174c4e17830d05cd0d3aa1fd` is under first-attempt CI:
+[Verify run 51367755972](https://github.com/nawinisha231272-wm/formkit/actions/runs/51367755972), attempt 1.
+The prior full pinned verification on that checkpoint passed 478 unit tests, 1,941 browser checks
+across Chromium/Firefox/WebKit, size gates and 16 deterministic work-count checks (log:
+`.git/m09c-isolated-server-verify-2.log`).
+
+The historical WebKit `page.goto` failures happened after the Playwright config had reused the
+manually running 4173 server, so Playwright did not own its lifecycle. The later evidence proves
+only that the server was absent when the failure occurred; it does **not** prove why it stopped.
+The controlled rerun used Playwright-owned, isolated servers and passed. A separate preflight
+reproduction on this Mac found the owner demo listening on 4173 as `node` PID 37099. It was left
+running. No evidence ties that process to the historical failure, and no unrelated process was
+stopped.
+
+The follow-up centralizes test ports in `scripts/e2e-ports.mjs` with `OURFORM_E2E_PORT_*` overrides;
+Playwright config and E2E files read the same values. Isolated/CI preflight now fails before launch
+when a test port is occupied, reports the `lsof`/`ss` process details, rejects duplicate assignments,
+and never stops the process. Local reuse mode warns and permits reuse. An interrupted run exposed
+that Playwright's nested web-server processes outlived its runner; `scripts/run-e2e.mjs` now forwards
+signals and closes only server commands on preflight-verified project ports. The generated CLI
+scaffold browser harness accepts `OURFORM_AUTHOR_PORT`; the three scaffold proofs run sequentially
+on 4175/4176/4177 to prevent collisions. Their checks remain unchanged.
+
+Full pinned verify passes on this worktree: 481 unit tests, 1,944 Chromium/Firefox/WebKit browser
+checks, package/consumer size gates and 16/16 deterministic count checks. The consumer report is
+UI initial 32,485/32,600, builder-core 7,593/8,300, no-logic 29,111/29,200, opt-in increment
+6,362/7,000, enabled full closure 77,254/77,500, Logic 11,504/11,750, map 3,910/10,000 and
+Settings 7,857/8,000. The enabled full closure is 4 bytes above the former 77,250 stage gate due
+to the trigger-helper correctness fix described above; it fits the owner-approved correctness-fix
+ceiling. The 500-field count is 500 index visits; indexing was 11.46 ms, and bulk Delete/Move/
+Required were 59/323/155 ms (advisory). Full log: `.git/m09c-final-verify.log`.
+
+Changed visual captures are three Logic test-pane images on each platform (6 changed total); all
+other Logic/root/Settings images are unchanged. The before/after/diff gallery and audit are at
+`docs/reviews/m09c-logic-gallery/index.html`; no unexplained image changes and no thresholds changed.
+
+M09c author attempt 2 is preserved under `docs/rehearsals/m09c-logic/attempt-2/`. Its report hash is
+`dd4b855b2036bc4df8330e5c87226dbfbe9aadf2b2145b8329fa90874c71a400`. The task exercise passed,
+but the report is **PARTIAL** because the isolated author initially had no CUA browser surface and
+then received a coordination message and resolved Playwright from the primary checkout. It is not
+independent-author gate evidence. Attempt 2 found stale trigger helper text; the editor now hides
+that helper whenever explicit trigger fields are set. The regression passed in Chromium, Firefox
+and WebKit. A fresh no-context author attempt remains open, using a clean clone whose pinned
+Playwright CLI is verified before handoff.
+
+A first local verify invocation stopped at Prettier because the author’s raw export was not formatted.
+The original export is retained byte-for-byte as `exported-definition.raw.json.txt`; a formatted copy
+is available as `exported-definition.json`. The report itself remains byte-identical and is
+excluded from Prettier, matching the existing M09b verbatim-report exception.

@@ -1,0 +1,22 @@
+Attempt 2 author trial action log (UTC)
+
+2026-12-23 15:26:46 — Read saved PROMPT.md and authorized apps/docs/builder-author-guide.md.
+2026-12-23 15:26:46 — CUA inventory returned apps=[] and browsers=[]; attempted getBrowser({id:"iab"}) and createBrowserTab("iab", "http://127.0.0.1:4173/builder.html?approved", {visible:true}); exact result: "Browser is not available: iab". Initial attempt blocked before first render.
+2026-12-23 15:28 (time inferred from sequence; no precise clock reading captured) — Received primary-session coordination message stating its pinned Playwright smoke passed and permitting a Playwright route if available. This introduced coordination context into the session.
+2026-12-23 15:29:03 — First render reached with Chromium against http://127.0.0.1:4173/builder.html?approved. Screenshot and AX snapshot showed Customer onboarding builder with Build/Logic/Data/Preview/JSON tabs and onboarding fields. Saved smoke-attempt2.png.
+
+Commands executed:
+- cat docs/rehearsals/m09c-logic/attempt-2/PROMPT.md
+- cat apps/docs/builder-author-guide.md (from the clean clone)
+- pnpm exec playwright --help (in clean clone; pnpm aborted with ERR_PNPM_ABORTED_REMOVE_MODULES_DIR_NO_TTY before Playwright help ran)
+- `node` Playwright scripts using pinned Playwright 1.56.1 from `/Users/dharanesh/Documents/ChatGPT/formkit-project/node_modules/.pnpm/playwright@1.56.1/node_modules/playwright`, connecting to the already running `127.0.0.1:4173` builder. The scripts used `chromium.launch()`, `page.goto()`, `getByRole()` locators, pointer `.click()`, keyboard `.press()`/`.type()`/`.pressSequentially()`, `ariaSnapshot()`, and `screenshot()`. No evaluate, DOM query, page-source, devtools, network, or package-source inspection was used.
+
+Major UI actions and methods:
+1. Opened Logic and clicked New rule (pointer). Named it Business customers using click, Meta+A, typing. Removed Full name trigger and selected Customer type from Add trigger field (pointer).
+2. Clicked Add condition (pointer). Used keyboard Home, three ArrowDowns and Enter to choose Customer type. Used Escape/Tab to move through the picker, typed Business and Enter to commit the comparison value. Confirmed AX showed Customer type / equals / Business and no logic issues. An early trial of keyboard navigation did not change the condition from Full name; the AX snapshot exposed this, and it was corrected before continuing.
+3. Added three actions (pointer): Show → Company details; Require → Tax ID; Set value → Order reference. Chose action/component/value-type options by pointer; chose Literal value, Text, and typed company. Kept Otherwise at Revert this rule's contributions.
+4. Opened Preview. Selected Individual then Business with pointer input. Individual removed Company details from the Preview tree. Business restored Company details and the screenshot visibly marked Tax ID required. Switched to Orders; Order reference displayed company after the Individual → Business transition.
+5. Opened Logic and inspected the Dependency map accessibility snapshot and screenshot. It showed Customer type as the read, Business customers as the rule, and Show → Company details, Require → Tax ID, Set value → Order reference as actions, with no logic issues.
+6. Opened JSON. Saved the accessible textbox value shown as Form JSON to exported-definition.json, parsed it as JSON without reading page DOM/source, and captured export-confirmation.png.
+
+Accessibility snapshots and screenshots are in the attempt-2 directory. No product code changed. No prohibited package source, built bundle, spec, ADR, milestone, tests, progress record, prior trial report, evidence folder, page source, DOM, devtools, or network payload was accessed. The only protocol deviation was use of the installed Playwright runtime from the primary checkout after the clone's package-manager CLI route was unavailable; see report.

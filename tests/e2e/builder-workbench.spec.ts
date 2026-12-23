@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { e2eUrl } from "../../scripts/e2e-ports.mjs";
 import type {} from "../../apps/playground/builder";
 
 test("workbench modes use the live form and submission schema without remounting controls", async ({
@@ -172,7 +173,7 @@ test("workbench chrome and active-tab canvas have no serious/critical axe issues
 test("React native settings preview receives its draft form context and hook writes remain isolated", async ({
   page,
 }) => {
-  await page.goto("http://127.0.0.1:4182/builder.html?context-trial");
+  await page.goto(e2eUrl("react", "/builder.html?context-trial"));
   await page
     .getByRole("button", { name: "Add Native text", exact: true })
     .click();

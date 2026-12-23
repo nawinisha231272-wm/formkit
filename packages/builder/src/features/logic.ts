@@ -353,13 +353,15 @@ export function mountLogic(
         const refs = element(ui.document, "div");
         triggerBody.append(refs);
         const redraw = () => {
-          refs.replaceChildren(
-            element(ui.document, "p", ui.t("ofb.logic.defaultRefs")),
-          );
           const value = draft.rule.trigger as Extract<
             LogicTrigger,
             { on: "change" }
           >;
+          refs.replaceChildren();
+          if (!value.refs?.length)
+            refs.append(
+              element(ui.document, "p", ui.t("ofb.logic.defaultRefs")),
+            );
           for (const id of value.refs ?? [])
             refs.append(
               button(

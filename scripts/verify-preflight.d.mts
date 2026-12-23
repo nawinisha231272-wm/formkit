@@ -5,3 +5,10 @@ export function verifyPreflight(options?: {
   log?: (message: string) => void;
   warn?: (message: string) => void;
 }): void;
+export function verifyTestPorts(options?: {
+  ports?: Readonly<Record<string, number>>;
+  isolated?: boolean;
+  findListeners?: (port: number) => string;
+  log?: (message: string) => void;
+  warn?: (message: string) => void;
+}): void;

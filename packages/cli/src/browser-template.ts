@@ -49,13 +49,14 @@ declare global {interface Window {authorHarness: {readonly fixture: typeof fixtu
 export default defineConfig({test: {include: ["tests/**/*.test.ts"]}});\n`,
     "playwright.config.ts": `import { defineConfig, devices } from "@playwright/test";
 import { platform, arch } from "node:os";
+const port = Number(process.env.OURFORM_AUTHOR_PORT || 4175);
 export default defineConfig({
   // Bound native browser load; every theme and browser still runs.
   testDir: "./browser", workers: 1, reporter: "list",
   snapshotPathTemplate: \`{testDir}/__screenshots__/\${platform()}-\${arch()}/{projectName}/{arg}{ext}\`,
-  use: {baseURL: "http://127.0.0.1:4175"},
+  use: {baseURL: "http://127.0.0.1:" + port},
   projects: [{name: "chromium", use: devices["Desktop Chrome"]}, {name: "firefox", use: devices["Desktop Firefox"]}, {name: "webkit", use: devices["Desktop Safari"]}],
-  webServer: {command: "pnpm dev", url: "http://127.0.0.1:4175", reuseExistingServer: false},
+  webServer: {command: "pnpm exec vite --host 127.0.0.1 --port " + port + " --strictPort", url: "http://127.0.0.1:" + port, reuseExistingServer: false},
 });\n`,
     "browser/component.spec.ts": `import {test, expect} from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";

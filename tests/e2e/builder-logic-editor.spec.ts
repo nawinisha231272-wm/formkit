@@ -135,6 +135,35 @@ test("rule edits are immediate atomic commands; invalid expressions never enter 
   await raw.fill('["eq",{"ref":"source"},"business"]');
   await expect(raw).not.toHaveAttribute("aria-invalid", "true");
 });
+test("trigger helper only appears when no explicit trigger fields are selected", async ({
+  page,
+}) => {
+  await open(page);
+  const when = editor(page).getByRole("region", { name: "When", exact: true });
+  const hint = when.getByText(
+    "With no trigger fields selected, condition reads trigger the rule.",
+    { exact: true },
+  );
+  await expect(hint).toHaveCount(0);
+  await when
+    .getByRole("button", { name: "Remove trigger Customer type", exact: true })
+    .click();
+  await expect(hint).toBeVisible();
+  const picker = when.getByRole("combobox", {
+    name: "Add trigger field",
+    exact: true,
+  });
+  await picker.fill("Customer type");
+  await picker.press("ArrowDown");
+  await picker.press("Enter");
+  await expect(
+    when.getByRole("button", {
+      name: "Remove trigger Customer type",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(hint).toHaveCount(0);
+});
 test("Logic becomes interactive before separate map loading, and map failure Retry preserves focus/history", async ({
   page,
 }) => {

@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
+import { e2eUrl } from "../../scripts/e2e-ports.mjs";
 import type {} from "../../apps/playground/builder";
 
 const cold =
@@ -296,7 +297,7 @@ test("Data Retry and bulk planning use a custom local assetBase under strict CSP
   const violations: string[] = [];
   const remote: string[] = [];
   page.on("request", (request) => {
-    if (new URL(request.url()).origin !== "http://127.0.0.1:4173")
+    if (new URL(request.url()).origin !== e2eUrl("playground"))
       remote.push(request.url());
   });
   page.on("console", (m) => {

@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import type { ComponentNode } from "@ourform/schema";
 import type {} from "../../apps/playground/onboarding";
 import type {} from "../../apps/vanilla-example/src/data";
+import { e2eUrl } from "../../scripts/e2e-ports.mjs";
 const fixture = JSON.parse(
   readFileSync(
     new URL("../../fixtures/forms/onboarding/customer.json", import.meta.url),
@@ -46,11 +47,11 @@ async function fill(page: Page) {
   }
 }
 for (const host of [
-  { name: "vanilla", port: 4181 },
-  { name: "react", port: 4182 },
-  { name: "angular22", port: 4183 },
-  { name: "angular21", port: 4184 },
-]) {
+  { name: "vanilla", server: "vanilla" },
+  { name: "react", server: "react" },
+  { name: "angular22", server: "angular" },
+  { name: "angular21", server: "angular21" },
+] as const) {
   for (const mode of ["controlled", "uncontrolled"])
     test(`${host.name} ${mode}: 40-field onboarding, rapid typing, scoped submit and public reset`, async ({
       page,
@@ -59,7 +60,10 @@ for (const host of [
       const errors: string[] = [];
       page.on("pageerror", (error) => errors.push(error.message));
       await page.goto(
-        `http://127.0.0.1:${host.port}/?onboarding${mode === "uncontrolled" ? "&uncontrolled" : ""}`,
+        e2eUrl(
+          host.server,
+          `/?onboarding${mode === "uncontrolled" ? "&uncontrolled" : ""}`,
+        ),
       );
       await page.waitForFunction(() => !!window.hostDemo?.form);
       await page
@@ -99,7 +103,7 @@ for (const host of [
     test(`${host.name} ${theme}: onboarding read-only preserves nested layout controls`, async ({
       page,
     }) => {
-      await page.goto(`http://127.0.0.1:${host.port}/?onboarding&readonly`);
+      await page.goto(e2eUrl(host.server, "/?onboarding&readonly"));
       await page.waitForFunction(() => !!window.hostDemo?.form);
       await expect(
         page.getByLabel("First name", { exact: true }),
@@ -175,7 +179,7 @@ test("built static SSR is readable without JS and client remount replaces it wit
 }) => {
   const noJS = await browser.newContext({ javaScriptEnabled: false });
   const server = await noJS.newPage();
-  await server.goto("http://127.0.0.1:4274/onboarding.html");
+  await server.goto(e2eUrl("preview", "/onboarding.html"));
   await expect(server.getByLabel("First name", { exact: true })).toBeVisible();
   await expect(
     server.locator('fieldset[data-field-id="address-panel"] legend'),
@@ -184,7 +188,7 @@ test("built static SSR is readable without JS and client remount replaces it wit
     server.locator('[data-field-id="contact-firstName"]'),
   ).toHaveCount(1);
   await noJS.close();
-  await page.goto("http://127.0.0.1:4274/onboarding.html");
+  await page.goto(e2eUrl("preview", "/onboarding.html"));
   await page.waitForFunction(() => !!window.onboardingDemo);
   expect(await page.evaluate(() => window.onboardingDemo.replaced)).toBe(true);
   await expect(page.locator('[data-field-id="contact-firstName"]')).toHaveCount(
@@ -201,7 +205,7 @@ test("Phase 1 gate: built onboarding edits, themes, validates, submits and reset
     if (!new URL(request.url()).hostname.startsWith("127.0.0.1"))
       external.push(request.url());
   });
-  await page.goto("http://127.0.0.1:4274/onboarding.html");
+  await page.goto(e2eUrl("preview", "/onboarding.html"));
   await page.waitForFunction(() => !!window.onboardingDemo);
   await context.setOffline(true);
   await page
@@ -229,7 +233,7 @@ test("Phase 1 gate: built onboarding edits, themes, validates, submits and reset
 test("custom element attributes/properties sync data, theme and read-only without losing reconnect state", async ({
   page,
 }) => {
-  await page.goto("http://127.0.0.1:4181/");
+  await page.goto(e2eUrl("vanilla", "/"));
   await page.waitForFunction(() => !!window.hostDemo);
   await page.evaluate(() => {
     const element = document.createElement(
