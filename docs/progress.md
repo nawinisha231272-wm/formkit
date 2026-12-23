@@ -6,14 +6,44 @@ deviations from spec, open questions.
 
 ## Current state
 
+## M09c picker correction size use — 2026-12-23
+
+The owner-preapproved correctness-fix allowance raises the Logic lazy ceiling from 11,750 to
+11,900 for this regression fix. The new condition picker preserves focus after row replacement
+without reopening its list; the necessary picker/Logic hook is included in the Logic closure.
+Measured from the current consumer build: builder UI 32,452/32,600, builder-core 7,570/8,300,
+full enabled closure 77,217/77,500, matched no-logic form 29,111/29,200, opt-in increment
+6,362/7,000, Logic 11,784/11,900, map 3,943/10,000, Settings 7,869/8,000. This is a
+correctness allowance use, not a new feature allowance. The first full run passed 481 unit and
+1,947 browser tests, but stopped at the Logic 11,750 size gate; final verify must repeat after
+the gate and record update. No other limit changed.
+
+The first post-picker full pinned verify passed lint/build/typecheck, 482 unit tests, and 1,947
+browser tests across Chromium/Firefox/WebKit. Its size stage found shared-bundle drift for the two
+unchanged bulk-editor entry sources (SHA-256 hashes recorded in ADR-0022): 4,789 and 4,779 bytes
+against 4,750. The approved unchanged-source drift rule permits a 4,800 ceiling (4,789 rounded up
+to 50; +1.05%). `scripts/builder-size-gate.mjs` now enforces 4,800. That size-only failure is
+retained as `.git/m09c-final-picker-cleanup-verify-4.log`.
+
+Final pinned `pnpm verify` passed with exit 0 (`.git/m09c-final-picker-cleanup-verify-5.log`):
+lint, build, typecheck, 482 unit tests, 1,947 browser tests (Chromium/Firefox/WebKit), all size
+gates, and 16/16 deterministic work-count checks. Final consumer measurements: builder UI
+32,462/32,600; builder-core 7,545/8,300; full enabled closure 77,208/77,500; matched no-logic
+form 29,111/29,200; opt-in increment 6,362/7,000; Logic 11,809/11,900; map 4,132/10,000;
+Settings 7,934/8,000; bulk editor 4,789/4,800 (retry 4,779/4,800). At 500 fields, indexing
+visited 500 nodes in 12.8165 ms; bulk Delete/Move/Required each used 500 child commands, one
+publication, and one history entry. Advisory timings were 57.32 ms Delete, 297.18 ms Move and
+147.91 ms Required. Picker close/overlap regression passed in Chromium, Firefox, and WebKit.
+
 ## M09c owner size decision — 2026-12-08
 
 The owner approved **77,250** for the measured correctness stage (77,240), resolving the
 40-byte STOP below. During remaining delivery, correctness or regression fixes alone may raise
 the enabled full closure to **77,500** and lazy Logic to **11,900**, recording each rise and
 its cause here. New features cannot use that margin. All other ceilings and the full pinned
-verify-before-push requirement remain unchanged. The enforced current gate is 77,500/11,750 after
-the owner-preapproved correctness-fix rule; headroom is not preemptively added to Logic. M09c
+verify-before-push requirement remain unchanged. After the 2026-12-23 picker regression fix,
+the enforced ceilings are 77,500 full and 11,900 Logic; the new Logic allowance is used only for
+that measured correctness fix. M09c
 remains open pending the independent author trial, first-attempt CI and owner review.
 
 ## M09c first full delivery checkpoint — 2026-12-08
@@ -3658,3 +3688,11 @@ Attempt 4 ran from a clean clone at the same SHA and passed the initial builder 
 The first full verify after the preflight fallback change stopped before count tests because the isolated author smoke server I started for attempt 4 still owned port 4190, which `playwright.counts.config.ts` uses. The server was the known clean-clone Vite process in this session (PID 14720); I stopped only that process and verified the port refused connections. This is a confirmed local port collision, not evidence for the older 4173 outage; that historical cause remains unproven. The failed log is preserved at `.git/m09c-final-verify-port-collision.log`.
 
 After excluding raw rehearsal evidence from Prettier and freeing the owned 4190 server, full pinned `pnpm verify` passed on this working tree: build, typecheck, lint, 481 unit tests, 1,944 browser checks in Chromium/Firefox/WebKit, size gates, and 16/16 deterministic work-count checks. Final measured values remain UI 32,485/32,600; builder-core 7,593/8,300; matched no-logic 29,111/29,200; opt-in increment 6,362/7,000; full enabled closure 77,254/77,500; Logic 11,504/11,750; map 3,910/10,000; Settings 7,857/8,000. Full run log: `.git/m09c-final-verify.log`. The earlier first-attempt Verify failure on `47d5699` remains recorded above and was fixed by probing a port with Node when both `lsof` and `ss` are unavailable; no deadlines, assertions, or retries changed.
+
+Attempt 4's picker timeout is confirmed as a product bug. The normal e2e sequence in Chromium, Firefox and WebKit on the pre-fix built package reproduced the open overlay: the condition-field combobox remained `aria-expanded="true"` after selecting Customer type. The cause is redraw focus restoration firing the picker's open-on-focus handler on the replacement control. A one-shot suppression flag was added for programmatic combobox focus; the regression covers pointer selection followed by clicking Comparison value and keyboard selection/navigation to that value. After rebuilding `@ourform/builder`, the targeted test passed in Chromium (993 ms), Firefox (1.6 s), and WebKit (1.4 s). The first post-edit test run used stale package output; the following run used the rebuilt package. Attempt-4 diagnosis and evidence are recorded separately in `docs/rehearsals/m09c-logic/attempt-4/NOTES.md`; its trial report remains untouched.
+
+To prevent another smoke-server/count-gate collision, benchmark (4190), count (4191) and isolated author-trial (4192) ports are now named in the shared port configuration. Playwright count/benchmark configs and timing startup use the shared values; the E2E preflight checks every configured port. The first interruption cleanup assumption was disproved: webServer children can outlive Playwright in their own process groups. Cleanup now signals the Playwright group, then checks listeners only on the eight configured E2E host ports and stops a new listener only when its process/ancestor command identifies this checkout or the matching `@ourform/<example>` package. A controlled interruption run on 4341–4348 closed every test port; `4173` remained serving. Full test details are in `docs/rehearsals/m09c-logic/attempt-4/NOTES.md`. The owner demo is separate and remains running.
+
+The current picker regression and lifecycle changes are not yet in the pushed checkpoint. The full `builder-logic-editor.spec.ts` passed all 45 tests (15 per browser) in Chromium, Firefox and WebKit; the picker field-to-comparison regression passed in each browser. A controlled Ctrl+C rehearsal also proved all eight isolated ports close while the owner demo at 4173 remains available.
+
+Additional review found that the open condition-field options physically covered the next Comparison value control. This was reproduced in a regular three-browser e2e test: `locator.click` reported the option intercepting pointer events and timed out at the unchanged 30 s deadline in Chromium, Firefox and WebKit. Picker options now stay in normal flow and reserve a full flex row; a geometry assertion verifies there is no intersection. Outside pointerdown closes the list; selection, Tab/focus leave close it too. Focus restoration now clears its one-shot suppression in `finally`, with a no-op `focus()` unit regression. The targeted e2e passes 3/3 browsers and the builder logic-authoring unit file passes 9/9. The prior complete pinned verify passed 481 unit, 1,947 browser, and 16/16 work-count checks before this follow-up; it is not final evidence. The source changes remain unpushed pending a new full verify.

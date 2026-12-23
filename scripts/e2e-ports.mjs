@@ -7,6 +7,9 @@ const defaults = Object.freeze({
   angular21: 4184,
   scriptTag: 4285,
   angularCli: 4186,
+  benchmark: 4190,
+  counts: 4191,
+  authorTrial: 4192,
 });
 
 const readPort = (name, fallback) => {

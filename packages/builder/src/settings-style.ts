@@ -47,7 +47,7 @@ export const settingsStyle = `
 .of-builder .ofb-rule-row legend{font-size:var(--ofb-font-size-small);color:var(--ofb-text-muted)}
 .of-builder .ofb-rule-row>label{display:grid;gap:4px;min-inline-size:0;font-size:var(--ofb-font-size-small)}
 .of-builder .ofb-picker{position:relative;display:grid;gap:4px}
-.of-builder .ofb-picker-list{position:absolute;inset-block-start:100%;inset-inline:0;z-index:10;max-block-size:180px;overflow:auto;border:1px solid var(--ofb-border);border-radius:var(--ofb-radius);background:var(--ofb-surface);box-shadow:var(--ofb-shadow-1)}
+.of-builder .ofb-picker-list{position:static;max-block-size:180px;overflow:auto;border:1px solid var(--ofb-border);border-radius:var(--ofb-radius);background:var(--ofb-surface);box-shadow:var(--ofb-shadow-1)}
 .of-builder .ofb-picker-list>[role=option]{padding:6px 10px;cursor:pointer}
 .of-builder .ofb-picker-list>[aria-selected=true]{background:var(--ofb-accent);color:var(--ofb-accent-contrast)}
 `;

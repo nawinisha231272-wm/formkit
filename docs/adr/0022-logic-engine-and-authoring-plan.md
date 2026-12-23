@@ -20,10 +20,22 @@ The M09c follow-up fixes the Logic trigger helper so the default-reference hint 
 when no explicit change-trigger references are selected. The retained correctness fix measures
 the enabled full consumer at **77,254 bytes**, 4 bytes above the 77,250 measured-stage gate.
 Under the 2026-12-08 owner rule, the enforced enabled-full ceiling is therefore **77,500** for
-correctness/regression fixes only. No other size limit changes: Logic remains 11,750 (measured
-11,504), and the UI, builder-core, no-logic, opt-in increment and other lazy gates remain as set.
+correctness/regression fixes only. At that checkpoint Logic remained 11,750 (measured 11,504),
+and the UI, builder-core, no-logic, opt-in increment and other lazy gates remained as set. The
+separate picker correction allowance below later raises Logic to 11,900 for its measured fix.
 The prior over-by-4 verify is retained as evidence; the increased ceiling does not waive full
 verification or any correctness check.
+
+## Owner-approved Logic picker correction allowance — 2026-12-23
+
+The condition picker fix suppresses its open-on-focus behavior when builder redraw restores focus
+to the replacement combobox. This shared picker/Logic hook is included in the consumer Logic
+closure. Its measured closure is **11,784 bytes**, 34 above the previous 11,750 gate. Under the
+preapproved final M09c correctness-fix rule, the enforced Logic ceiling is now **11,900**. The
+same build measures builder UI 32,452/32,600, builder-core 7,570/8,300, full enabled closure
+77,217/77,500, matched no-logic form 29,111/29,200, opt-in increment 6,362/7,000, map
+3,943/10,000 and Settings 7,869/8,000. This uses only the preapproved allowance for a correctness
+regression fix; no other ceiling changes, and the complete pinned verify remains required.
 
 ## M09c latest correctness stage — full-closure STOP, 2026-12-08
 
@@ -83,6 +95,17 @@ sub200-byte gaps; ordinary feature compaction is allowed.
 
 Initial-hook size STOP is resolved. The current hook measurement is UI32,450/core7,528/full76,538,
 Settings7,913 and bulk4,707. The real editor/test/map bodies are not yet measured or delivered.
+
+## Owner-approved bulk-editor shared-chunk drift use — 2026-12-23
+
+The final picker correction leaves both `features/bulk-editor.ts` and
+`features/bulk-editor-retry.ts` byte-identical to `origin/main` (SHA-256
+79f3b45c5da5cd1a09e3c7a23d0376e4a68c466d8c81b772b2f28d5084af52df and
+177b1f383255fb6ae11a57af7cd0f205ee02326286f73a644f7bd5e1f4f55db2). Their consumer closures
+measure 4,789 and 4,779 Brotli bytes; the previous bulk-editor gate was 4,750. This is not
+own-source growth. Per the approved unchanged-source shared-chunk drift rule, the enforced ceiling
+is 4,800 (measured maximum rounded up to 50, +1.05% over 4,750; within the 2% allowance). The
+full pinned verify must pass against this gate before the checkpoint is pushed.
 
 ## Owner final M09c initial allowance — accepted 2026-11-16
 

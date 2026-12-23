@@ -156,7 +156,7 @@ export function mountCondition(
           "gap",
           "8px",
           "align-items",
-          "end",
+          "start",
           "flex-wrap",
           "wrap",
         );

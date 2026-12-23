@@ -96,6 +96,115 @@ for (const theme of [
     expect(errors).toEqual([]);
   });
 }
+test("condition picker closes on selection, outside pointer and focus leave in pointer and keyboard flows", async ({
+  page,
+}) => {
+  await open(page);
+  let condition = editor(page).getByRole("region", { name: "If", exact: true });
+  let field = condition.getByRole("combobox", {
+    name: "Condition field",
+    exact: true,
+  });
+  await field.click();
+  await expect(field).toHaveAttribute("aria-expanded", "true");
+  const openList = condition.getByRole("listbox", { name: "Condition field" });
+  const [listBox, valueBox] = await Promise.all([
+    openList.boundingBox(),
+    condition.getByLabel("Comparison value", { exact: true }).boundingBox(),
+  ]);
+  const geometry = await openList.evaluate((list) => {
+    const host = list.parentElement!,
+      row = host.parentElement!;
+    return {
+      listPosition: getComputedStyle(list).position,
+      hostFlexBasis: getComputedStyle(host).flexBasis,
+      rowDisplay: getComputedStyle(row).display,
+      rowWrap: getComputedStyle(row).flexWrap,
+      host: host.getBoundingClientRect().toJSON(),
+      row: row.getBoundingClientRect().toJSON(),
+    };
+  });
+  expect(listBox).not.toBeNull();
+  expect(valueBox).not.toBeNull();
+  expect(
+    listBox!.x + listBox!.width <= valueBox!.x ||
+      valueBox!.x + valueBox!.width <= listBox!.x ||
+      listBox!.y + listBox!.height <= valueBox!.y ||
+      valueBox!.y + valueBox!.height <= listBox!.y,
+    JSON.stringify({ listBox, valueBox, geometry }),
+  ).toBe(true);
+  const pointerValue = condition.getByLabel("Comparison value", {
+    exact: true,
+  });
+  await pointerValue.click();
+  await expect(field).toHaveAttribute("aria-expanded", "false");
+  await expect(
+    condition.getByRole("listbox", { name: "Condition field" }),
+  ).toBeHidden();
+
+  await field.click();
+  await condition
+    .getByRole("option", { name: "Customer type", exact: true })
+    .click();
+  field = condition.getByRole("combobox", {
+    name: "Condition field",
+    exact: true,
+  });
+  await expect(field).toHaveAttribute("aria-expanded", "false");
+  await expect(
+    condition.getByRole("listbox", { name: "Condition field" }),
+  ).toBeHidden();
+  await pointerValue.click();
+  await expect(pointerValue).toBeFocused();
+  await expect(
+    condition.getByRole("listbox", { name: "Condition field" }),
+  ).toBeHidden();
+
+  await open(page);
+  condition = editor(page).getByRole("region", { name: "If", exact: true });
+  field = condition.getByRole("combobox", {
+    name: "Condition field",
+    exact: true,
+  });
+  await field.focus();
+  await field.fill("");
+  await field.pressSequentially("Customer type");
+  await field.press("Enter");
+  field = condition.getByRole("combobox", {
+    name: "Condition field",
+    exact: true,
+  });
+  await expect(field).toHaveAttribute("aria-expanded", "false");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await expect(
+    condition.getByLabel("Comparison value", { exact: true }),
+  ).toBeFocused();
+  await expect(
+    condition.getByRole("listbox", { name: "Condition field" }),
+  ).toBeHidden();
+
+  // Leaving the control closes the popup immediately; the next genuine focus
+  // and ArrowDown must still open it. This catches leaked one-shot suppression.
+  field = condition.getByRole("combobox", {
+    name: "Condition field",
+    exact: true,
+  });
+  await field.focus();
+  await field.press("ArrowDown");
+  await expect(field).toHaveAttribute("aria-expanded", "true");
+  await field.press("Tab");
+  await expect(field).toHaveAttribute("aria-expanded", "false");
+  await expect(
+    condition.getByRole("listbox", { name: "Condition field" }),
+  ).toBeHidden();
+  await field.focus();
+  await field.press("ArrowDown");
+  await expect(field).toHaveAttribute("aria-expanded", "true");
+  await expect(
+    condition.getByRole("listbox", { name: "Condition field" }),
+  ).toBeVisible();
+});
 test("rule edits are immediate atomic commands; invalid expressions never enter history; undo/redo restores the editor", async ({
   page,
 }) => {

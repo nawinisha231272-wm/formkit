@@ -10,6 +10,7 @@ import {
 } from "../src/features/logic-condition";
 import { ruleCategory } from "../src/features/logic";
 import { testRule } from "../src/features/logic-sandbox";
+import { focusControl } from "../src/features/logic-ui";
 function setup(
   rule: LogicRule,
   functions: Parameters<typeof createEngine>[0] = {},
@@ -61,6 +62,18 @@ test("condition groups collapse singleton/empty draft nodes without changing Exp
   expect(canonicalCondition(["and"])).toBe(true);
   expect(canonicalCondition(["or"])).toBe(false);
   expect(canonicalCondition(undefined)).toBeUndefined();
+});
+test("focus restoration clears picker suppression when focus() does not dispatch focus", () => {
+  const control = {
+    dataset: { logicControl: "condition-field" } as DOMStringMap,
+    getAttribute: (name: string) => (name === "role" ? "combobox" : null),
+    focus: () => undefined,
+  } as unknown as HTMLElement;
+  const host = {
+    querySelectorAll: () => [control],
+  } as unknown as HTMLElement;
+  focusControl(host, "condition-field");
+  expect(control.dataset.ofbSuppressPickerOpen).toBeUndefined();
 });
 test("is one of is OR-of-eq; complex expressions are never coerced to sentence literals", () => {
   expect(

@@ -161,9 +161,20 @@ export function inputField(
 }
 export function focusControl(host: HTMLElement, name: string | undefined) {
   if (!name) return;
-  [...host.querySelectorAll<HTMLElement>("[data-logic-control]")]
-    .find((el) => el.dataset.logicControl === name)
-    ?.focus();
+  const control = [
+    ...host.querySelectorAll<HTMLElement>("[data-logic-control]"),
+  ].find((el) => el.dataset.logicControl === name);
+  if (!control) return;
+  if (control.getAttribute("role") === "combobox")
+    control.dataset.ofbSuppressPickerOpen = "true";
+  try {
+    control.focus();
+  } finally {
+    // HTMLElement.focus() dispatches focus synchronously when it changes focus,
+    // but is a no-op when the control is already active or cannot receive focus.
+    // In either case, the suppression is only for this restoration attempt.
+    delete control.dataset.ofbSuppressPickerOpen;
+  }
 }
 export function activeControl(host: HTMLElement) {
   const active = (host.getRootNode() as Document | ShadowRoot)
