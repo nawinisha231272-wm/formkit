@@ -3756,3 +3756,49 @@ verbatim evidence. This documentation/evidence checkpoint has not yet been commi
 checked by CI.
 
 Additional review found that the open condition-field options physically covered the next Comparison value control. This was reproduced in a regular three-browser e2e test: `locator.click` reported the option intercepting pointer events and timed out at the unchanged 30 s deadline in Chromium, Firefox and WebKit. Picker options now stay in normal flow and reserve a full flex row; a geometry assertion verifies there is no intersection. Outside pointerdown closes the list; selection, Tab/focus leave close it too. Focus restoration now clears its one-shot suppression in `finally`, with a no-op `focus()` unit regression. The targeted e2e passes 3/3 browsers and the builder logic-authoring unit file passes 9/9. The prior complete pinned verify passed 481 unit, 1,947 browser, and 16/16 work-count checks before this follow-up; it is not final evidence. The source changes remain unpushed pending a new full verify.
+
+# M09e-0 field-authoring read-only checkpoint — 2026-12-24
+
+**Local plan draft only; no product fix, push or remote PR.** The pinned product build remains
+75434683c982f7330bbd4fc843573b1873a64e90 and M09c owner review remains open. The proposed
+M09e-1 milestone is [M09e-1.md](milestones/M09e-1.md); [ADR-0023](adr/0023-field-aware-editors-and-lazy-retry.md)
+is proposed, not accepted. Ordering relative to M09d and any M09e size allowance remain owner
+decisions.
+
+Size method verified from `scripts/builder-size-gate.mjs`: esbuild 0.25.12 minified production
+consumer bundle; `node:zlib.brotliCompressSync`; shared chunks counted once per closure. The gate
+reports Settings main **7,934 Brotli bytes**, Retry **7,934**, each as a unique single-chunk owned
+closure. In the same established probe, the full consumer incremental Settings closure is **7,919**
+for main and **7,919** for Retry; the corresponding full transitive closures are **42,727** each
+because they include shared consumer dependencies. The owner’s gate uses the builder-owned number.
+
+The **7,934 vs 7,942** discrepancy is not a compression-method mismatch: both use Brotli. The gate
+builds an esbuild consumer asset (**26,234 raw / 7,934 Brotli**); the prior Node check compressed the
+Vite app asset (**26,241 raw / 7,942 Brotli**). Raw inputs differ by seven bytes because the build
+artifacts differ. Keep the canonical gate/tooling unchanged.
+
+The canonical probe reports deferred union **72,795 builder-owned Brotli bytes**, **115,398 full
+consumer closure Brotli bytes** and **71,517 full-consumer incremental Brotli bytes**; these include
+separately named Retry assets and are report-only unions, not new aggregate ceilings. The standard
+aggregate gates remain unchanged.
+
+Duplicate Retry request diagnosis is confirmed in the pinned local Vite build. On idle `?empty`
+startup, the trace received both `settings-CJN1qv4e.js` and `settings-retry-CJN1qv4e.js`, plus both
+planning and Data main/Retry pairs. The two Settings response bodies are each 26,241 raw bytes and
+have identical SHA-256 `a37fcf0e8c821da59c4e5e6c8d4bc9ea50114b8ef1ba837aa7ed64de7cf21ff3`; the local
+static server did not negotiate Brotli, so **15,884 Brotli bytes is a compression estimate, not
+captured CDN transfer**. Source `feature-loader.ts` selects a Retry importer only after attempt 0
+fails. The emitted Vite feature loader nevertheless passes Retry assets in the primary import’s
+`__vite__mapDeps` list for Settings, Logic, map, command bar, bulk editor, quick-add, planning and
+Data. Its module-preload helper requests those dependencies before importing the selected primary
+entry. Proposed fix: isolate Retry imports so the primary preload graph cannot include them; verify
+all eight successful and failure/Retry flows in a response-level trace. Do not change any ceiling.
+
+The Settings-only M09e-1 growth estimate is **+2.5–5 kB Brotli**, based on structured rows/paste,
+Tabs/Columns controls, typed Number/default controls, validation messages and help/metadata. This
+is a planning estimate, not a prototype measurement or budget. A later owner review must receive a
+real consumer-build measurement before accepting an allowance.
+
+Local plan branch `m09e0-field-authoring-plan` was created from the pinned SHA in a separate
+worktree at `/tmp/ourform-m09e0-field-authoring-plan`. No product source, pinned worktree, remote
+branch, PR or deployed preview changed. **Stop for owner scope/order/size review.**
