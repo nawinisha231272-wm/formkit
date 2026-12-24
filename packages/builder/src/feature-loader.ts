@@ -28,34 +28,30 @@ type Imports = {
   [K in FeatureName]: (attempt: number) => Promise<FeatureModules[K]>;
 };
 const imports: Imports = {
-  settings: (attempt) =>
-    attempt === 0 ? import("./settings") : import("./features/settings-retry"),
+  settings: () => import("./settings"),
   json: () => import("./features/json"),
   history: () => import("./features/history"),
-  logic: (attempt) =>
-    attempt === 0
-      ? import("./features/logic")
-      : import("./features/logic-retry"),
-  map: (attempt) =>
-    attempt === 0 ? import("./features/map") : import("./features/map-retry"),
-  commands: (attempt) =>
-    attempt === 0
-      ? import("./features/commands")
-      : import("./features/commands-retry"),
-  bulk: (attempt) =>
-    attempt === 0
-      ? import("./features/bulk-editor")
-      : import("./features/bulk-editor-retry"),
-  quickAdd: (attempt) =>
-    attempt === 0
-      ? import("./features/quick-add")
-      : import("./features/quick-add-retry"),
-  planning: (attempt) =>
-    attempt === 0
-      ? import("./features/bulk-plan")
-      : import("./features/bulk-plan-retry"),
-  data: (attempt) =>
-    attempt === 0 ? import("./features/data") : import("./features/data-retry"),
+  logic: () => import("./features/logic"),
+  map: () => import("./features/map"),
+  commands: () => import("./features/commands"),
+  bulk: () => import("./features/bulk-editor"),
+  quickAdd: () => import("./features/quick-add"),
+  planning: () => import("./features/bulk-plan"),
+  data: () => import("./features/data"),
+};
+// Keep alternate imports in a separate module-preload graph. Vite otherwise adds
+// both branches' chunks to the primary import's preload dependency list.
+const retryImports: Imports = {
+  settings: () => import("./features/settings-retry"),
+  json: () => import("./features/json"),
+  history: () => import("./features/history"),
+  logic: () => import("./features/logic-retry"),
+  map: () => import("./features/map-retry"),
+  commands: () => import("./features/commands-retry"),
+  bulk: () => import("./features/bulk-editor-retry"),
+  quickAdd: () => import("./features/quick-add-retry"),
+  planning: () => import("./features/bulk-plan-retry"),
+  data: () => import("./features/data-retry"),
 };
 export interface IdleScheduler {
   schedule(callback: () => void): () => void;
@@ -98,7 +94,10 @@ export function createFeatureLoader(
     const request: Promise<FeatureModules[K]> = Promise.resolve()
       .then(() => {
         signal.throwIfAborted();
-        if (!base) return factories[name](attempt);
+        if (!base)
+          return factories === imports
+            ? (attempt === 0 ? imports : retryImports)[name](attempt)
+            : factories[name](attempt);
         const fileName =
           name === "planning"
             ? "bulk-plan"

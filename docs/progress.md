@@ -3803,3 +3803,16 @@ Local measurement/plan commit `773c6e7` was cherry-picked onto branch `m09e-fiel
 on the pinned SHA in a separate worktree at `/tmp/ourform-m09e-field-authoring`. The owner has now
 approved the exact delivery scope, ordering and checkpoint sequence. No product source, pinned
 M09c worktree, remote branch, PR or deployed preview has changed at this checkpoint.
+
+## M09e-1 implementation checkpoint — 2026-12-24
+
+Plan/ADR approval is committed as `3e33070` on the isolated `m09e-field-authoring` branch. Retry
+loader isolation now uses separate primary and Retry dynamic-import maps so Vite can build
+independent preload graphs. `feature-loader.test.ts` passes 11/11; the existing injection seam
+continues to exercise first-load failure then explicit Retry. Radio now starts with two editable
+choices per the approved scope; `review.test.ts` and `feature-loader.test.ts` pass 13/13 combined.
+The prior empty-Radio warning expectation was updated to the owner-approved two-option behavior;
+the empty-options warning remains asserted after explicitly clearing Select's options. The full
+consumer network trace and all eight Retry failure paths remain pending. Checkpoint 1 (structured
+Select/Radio, Tabs, Columns and Retry isolation) is in progress; no size measurement or feature
+gate has been claimed yet.
