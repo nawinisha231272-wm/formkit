@@ -1,0 +1,8 @@
+locator.press: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('combobox', { name: 'Action' })[22m
+
+    at pick (/private/tmp/ourform-m09c-author-attempt5/trial-evidence/keyboard-finish.cjs:1:195)
+    at /private/tmp/ourform-m09c-author-attempt5/trial-evidence/keyboard-finish.cjs:2:849 {
+  name: 'TimeoutError'
+}

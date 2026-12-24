@@ -3704,4 +3704,55 @@ To prevent another smoke-server/count-gate collision, benchmark (4190), count (4
 
 The current picker regression and lifecycle changes are not yet in the pushed checkpoint. The full `builder-logic-editor.spec.ts` passed all 45 tests (15 per browser) in Chromium, Firefox and WebKit; the picker field-to-comparison regression passed in each browser. A controlled Ctrl+C rehearsal also proved all eight isolated ports close while the owner demo at 4173 remains available.
 
+## M09c final picker checkpoint and author attempt 5 — 2026-12-23/24
+
+The final picker code checkpoint is `6bdfb9d50e339c45e557aedbeeda9007a02e337b`, pushed to the
+existing M09c PR #19. Its first-attempt CI is green on that exact SHA: [push Verify run
+51465244070](https://github.com/nawinisha231272-wm/formkit/actions/runs/51465244070), [PR Verify
+run 51465251692](https://github.com/nawinisha231272-wm/formkit/actions/runs/51465251692), and
+[Advisory timings run 51465252047](https://github.com/nawinisha231272-wm/formkit/actions/runs/51465252047),
+all `run_attempt: 1`. The two correctness Verify workflows and the advisory workflow concluded
+success. PR #19 remains open; no merge is claimed.
+
+Full pinned `pnpm verify` passed locally on the code checkpoint: lint, build, typecheck, 482 unit
+tests, 1,947 browser tests across Chromium/Firefox/WebKit, size gates, and 16/16 deterministic
+work-count checks. The picker field-to-comparison regression passed in all three browsers, and the
+no-op focus-restoration unit regression passed. Consumer measurements: builder UI 32,462/32,600;
+builder-core 7,545/8,300; full enabled closure 77,208/77,500; no-logic 29,111/29,200; opt-in
+increment 6,362/7,000; Logic 11,809/11,900; map 4,132/10,000; Settings 7,934/8,000; bulk editor
+4,789/4,800 (retry 4,779/4,800). 500-field indexing was 12.6215 ms for 500 visits. Delete, Move,
+and Required each measured 500 child commands, one publication, and one history entry; timings
+were advisory. Exact full log: `.git/m09c-final-picker-cleanup-verify-6.log`.
+
+The last authorized independent author attempt is preserved under
+`docs/rehearsals/m09c-logic/attempt-5/`. It ran in an isolated session with no conversation context,
+from a clean clone at `6bdfb9d50e339c45e557aedbeeda9007a02e337b`. Pinned install/build and the
+pre-handoff Chromium smoke render passed on port 4192; the owner demo on 4173 stayed available.
+The attempt ran 2026-12-24 00:50:37–01:00:10 UTC (9m 33s). Report SHA-256:
+`1f39c37bc8ea6f7ffc875d6660ff14d46ff58fa33905633b3e95116ac3d42e13`.
+
+Attempt 5 is **PARTIAL**. Its pointer route authored the exact Business customers rule, verified
+Business and Individual previews, showed the dependency map, and mechanically proved only `logic`
+was added to the baseline definition. Its keyboard route did not complete: Customer type remained
+unselected as the trigger (the default Full name remained), then the Action combobox did not appear
+and the author timed out after 30 seconds. There is no keyboard final export or cross-route
+comparison. The report states no forbidden access and no further attempt was run. This is not
+independent-author PASS evidence. The exact failure, screenshots, snapshots, logs, exports, prompt,
+and report hash are retained verbatim. `HUMAN-FALLBACK.md` provides the owner review checklist;
+this failure is not classified as a product bug without additional evidence. M09c remains open for
+owner review. Do not start M09d or merge PR #19.
+
+After copying the exact trial evidence, the first docs verify stopped at ESLint because raw `.cjs`
+interaction scripts in the new evidence folder were treated as repository source (`require`,
+`console`, and `process` globals). The evidence files were left byte-for-byte unchanged; ESLint's
+flat config now ignores only `docs/rehearsals/m09c-logic/attempt-*/**`, matching the existing
+Prettier evidence exclusion. Full pinned `pnpm verify` then passed with the documented isolated
+port overrides (4510–4520; owner demo 4173 preserved): 80 unit test files / 482 tests, 1,947
+browser tests across Chromium/Firefox/WebKit, size gates, and 16/16 work-count checks. The 500-field
+count remained 500 index visits; indexing was 12.790416 ms, and Delete/Move/Required each performed
+500 child commands, one publication and one history entry. Log: `.git/m09c-attempt5-docs-final-verify-2.log`.
+The only project-code change after the previously green exact-head CI was this lint exclusion for
+verbatim evidence. This documentation/evidence checkpoint has not yet been committed, pushed, or
+checked by CI.
+
 Additional review found that the open condition-field options physically covered the next Comparison value control. This was reproduced in a regular three-browser e2e test: `locator.click` reported the option intercepting pointer events and timed out at the unchanged 30 s deadline in Chromium, Firefox and WebKit. Picker options now stay in normal flow and reserve a full flex row; a geometry assertion verifies there is no intersection. Outside pointerdown closes the list; selection, Tab/focus leave close it too. Focus restoration now clears its one-shot suppression in `finally`, with a no-op `focus()` unit regression. The targeted e2e passes 3/3 browsers and the builder logic-authoring unit file passes 9/9. The prior complete pinned verify passed 481 unit, 1,947 browser, and 16/16 work-count checks before this follow-up; it is not final evidence. The source changes remain unpushed pending a new full verify.

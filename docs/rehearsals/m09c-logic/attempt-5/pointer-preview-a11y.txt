@@ -1,0 +1,201 @@
+CONFIG - main:
+  - strong: OurForm
+  - navigation "Form location":
+    - text: Forms /
+    - strong: Customer onboarding
+  - text: Unsaved changes
+  - tablist "Builder mode":
+    - tab "Build"
+    - tab "Logic" [selected]
+    - tab "Data"
+    - tab "Preview"
+    - tab "JSON"
+  - text: Theme
+  - combobox "Theme":
+    - option "Base" [selected]
+    - option "Bootstrap 4"
+    - option "Bootstrap 5"
+    - option "Tailwind"
+    - option "Material"
+  - group
+  - button "Undo"
+  - button "Redo" [disabled]
+  - button "Issues (0)"
+  - button "Save"
+  - text: "Updated logic: Updated Business customers"
+  - status: "Updated logic: Updated Business customers"
+  - tabpanel "Logic":
+    - region "Rules":
+      - heading "Rules" [level=3]
+      - text: Find a rule
+      - searchbox "Find a rule"
+      - text: Filter rules
+      - combobox "Filter rules": All rules
+      - button "Business customers" [pressed]
+      - 'checkbox "Enabled: Business customers" [checked]'
+      - button "New rule"
+    - heading "Business customers" [level=2]
+    - text: Rule name
+    - textbox "Rule name": Business customers
+    - region "When":
+      - heading "When" [level=3]
+      - text: Run this rule
+      - combobox "Run this rule": A field changes
+      - button "Remove trigger Customer type"
+      - text: Add trigger field
+      - combobox "Add trigger field"
+    - region "If":
+      - heading "If" [level=3]
+      - group "Match these conditions":
+        - text: Match these conditions Match conditions
+        - combobox "Match conditions": All
+        - text: Condition field
+        - combobox "Condition field": Customer type
+        - text: Operator
+        - combobox "Operator": equals
+        - text: Comparison value
+        - combobox "Comparison value": Business
+        - button "Remove condition"
+        - button "Add condition"
+        - button "Add group"
+      - group: Write as expression
+    - region "Then":
+      - heading "Then" [level=3]
+      - group "Action 1":
+        - text: Action 1
+        - button "Move action 1"
+        - text: Action
+        - combobox "Action": Show
+        - text: Component
+        - combobox "Component": Company details
+        - button "Remove action"
+      - group "Action 2":
+        - text: Action 2
+        - button "Move action 2"
+        - text: Action
+        - combobox "Action": Require
+        - text: Component
+        - combobox "Component": Tax ID
+        - button "Remove action"
+      - group "Action 3":
+        - text: Action 3
+        - button "Move action 3"
+        - text: Action
+        - combobox "Action": Set value
+        - text: Component
+        - combobox "Component": Order reference
+        - text: Value source
+        - combobox "Value source": Literal value
+        - text: Value type
+        - combobox "Value type": Text
+        - text: Value
+        - textbox "Value": company
+        - group: Write as expression
+        - button "Remove action"
+      - button "Add action"
+    - region "Otherwise":
+      - heading "Otherwise" [level=3]
+      - text: When the condition does not match
+      - combobox "When the condition does not match": Revert this rule's contributions
+    - button "Duplicate rule"
+    - button "Delete rule"
+    - button "Move rule up"
+    - button "Move rule down"
+    - group: Test this rule
+    - region "Dependency map":
+      - heading "Dependency map" [level=3]
+      - paragraph: Condition and action reads → rule → targets. Exact value edges are listed separately.
+      - list:
+        - listitem:
+          - text: Reads
+          - button "Customer type"
+          - button "Business customers" [pressed]
+          - list "Actions":
+            - listitem:
+              - text: Show
+              - button "Company details"
+            - listitem:
+              - text: Require
+              - button "Tax ID"
+            - listitem:
+              - text: Set value
+              - button "Order reference"
+      - group: Compiled value edges
+      - group: Legacy expression dependencies
+      - heading "Logic issues" [level=4]
+      - paragraph: No logic issues.
+  - group: Host schema-change event
+PREVIEW
+- main:
+  - strong: OurForm
+  - navigation "Form location":
+    - text: Forms /
+    - strong: Customer onboarding
+  - text: Unsaved changes
+  - tablist "Builder mode":
+    - tab "Build"
+    - tab "Logic"
+    - tab "Data"
+    - tab "Preview" [selected]
+    - tab "JSON"
+  - text: Theme
+  - combobox "Theme":
+    - option "Base" [selected]
+    - option "Bootstrap 4"
+    - option "Bootstrap 5"
+    - option "Tailwind"
+    - option "Material"
+  - group
+  - button "Undo"
+  - button "Redo" [disabled]
+  - button "Issues (0)"
+  - button "Save"
+  - text: "Updated logic: Updated Business customers"
+  - status: "Updated logic: Updated Business customers"
+  - tabpanel "Preview":
+    - region "Live preview":
+      - heading "Live preview" [level=2]
+      - group "Customer onboarding":
+        - heading "Customer onboarding" [level=3]
+        - tablist "Customer onboarding":
+          - tab "Profile" [selected]
+          - tab "Company"
+          - tab "Orders"
+        - tabpanel "Profile":
+          - region "Contact details":
+            - heading "Contact details" [level=3]
+            - group "Column 1":
+              - text: Full name
+              - textbox "Full name": Ana Martinez
+              - text: Phone
+              - textbox "Phone": +1 555 0100
+            - group "Column 2":
+              - text: Email We send receipts here.
+              - textbox "Email": ana@example.com
+              - group "Customer type":
+                - text: Customer type
+                - group "Customer type":
+                  - radio "Individual"
+                  - text: Individual
+                  - radio "Business" [checked]
+                  - text: Business
+          - region "Company details":
+            - heading "Company details" [level=3]
+            - text: Company name
+            - textbox "Company name": Acme Ltd
+            - text: Tax ID
+            - textbox "Tax ID": ACME-2026
+            - text: Customer reference
+            - textbox "Customer reference": CRM-1042
+            - group "Rating":
+              - text: Rating
+              - group "Rating":
+                - button "1 of 5 stars": ★
+                - button "2 of 5 stars": ★
+                - button "3 of 5 stars": ★
+                - button "4 of 5 stars" [pressed]: ★
+                - button "5 of 5 stars": ☆
+      - button "Submit"
+      - button "Submit preview"
+      - region "Preview submission"
+  - group: Host schema-change event

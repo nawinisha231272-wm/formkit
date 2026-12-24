@@ -1,0 +1,1 @@
+Usage: ourform create-component|create-theme|create-plugin name [--directory path] [--local-packages path]

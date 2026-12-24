@@ -1,0 +1,7 @@
+locator.press: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('combobox', { name: 'Comparison value' })[22m
+
+    at /private/tmp/ourform-m09c-author-attempt5/trial-evidence/keyboard.cjs:3:1104 {
+  name: 'TimeoutError'
+}

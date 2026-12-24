@@ -1,0 +1,57 @@
+- main:
+  - strong: OurForm
+  - navigation "Form location":
+    - text: Forms /
+    - strong: Customer onboarding
+  - text: Unsaved changes
+  - tablist "Builder mode":
+    - tab "Build"
+    - tab "Logic"
+    - tab "Data"
+    - tab "Preview" [selected]
+    - tab "JSON"
+  - text: Theme
+  - combobox "Theme":
+    - option "Base" [selected]
+    - option "Bootstrap 4"
+    - option "Bootstrap 5"
+    - option "Tailwind"
+    - option "Material"
+  - group
+  - button "Undo"
+  - button "Redo" [disabled]
+  - button "Issues (0)"
+  - button "Save"
+  - text: "Updated logic: Updated Business customers"
+  - status: "Updated logic: Updated Business customers"
+  - tabpanel "Preview":
+    - region "Live preview":
+      - heading "Live preview" [level=2]
+      - group "Customer onboarding":
+        - heading "Customer onboarding" [level=3]
+        - tablist "Customer onboarding":
+          - tab "Profile" [selected]
+          - tab "Company"
+          - tab "Orders"
+        - tabpanel "Profile":
+          - region "Contact details":
+            - heading "Contact details" [level=3]
+            - group "Column 1":
+              - text: Full name
+              - textbox "Full name": Ana Martinez
+              - text: Phone
+              - textbox "Phone": +1 555 0100
+            - group "Column 2":
+              - text: Email We send receipts here.
+              - textbox "Email": ana@example.com
+              - group "Customer type":
+                - text: Customer type
+                - group "Customer type":
+                  - radio "Individual" [checked]
+                  - text: Individual
+                  - radio "Business"
+                  - text: Business
+      - button "Submit"
+      - button "Submit preview"
+      - region "Preview submission"
+  - group: Host schema-change event

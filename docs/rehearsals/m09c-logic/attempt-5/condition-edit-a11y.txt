@@ -1,0 +1,89 @@
+- main:
+  - strong: OurForm
+  - navigation "Form location":
+    - text: Forms /
+    - strong: Customer onboarding
+  - text: Unsaved changes
+  - tablist "Builder mode":
+    - tab "Build"
+    - tab "Logic" [selected]
+    - tab "Data"
+    - tab "Preview"
+    - tab "JSON"
+  - text: Theme
+  - combobox "Theme":
+    - option "Base" [selected]
+    - option "Bootstrap 4"
+    - option "Bootstrap 5"
+    - option "Tailwind"
+    - option "Material"
+  - group
+  - button "Undo"
+  - button "Redo" [disabled]
+  - button "Issues (0)"
+  - button "Save"
+  - text: "Updated logic: Updated Business customers"
+  - status: "Updated logic: Updated Business customers"
+  - tabpanel "Logic":
+    - region "Rules":
+      - heading "Rules" [level=3]
+      - text: Find a rule
+      - searchbox "Find a rule"
+      - text: Filter rules
+      - combobox "Filter rules": All rules
+      - button "Business customers" [pressed]
+      - 'checkbox "Enabled: Business customers" [checked]'
+      - button "New rule"
+    - heading "Business customers" [level=2]
+    - text: Rule name
+    - textbox "Rule name": Business customers
+    - region "When":
+      - heading "When" [level=3]
+      - text: Run this rule
+      - combobox "Run this rule": A field changes
+      - button "Remove trigger Customer type"
+      - text: Add trigger field
+      - combobox "Add trigger field"
+    - region "If":
+      - heading "If" [level=3]
+      - group "Match these conditions":
+        - text: Match these conditions Match conditions
+        - combobox "Match conditions": All
+        - text: Condition field
+        - combobox "Condition field": Full name
+        - text: Operator
+        - combobox "Operator": equals
+        - text: Comparison value
+        - textbox "Comparison value"
+        - button "Remove condition"
+        - button "Add condition"
+        - button "Add group"
+      - group: Write as expression
+    - region "Then":
+      - heading "Then" [level=3]
+      - button "Add action"
+    - region "Otherwise":
+      - heading "Otherwise" [level=3]
+      - text: When the condition does not match
+      - combobox "When the condition does not match": Revert this rule's contributions
+    - button "Duplicate rule"
+    - button "Delete rule"
+    - button "Move rule up"
+    - button "Move rule down"
+    - group: Test this rule
+    - region "Dependency map":
+      - heading "Dependency map" [level=3]
+      - paragraph: Condition and action reads → rule → targets. Exact value edges are listed separately.
+      - list:
+        - listitem:
+          - text: Reads
+          - button "Full name"
+          - button "Customer type"
+          - button "Business customers" [pressed]
+          - list "Actions"
+          - text: No actions
+      - group: Compiled value edges
+      - group: Legacy expression dependencies
+      - heading "Logic issues" [level=4]
+      - paragraph: No logic issues.
+  - group: Host schema-change event
