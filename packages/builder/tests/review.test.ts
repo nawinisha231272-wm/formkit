@@ -23,7 +23,7 @@ const empty = (): FormDefinition => ({
   components: [],
 });
 
-test("Select Add defaults are editable and empty choice warnings identify their components", () => {
+test("Select and Radio Add defaults are editable and empty choice warnings identify their components", () => {
   const e = engine(),
     builder = createBuilder(e, empty());
   expect(builder.dispatch(new AddComponent("select"))).toEqual([]);
@@ -38,14 +38,14 @@ test("Select Add defaults are editable and empty choice warnings identify their 
     builder.dispatch(new UpdateProperty(node.id, "properties.options", [])),
   ).toEqual([]);
   expect(builder.dispatch(new AddComponent("radio"))).toEqual([]);
-  const diagnostics = builderIssues(ui, builder.getState().definition);
-  expect(diagnostics.map((d) => d.code)).toEqual([
-    "empty-options",
-    "empty-options",
+  const radio = builder.getState().definition.components[1]!;
+  expect(radio.properties?.options).toEqual([
+    { value: "option1", label: "Option 1" },
+    { value: "option2", label: "Option 2" },
   ]);
-  expect(diagnostics.map((d) => d.componentId)).toEqual(
-    builder.getState().definition.components.map((n) => n.id),
-  );
+  const diagnostics = builderIssues(ui, builder.getState().definition);
+  expect(diagnostics.map((d) => d.code)).toEqual(["empty-options"]);
+  expect(diagnostics.map((d) => d.componentId)).toEqual([node.id]);
   builder.undo();
   builder.undo();
   expect(builder.getState().definition.components).toEqual([node]);
