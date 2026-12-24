@@ -3800,19 +3800,40 @@ is a planning estimate, not a prototype measurement or budget. A later owner rev
 real consumer-build measurement before accepting an allowance.
 
 Local measurement/plan commit `773c6e7` was cherry-picked onto branch `m09e-field-authoring`, based
-on the pinned SHA in a separate worktree at `/tmp/ourform-m09e-field-authoring`. The owner has now
-approved the exact delivery scope, ordering and checkpoint sequence. No product source, pinned
-M09c worktree, remote branch, PR or deployed preview has changed at this checkpoint.
+on the pinned SHA in a separate worktree at `/tmp/ourform-m09e-field-authoring`. The owner has
+approved the exact delivery scope, ordering and checkpoint sequence. No pinned M09c worktree,
+remote branch, PR or deployed preview has changed.
 
 ## M09e-1 implementation checkpoint — 2026-12-24
 
-Plan/ADR approval is committed as `3e33070` on the isolated `m09e-field-authoring` branch. Retry
-loader isolation now uses separate primary and Retry dynamic-import maps so Vite can build
-independent preload graphs. `feature-loader.test.ts` passes 11/11; the existing injection seam
-continues to exercise first-load failure then explicit Retry. Radio now starts with two editable
-choices per the approved scope; `review.test.ts` and `feature-loader.test.ts` pass 13/13 combined.
-The prior empty-Radio warning expectation was updated to the owner-approved two-option behavior;
-the empty-options warning remains asserted after explicitly clearing Select's options. The full
-consumer network trace and all eight Retry failure paths remain pending. Checkpoint 1 (structured
-Select/Radio, Tabs, Columns and Retry isolation) is in progress; no size measurement or feature
-gate has been claimed yet.
+Plan/ADR approval is committed in the M09e documentation history. This isolated S1 branch changes
+only lazy Retry loading and its request tests. It does not contain the later Radio starter-option
+change or structured editors. `feature-loader.test.ts` passes 11/11; the existing injection seam
+continues to exercise first-load failure followed by explicit Retry. The
+structured Select/Radio, Tabs and Columns editors remain isolated on local branch
+`m09e-structured-editors-held` pending a size decision.
+
+Retry isolation evidence is recorded on this branch: request matching includes primary and Retry
+asset names for all lazy features; normal/idle tests found no Retry request, while deliberate
+failure tests cover Settings, Logic, map, command bar, bulk editor, quick-add, planning and Data.
+The command and Logic tests assert the primary request is the only request before failure and
+that Retry is requested only after explicit Retry. Targeted tests are
+`builder-loading.spec.ts`, `builder-logic-editor.spec.ts`, `builder-planning-data.spec.ts` and
+`builder-bulk-editor.spec.ts`, 150/150 across Chromium, Firefox and WebKit. The source branch's
+measured gates were UI 32,442/32,600, builder-core 7,623/8,300, full initial 77,262/77,500,
+matched no-logic 29,111/29,200, opt-in increment 6,362/7,000, Settings 7,934/8,000 and bulk
+4,789/4,800; canonical measurements on this isolated branch remain pending. Full pinned
+verification and push are pending.
+
+The separately prepared Select/Radio e2e case has not yet been re-run on this isolated S1 branch.
+The owner-required empty-options behavior remains a prerequisite before any slice ships; do not
+claim it complete based only on S1 coverage.
+
+#### Rejected field-editor split prototype
+
+The one field-editor lazy split prototype is archived in
+[`m09e-checkpoint1`](reviews/m09e-checkpoint1/README.md), including its exact patch and measurement
+JSON. It is rejected under the current gates: UI 32,627/32,600, full initial 77,755/77,500,
+Settings 8,515/8,000, bulk 5,158/4,800, and Select transfer 10,982 versus 10,479 unsplit. No cap
+changed. The split is not on this branch; the structured-editor base is preserved on local branch
+`m09e-structured-editors-held` while clean independent slices continue from `75434683`.

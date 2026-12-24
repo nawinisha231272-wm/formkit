@@ -48,7 +48,9 @@ test("default idle fetches planning and Data without mounting or changing histor
 }) => {
   const requests: string[] = [];
   page.on("request", (request) => {
-    const name = /\/features\/(bulk-plan|data)\.js/.exec(request.url())?.[1];
+    const name = /\/features\/(bulk-plan|data)(?:-retry)?\.js/.exec(
+      request.url(),
+    )?.[1];
     if (name) requests.push(name);
   });
   await page.goto("/builder.html?approved&settingsPreload=none");
