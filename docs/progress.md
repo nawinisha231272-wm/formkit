@@ -3837,3 +3837,17 @@ JSON. It is rejected under the current gates: UI 32,627/32,600, full initial 77,
 Settings 8,515/8,000, bulk 5,158/4,800, and Select transfer 10,982 versus 10,479 unsplit. No cap
 changed. The split is not on this branch; the structured-editor base is preserved on local branch
 `m09e-structured-editors-held` while clean independent slices continue from `75434683`.
+
+### M09e-1 S1 local verification checkpoint
+
+Pinned local verification on `ffab73e` completed without product or test failures: 80 unit test
+files / 482 tests, 1,953 Playwright browser checks across Chromium, Firefox and WebKit, all size
+gates, and 16/16 deterministic work-count checks. The verify log is `/tmp/ourform-m09e-s1-verify.log`.
+The command wrapper reported a shell error only after `pnpm verify` had completed: zsh rejected the
+wrapper variable named `status` as read-only. The final verify stage itself reported 16/16 passed;
+a later final-head run will use a nonreserved wrapper variable.
+
+Canonical measurements on this isolated S1 commit: builder UI initial 32,442/32,600; builder-core
+7,566/8,300; full initial 77,205/77,500; matched no-logic form 29,111/29,200; opt-in increment
+6,362/7,000; Settings and Settings Retry each 7,934/8,000; bulk 4,789/4,800. No gate increased.
+The isolated branch has not yet been pushed or checked by CI.
