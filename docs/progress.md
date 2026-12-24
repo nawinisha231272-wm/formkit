@@ -3759,11 +3759,11 @@ Additional review found that the open condition-field options physically covered
 
 # M09e-0 field-authoring read-only checkpoint — 2026-12-24
 
-**Local plan draft only; no product fix, push or remote PR.** The pinned product build remains
-75434683c982f7330bbd4fc843573b1873a64e90 and M09c owner review remains open. The proposed
-M09e-1 milestone is [M09e-1.md](milestones/M09e-1.md); [ADR-0023](adr/0023-field-aware-editors-and-lazy-retry.md)
-is proposed, not accepted. Ordering relative to M09d and any M09e size allowance remain owner
-decisions.
+**M09e-0 measurements; M09e-1 is now owner-approved.** The pinned product build remains
+75434683c982f7330bbd4fc843573b1873a64e90 and M09c owner review remains open. M09e-1 implementation
+is owner-approved with order M09c → M09e → M09d → M10a → M10b → M11 → M12. The milestone is
+[M09e-1.md](milestones/M09e-1.md); [ADR-0023](adr/0023-field-aware-editors-and-lazy-retry.md) is
+accepted for this scope. No size cap was added; checkpoint 1 stops on any current-gate failure.
 
 Size method verified from `scripts/builder-size-gate.mjs`: esbuild 0.25.12 minified production
 consumer bundle; `node:zlib.brotliCompressSync`; shared chunks counted once per closure. The gate
@@ -3799,6 +3799,7 @@ Tabs/Columns controls, typed Number/default controls, validation messages and he
 is a planning estimate, not a prototype measurement or budget. A later owner review must receive a
 real consumer-build measurement before accepting an allowance.
 
-Local plan branch `m09e0-field-authoring-plan` was created from the pinned SHA in a separate
-worktree at `/tmp/ourform-m09e0-field-authoring-plan`. No product source, pinned worktree, remote
-branch, PR or deployed preview changed. **Stop for owner scope/order/size review.**
+Local measurement/plan commit `773c6e7` was cherry-picked onto branch `m09e-field-authoring`, based
+on the pinned SHA in a separate worktree at `/tmp/ourform-m09e-field-authoring`. The owner has now
+approved the exact delivery scope, ordering and checkpoint sequence. No product source, pinned
+M09c worktree, remote branch, PR or deployed preview has changed at this checkpoint.

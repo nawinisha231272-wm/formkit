@@ -1,6 +1,7 @@
 # ADR-0023 — Field-aware generated editors and lazy feature retry isolation
 
-Status: **proposed for owner review**. No implementation or size increase is approved.
+Status: **accepted by the owner for M09e-1 implementation on 2026-12-24**. No size increase is
+approved.
 
 ## Context
 
@@ -18,7 +19,8 @@ retry importer is selected only after an error in source logic.
 
 1. Keep the current JSON wire shapes. Use structured builder editors over existing
    `optionsProperty` and tab metadata; use a dedicated slot-aware Columns editor over the existing
-   `columns` structure.
+   `columns` structure. Select/Radio and Tabs use structured options with the existing
+   `{value,label}[]` representation. Radio starts with two editable starter choices.
 2. Add only additive typed builder metadata needed for conditional/advanced/help/starter display.
    No executable JSON and no form-supplied callback. Public SDK changes follow ADR-0003 inventory,
    README, spec, changeset and test requirements.
@@ -55,4 +57,5 @@ retry importer is selected only after an error in source logic.
   with `scripts/builder-size-gate.mjs` semantics: esbuild 0.25.12 minified production bundle,
   `node:zlib.brotliCompressSync`, and shared chunks counted once per closure.
 
-Owner approval is required before these decisions become normative or implementation begins.
+Owner approval of this exact scope and ordering was recorded 2026-12-24. Existing ceilings remain
+unchanged; checkpoint 1 must pass them before polish begins.
