@@ -259,8 +259,10 @@ English catalog and defaultMessage retains the existing helper API and message a
 
 Tier 1 named exports: textareaField, emailField, passwordField, radioField, selectField, hiddenField,
 contentField and buttonField, in addition to Text/Number/Checkbox and unchanged Rating. builtinFields is
-the shared frozen default registration list. Radio/Select expose options metadata with unique nonempty
-string values; empty is the unselected sentinel. Hidden is a normal value-producing hidden input.
+the shared frozen default registration list. Radio/Select expose options metadata with unique
+nonempty string values; an empty `options: []` is a valid authoring draft that raises a builder
+warning, while a choice must have a nonempty value and label and values must be unique. Empty is the
+unselected sentinel. Hidden is a normal value-producing hidden input.
 Button action/text/event properties select submit/reset/custom events. Content html is rendered through
 sanitizeContent into allow-listed VNodes, never raw HTML. Its supported subset/limits/protocols are in
 ADR-0008; it is not a general HTML5 parser or an HTML-string sanitizer for other sinks.

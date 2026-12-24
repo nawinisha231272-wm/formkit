@@ -137,6 +137,12 @@ evaluates against config (property refs or data.<property> paths). Custom editor
 the mini UI uses generic kind editors, including JSON text for expressions/options/JSON. Layout width is
 stored for later layout support. The original starter property helpers remain compatible.
 
+An options property with `[]` is valid saved draft state so authors can add choices later. The
+builder reports the empty list as an Issues warning and permits Save. Every populated choice needs a
+nonempty value and label; duplicate values and incomplete choices block Save with a plain-language
+diagnostic. Built-in choice controls start from the registered model defaults (Radio has two starter
+choices in the authoring demo); runtime and form JSON continue to use `{value,label}[]`.
+
 The playground builder is a list canvas with generated panels, read-only JSON/patch views and native
 preview. Schema edits retain data but recreate the preview session, resetting transient state. Theme
 changes retain the same session/DOM. No drag/drop, moves, duplicate or expression-row UI ships in M05.

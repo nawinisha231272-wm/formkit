@@ -3851,3 +3851,45 @@ Canonical measurements on this isolated S1 commit: builder UI initial 32,442/32,
 7,566/8,300; full initial 77,205/77,500; matched no-logic form 29,111/29,200; opt-in increment
 6,362/7,000; Settings and Settings Retry each 7,934/8,000; bulk 4,789/4,800. No gate increased.
 The isolated branch has not yet been pushed or checked by CI.
+
+### M09e-1 S2 — choice drafts and blank-palette cleanup
+
+This isolated branch starts at the pinned M09c candidate `75434683` and adds the approved
+two-option Radio Add defaults. `options: []` remains valid draft data; the builder displays the
+existing Issues warning and permits Save. Incomplete choices and duplicate values remain blocked
+with direct diagnostics. The blank `?empty` playground hides Employee lookup and Customer
+reference; `?demos` exposes them again.
+
+Evidence: `packages/schema/tests/schema.test.ts` plus
+`packages/builder/tests/review.test.ts`, 8/8; targeted Playwright tests
+`Select additions have editable choices and empty Select/Radio options appear in Issues`,
+`choice Settings explains duplicate values and incomplete choices`, and
+`default workbench palette hides demos and opt-in restores their engine checks`, 9/9 across
+Chromium, Firefox and WebKit. The full pinned verify and size gates remain pending.
+
+The earlier progress note describing `Invalid property: options` and disabled Save was not
+reproduced. On the Radio-starter branch, the existing e2e case instead reached its final Issues
+button lookup with one warning, because Radio now correctly starts with two choices. The test
+keeps its issue-count and warning assertions and now explicitly clears Radio too; it also asserts
+Save stays enabled after clearing either field. This preserves the original empty-choice warning
+intent while matching the approved Radio starter behavior.
+
+The first correctly pinned full run on `c72d0d1` (Node 22.22.3, pnpm 10.10.0) completed with
+1,941 browser checks passing and 9 failing. All failures were caused by an over-broad palette
+override: default `?empty` correctly hid demo entries, but the same suppression leaked into the
+explicit `?host-options` fixture, and the independent M09c twelve-field task needed to opt into
+demo components. The run's full log is `/tmp/ourform-m09e-s2-failed-verify-c72d0d1.log` (SHA-256
+`90ca94b73fef66da1d32b027ec1b6e8ab4e748fb7d3294b5aee1c9db42c8edd3`). The fix leaves default
+blank-palette hiding intact, removes the extra suppression from `?host-options` and `?filtered`,
+and changes only the task fixture URL to `?empty&demos` so that it explicitly requests its demo
+custom component. The original assertions remain. Targeted verification of `builder-options`,
+`builder-task`, `builder-review`, and `nested-builder` now passes 75/75 across Chromium, Firefox,
+and WebKit. Full pinned verification on corrected code `b4c620f` passed: 80 unit files / 483 tests, 1,950 browser checks across Chromium, Firefox, and WebKit, all size gates, and 16/16 deterministic work-count checks. Exact log: `/tmp/ourform-m09e-s2-final-verify-b4c620f.log` (Node 22.22.3, pnpm 10.10.0, `CI=true`, ports 4810–4820).
+
+Measured gates on `b4c620f`: builder UI 32,462/32,600 bytes; builder-core 7,663/8,300; full initial closure 77,312/77,500; matched no-logic form consumer 29,127/29,200; opt-in logic increment 6,400/7,000; Settings and Settings Retry 7,934/8,000; bulk 4,789/4,800. The 500-field fixture measured 500 index visits and 12.698666 ms indexing; bulk Delete, Move, and Required each used 500 child commands, one publication, and one history entry. Timings are advisory.
+
+The `?host-options` palette correction and task fixture opt-in are disclosed changes; they preserve those fixtures' original intent. The failed `c72d0d1` run remains preserved at the path and hash above. No thresholds or deadlines changed. A docs-only update after the verified code head is being recorded separately; the exact pushed head still requires first-attempt CI.
+
+### M09e-1 S1 — Retry isolation
+
+S1 is committed as `357ac4c20a16bb31b1acdbbf303cfa3f3da78af4` and PR #20 was merged into `next` as `b5e178d3cd232708e0b398e127f264165be603bf`. The push Verify and PR Verify both passed on attempt 1: [push run 51682242049](https://github.com/nawinisha231272-wm/formkit/actions/runs/51682242049) and [PR run 51682282028](https://github.com/nawinisha231272-wm/formkit/actions/runs/51682282028). The merge-to-next Verify run [51688905431](https://github.com/nawinisha231272-wm/formkit/actions/runs/51688905431) is still in progress at the time of this note; its result is not claimed. S1's targeted checks passed 150/150 across Chromium, Firefox, and WebKit. Full pinned verify passed 80 unit files / 482 tests, 1,953 browser checks, all size/count gates; log `/tmp/ourform-m09e-s1-final-verify-357ac4.log`.

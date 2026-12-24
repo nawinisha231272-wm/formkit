@@ -18,6 +18,7 @@ export function validateProperties(
   for (const [key, value] of Object.entries(input)) {
     const p = Object.hasOwn(properties, key) ? properties[key] : undefined;
     let valid = !!p;
+    let message = `Invalid property: ${key}`;
     if (p)
       switch (p.kind) {
         case "number":
@@ -40,21 +41,29 @@ export function validateProperties(
           valid = shape(value, schema.$defs.expr);
           break;
         case "options":
-          valid =
-            Array.isArray(value) &&
-            new Set(
-              value.map((option) =>
-                isRecord(option) ? option.value : undefined,
-              ),
-            ).size === value.length &&
-            value.every(
+          valid = Array.isArray(value);
+          if (Array.isArray(value)) {
+            valid = value.every(
               (o) =>
                 isRecord(o) &&
                 typeof o.value === "string" &&
-                o.value.length > 0 &&
+                o.value.trim().length > 0 &&
                 typeof o.label === "string" &&
+                o.label.trim().length > 0 &&
                 Object.keys(o).every((k) => ["value", "label"].includes(k)),
             );
+            const values = value.map((option) =>
+              isRecord(option) && typeof option.value === "string"
+                ? option.value
+                : undefined,
+            );
+            if (valid && new Set(values).size !== value.length) {
+              valid = false;
+              message = "Choice values must be unique.";
+            } else if (!valid) {
+              message = "Each choice needs a non-empty value and label.";
+            }
+          }
           break;
         case "json":
           valid = true;
@@ -66,7 +75,7 @@ export function validateProperties(
       diagnostics.push({
         severity: "error",
         code: "invalid-property",
-        message: `Invalid property: ${key}`,
+        message,
       });
   }
   return diagnostics;

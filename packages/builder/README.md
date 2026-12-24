@@ -229,9 +229,11 @@ Display metadata adds Tooltip, Prefix/Suffix for value shells, Disabled and Read
 enforced. The header shows the type icon and location. Empty labels use registered type titles.
 
 New Select additions have editable Option 1/Option 2; existing runtime defaults remain empty. Issues
-flags empty Select/Radio options without rejecting a deliberate wire definition. Palette order favors
-common fields, and no unregistered future component is shown. M09b is approved; M09b+ implementation
-and evidence are tracked in spec 10 and its milestone report.
+flags empty Select/Radio options without rejecting a deliberate wire definition. A populated choice
+needs a non-empty value and label, and duplicate values are refused with plain-language diagnostics.
+The blank playground palette hides Employee lookup and Customer reference; `?demos` restores them.
+Palette order favors common fields, and no unregistered future component is shown. M09b is approved;
+M09b+ implementation and evidence are tracked in spec 10 and its milestone report.
 
 Undo/Redo use `aria-disabled` instead of native disabling so exhausting history does not discard
 keyboard focus. Disabled activation is a no-op. Ctrl/Cmd+Z announces an empty history from the

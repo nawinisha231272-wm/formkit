@@ -128,6 +128,9 @@ const options = {
         ),
         customerReference,
       ],
+  ...(query.has("empty") && !query.has("demos")
+    ? { palette: { hidden: ["employee", "acme.customer-reference"] } }
+    : {}),
   idPrefix: "",
   preload:
     query.get("preload") === "idle" ? ("idle" as const) : ("none" as const),
@@ -162,13 +165,18 @@ const options = {
       }
     : {}),
   ...(query.has("filtered")
-    ? { palette: { groups: ["basic"], hidden: ["password"] } }
+    ? {
+        palette: {
+          groups: ["basic"],
+          hidden: ["password", "employee", "acme.customer-reference"],
+        },
+      }
     : {}),
   ...(query.has("host-options")
     ? {
         palette: {
           groups: ["basic", "acme components"],
-          hidden: ["password"],
+          hidden: ["password", "employee", "acme.customer-reference"],
           order: { "acme components": -10 },
         },
         toolbar: { actions: ["edit", "json", "delete"] as const },
