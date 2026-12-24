@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import type {} from "../../apps/playground/builder";
 const feature =
-  /\/features\/(settings|json|history|logic|map|commands|quick-add(?:-retry)?|bulk-plan(?:-retry)?|data(?:-retry)?)\.js(?:\?|$)/;
+  /\/features\/(settings|json|history|logic|map|commands|quick-add|bulk-plan|bulk-editor|data)(?:-retry)?\.js(?:\?|$)/;
 
 test("default/none requests no lazy code; JSON and History load only on first open", async ({
   page,
@@ -512,4 +512,30 @@ test("completed command loading clears the live region and later commands announ
   await page.keyboard.press("Escape");
   await page.keyboard.press("ControlOrMeta+z");
   await expect(status).toHaveText("Nothing to undo");
+});
+
+test("command Retry entry is requested only after the primary command load fails", async ({
+  page,
+}) => {
+  const requests: string[] = [];
+  await page.route(
+    /\/features\/commands(?:-retry)?\.js(?:\?|$)/,
+    async (route) => {
+      const file = new URL(route.request().url()).pathname.split("/").at(-1)!;
+      requests.push(file);
+      if (requests.length === 1) await route.abort("failed");
+      else await route.continue();
+    },
+  );
+  await page.goto(
+    "/builder.html?approved&preload=none&settingsPreload=none&planningPreload=none&dataPreload=none",
+  );
+  await page.locator('#canvas [data-field-id="email"]').focus();
+  await page.keyboard.press("ControlOrMeta+k");
+  const dialog = page.getByRole("dialog", { name: "Commands", exact: true });
+  await expect(dialog.getByRole("button", { name: "Retry" })).toBeVisible();
+  expect(requests).toEqual(["commands.js"]);
+  await dialog.getByRole("button", { name: "Retry" }).click();
+  await expect(dialog.getByRole("searchbox")).toBeVisible();
+  expect(requests).toEqual(["commands.js", "commands-retry.js"]);
 });

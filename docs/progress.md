@@ -3756,3 +3756,98 @@ verbatim evidence. This documentation/evidence checkpoint has not yet been commi
 checked by CI.
 
 Additional review found that the open condition-field options physically covered the next Comparison value control. This was reproduced in a regular three-browser e2e test: `locator.click` reported the option intercepting pointer events and timed out at the unchanged 30 s deadline in Chromium, Firefox and WebKit. Picker options now stay in normal flow and reserve a full flex row; a geometry assertion verifies there is no intersection. Outside pointerdown closes the list; selection, Tab/focus leave close it too. Focus restoration now clears its one-shot suppression in `finally`, with a no-op `focus()` unit regression. The targeted e2e passes 3/3 browsers and the builder logic-authoring unit file passes 9/9. The prior complete pinned verify passed 481 unit, 1,947 browser, and 16/16 work-count checks before this follow-up; it is not final evidence. The source changes remain unpushed pending a new full verify.
+
+# M09e-0 field-authoring read-only checkpoint — 2026-12-24
+
+**M09e-0 measurements; M09e-1 is now owner-approved.** The pinned product build remains
+75434683c982f7330bbd4fc843573b1873a64e90 and M09c owner review remains open. M09e-1 implementation
+is owner-approved with order M09c → M09e → M09d → M10a → M10b → M11 → M12. The milestone is
+[M09e-1.md](milestones/M09e-1.md); [ADR-0023](adr/0023-field-aware-editors-and-lazy-retry.md) is
+accepted for this scope. No size cap was added; checkpoint 1 stops on any current-gate failure.
+
+Size method verified from `scripts/builder-size-gate.mjs`: esbuild 0.25.12 minified production
+consumer bundle; `node:zlib.brotliCompressSync`; shared chunks counted once per closure. The gate
+reports Settings main **7,934 Brotli bytes**, Retry **7,934**, each as a unique single-chunk owned
+closure. In the same established probe, the full consumer incremental Settings closure is **7,919**
+for main and **7,919** for Retry; the corresponding full transitive closures are **42,727** each
+because they include shared consumer dependencies. The owner’s gate uses the builder-owned number.
+
+The **7,934 vs 7,942** discrepancy is not a compression-method mismatch: both use Brotli. The gate
+builds an esbuild consumer asset (**26,234 raw / 7,934 Brotli**); the prior Node check compressed the
+Vite app asset (**26,241 raw / 7,942 Brotli**). Raw inputs differ by seven bytes because the build
+artifacts differ. Keep the canonical gate/tooling unchanged.
+
+The canonical probe reports deferred union **72,795 builder-owned Brotli bytes**, **115,398 full
+consumer closure Brotli bytes** and **71,517 full-consumer incremental Brotli bytes**; these include
+separately named Retry assets and are report-only unions, not new aggregate ceilings. The standard
+aggregate gates remain unchanged.
+
+Duplicate Retry request diagnosis is confirmed in the pinned local Vite build. On idle `?empty`
+startup, the trace received both `settings-CJN1qv4e.js` and `settings-retry-CJN1qv4e.js`, plus both
+planning and Data main/Retry pairs. The two Settings response bodies are each 26,241 raw bytes and
+have identical SHA-256 `a37fcf0e8c821da59c4e5e6c8d4bc9ea50114b8ef1ba837aa7ed64de7cf21ff3`; the local
+static server did not negotiate Brotli, so **15,884 Brotli bytes is a compression estimate, not
+captured CDN transfer**. Source `feature-loader.ts` selects a Retry importer only after attempt 0
+fails. The emitted Vite feature loader nevertheless passes Retry assets in the primary import’s
+`__vite__mapDeps` list for Settings, Logic, map, command bar, bulk editor, quick-add, planning and
+Data. Its module-preload helper requests those dependencies before importing the selected primary
+entry. Proposed fix: isolate Retry imports so the primary preload graph cannot include them; verify
+all eight successful and failure/Retry flows in a response-level trace. Do not change any ceiling.
+
+The Settings-only M09e-1 growth estimate is **+2.5–5 kB Brotli**, based on structured rows/paste,
+Tabs/Columns controls, typed Number/default controls, validation messages and help/metadata. This
+is a planning estimate, not a prototype measurement or budget. A later owner review must receive a
+real consumer-build measurement before accepting an allowance.
+
+Local measurement/plan commit `773c6e7` was cherry-picked onto branch `m09e-field-authoring`, based
+on the pinned SHA in a separate worktree at `/tmp/ourform-m09e-field-authoring`. The owner has
+approved the exact delivery scope, ordering and checkpoint sequence. No pinned M09c worktree,
+remote branch, PR or deployed preview has changed.
+
+## M09e-1 implementation checkpoint — 2026-12-24
+
+Plan/ADR approval is committed in the M09e documentation history. This isolated S1 branch changes
+only lazy Retry loading and its request tests. It does not contain the later Radio starter-option
+change or structured editors. `feature-loader.test.ts` passes 11/11; the existing injection seam
+continues to exercise first-load failure followed by explicit Retry. The
+structured Select/Radio, Tabs and Columns editors remain isolated on local branch
+`m09e-structured-editors-held` pending a size decision.
+
+Retry isolation evidence is recorded on this branch: request matching includes primary and Retry
+asset names for all lazy features; normal/idle tests found no Retry request, while deliberate
+failure tests cover Settings, Logic, map, command bar, bulk editor, quick-add, planning and Data.
+The command and Logic tests assert the primary request is the only request before failure and
+that Retry is requested only after explicit Retry. Targeted tests are
+`builder-loading.spec.ts`, `builder-logic-editor.spec.ts`, `builder-planning-data.spec.ts` and
+`builder-bulk-editor.spec.ts`, 150/150 across Chromium, Firefox and WebKit. The source branch's
+measured gates were UI 32,442/32,600, builder-core 7,623/8,300, full initial 77,262/77,500,
+matched no-logic 29,111/29,200, opt-in increment 6,362/7,000, Settings 7,934/8,000 and bulk
+4,789/4,800; canonical measurements on this isolated branch remain pending. Full pinned
+verification and push are pending.
+
+The separately prepared Select/Radio e2e case has not yet been re-run on this isolated S1 branch.
+The owner-required empty-options behavior remains a prerequisite before any slice ships; do not
+claim it complete based only on S1 coverage.
+
+#### Rejected field-editor split prototype
+
+The one field-editor lazy split prototype is archived in
+[`m09e-checkpoint1`](reviews/m09e-checkpoint1/README.md), including its exact patch and measurement
+JSON. It is rejected under the current gates: UI 32,627/32,600, full initial 77,755/77,500,
+Settings 8,515/8,000, bulk 5,158/4,800, and Select transfer 10,982 versus 10,479 unsplit. No cap
+changed. The split is not on this branch; the structured-editor base is preserved on local branch
+`m09e-structured-editors-held` while clean independent slices continue from `75434683`.
+
+### M09e-1 S1 local verification checkpoint
+
+Pinned local verification on `ffab73e` completed without product or test failures: 80 unit test
+files / 482 tests, 1,953 Playwright browser checks across Chromium, Firefox and WebKit, all size
+gates, and 16/16 deterministic work-count checks. The verify log is `/tmp/ourform-m09e-s1-verify.log`.
+The command wrapper reported a shell error only after `pnpm verify` had completed: zsh rejected the
+wrapper variable named `status` as read-only. The final verify stage itself reported 16/16 passed;
+a later final-head run will use a nonreserved wrapper variable.
+
+Canonical measurements on this isolated S1 commit: builder UI initial 32,442/32,600; builder-core
+7,566/8,300; full initial 77,205/77,500; matched no-logic form 29,111/29,200; opt-in increment
+6,362/7,000; Settings and Settings Retry each 7,934/8,000; bulk 4,789/4,800. No gate increased.
+The isolated branch has not yet been pushed or checked by CI.

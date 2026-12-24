@@ -273,19 +273,52 @@ test("trigger helper only appears when no explicit trigger fields are selected",
   ).toBeVisible();
   await expect(hint).toHaveCount(0);
 });
+test("Logic Retry entry is requested only after the primary Logic load fails", async ({
+  page,
+}) => {
+  const requests: string[] = [];
+  await page.route(
+    /\/features\/logic(?:-retry)?\.js(?:\?|$)/,
+    async (route) => {
+      const file = new URL(route.request().url()).pathname.split("/").at(-1)!;
+      requests.push(file);
+      if (requests.length === 1) await route.abort("failed");
+      else await route.continue();
+    },
+  );
+  await page.goto(url);
+  await page.getByRole("tab", { name: "Logic", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Retry", exact: true }),
+  ).toBeVisible();
+  expect(requests).toEqual(["logic.js"]);
+  await page.getByRole("button", { name: "Retry", exact: true }).click();
+  await expect(
+    editor(page).getByRole("heading", {
+      name: "Business customers",
+      exact: true,
+    }),
+  ).toBeVisible();
+  expect(requests).toEqual(["logic.js", "logic-retry.js"]);
+});
 test("Logic becomes interactive before separate map loading, and map failure Retry preserves focus/history", async ({
   page,
 }) => {
   let fail = true;
-  await page.route(/\/features\/map\.js(?:\?|$)/, (route) =>
-    fail ? route.abort("failed") : route.continue(),
-  );
+  const requests: string[] = [];
+  await page.route(/\/features\/map(?:-retry)?\.js(?:\?|$)/, async (route) => {
+    const file = new URL(route.request().url()).pathname.split("/").at(-1)!;
+    requests.push(file);
+    if (fail && requests.length === 1) await route.abort("failed");
+    else await route.continue();
+  });
   await page.goto(url);
   await page.getByRole("tab", { name: "Logic", exact: true }).click();
   await editor(page)
     .getByLabel("Rule name", { exact: true })
     .fill("Interactive without map");
   expect((await wire(page))![0]!.name).toBe("Interactive without map");
+  expect(requests).toEqual(["map.js"]);
   await expect(
     page.getByRole("button", { name: "Retry", exact: true }),
   ).toBeVisible();
@@ -293,6 +326,7 @@ test("Logic becomes interactive before separate map loading, and map failure Ret
   fail = false;
   await page.getByRole("button", { name: "Retry", exact: true }).click();
   await expect(page.locator('[data-map-rule="business"]')).toBeVisible();
+  expect(requests).toEqual(["map.js", "map-retry.js"]);
   expect(JSON.stringify(await wire(page))).toBe(before);
 });
 test("keyboard action reorder, duplicate/delete and rule toggle preserve atomic history", async ({
