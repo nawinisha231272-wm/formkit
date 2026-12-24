@@ -8,7 +8,7 @@ for (const input of ["mouse", "keyboard"] as const)
     browserName,
   }) => {
     await page.setViewportSize({ width: 1600, height: 1600 });
-    await page.goto("/builder.html?empty");
+    await page.goto("/builder.html?empty&demos");
     const tab =
       browserName === "webkit" && process.platform === "darwin"
         ? "Alt+Tab"

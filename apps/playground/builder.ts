@@ -165,18 +165,13 @@ const options = {
       }
     : {}),
   ...(query.has("filtered")
-    ? {
-        palette: {
-          groups: ["basic"],
-          hidden: ["password", "employee", "acme.customer-reference"],
-        },
-      }
+    ? { palette: { groups: ["basic"], hidden: ["password"] } }
     : {}),
   ...(query.has("host-options")
     ? {
         palette: {
           groups: ["basic", "acme components"],
-          hidden: ["password", "employee", "acme.customer-reference"],
+          hidden: ["password"],
           order: { "acme components": -10 },
         },
         toolbar: { actions: ["edit", "json", "delete"] as const },
