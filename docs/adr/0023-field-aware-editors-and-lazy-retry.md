@@ -2,7 +2,8 @@
 
 Status: **accepted by the owner for M09e-1 implementation on 2026-12-24**, amended by the owner
 to allow Settings and Settings Retry at 11,050 Brotli bytes each for the combined S5 + S3 + S4
-work. Bulk and Bulk Retry stay at 4,800; all other ceilings remain unchanged.
+work, then amended on 2026-12-24 for the S5b Tabs/Columns slice only to 12,300 Brotli bytes each.
+Bulk and Bulk Retry stay at 4,800; all other ceilings remain unchanged.
 
 ## Context
 
@@ -67,3 +68,12 @@ The owner approved the Settings and Settings Retry ceiling of **11,050 Brotli by
 the combined M09e S5 + S3 + S4 delivery. The canonical gate enforces both entries separately.
 Bulk and Bulk Retry remain **4,800**. No other ceiling, accounting boundary or test threshold
 changes.
+
+## Owner size amendment — S5b Tabs/Columns
+
+On 2026-12-24 the owner approved **12,300 Brotli bytes each** for Settings and Settings Retry
+for the S5b Tabs/Columns structured editor work. The measured S5b-only Settings closure is
+12,226 bytes, leaving 74 bytes of headroom. This allowance is limited to S5b; it does not
+authorize S3/S4 or any other work to use the increase. Bulk and Bulk Retry remain **4,800**,
+and every initial, builder-core, no-logic, logic-increment, Logic, map, and aggregate ceiling is
+unchanged.

@@ -3931,3 +3931,54 @@ still open.
 ### M09e-1 S1 — Retry isolation
 
 S1 is committed as `357ac4c20a16bb31b1acdbbf303cfa3f3da78af4` and PR #20 was merged into `next` as `b5e178d3cd232708e0b398e127f264165be603bf`. The push Verify and PR Verify both passed on attempt 1: [push run 51682242049](https://github.com/nawinisha231272-wm/formkit/actions/runs/51682242049) and [PR run 51682282028](https://github.com/nawinisha231272-wm/formkit/actions/runs/51682282028). The merge-to-next Verify run [51688905431](https://github.com/nawinisha231272-wm/formkit/actions/runs/51688905431) is still in progress at the time of this note; its result is not claimed. S1's targeted checks passed 150/150 across Chromium, Firefox, and WebKit. Full pinned verify passed 80 unit files / 482 tests, 1,953 browser checks, all size/count gates; log `/tmp/ourform-m09e-s1-final-verify-357ac4.log`.
+
+### M09e S5b owner size amendment — 2026-12-24
+
+The owner approved a **12,300-byte Brotli ceiling each for Settings and Settings Retry, limited
+to the S5b Tabs/Columns editor slice**. The S5b-only consumer measurement is 12,226 bytes for
+both entries (74 bytes of headroom). `scripts/builder-size-gate.mjs` applies this allowance to
+both entries. Bulk and Bulk Retry remain 4,800; builder UI, builder-core, full initial closure,
+no-logic consumer, Logic increment, Logic/map, performance and deterministic count gates are
+unchanged. This approval does not extend the Settings allowance to S3/S4 or other work.
+
+Disposable, build-only composite measurements from 2026-12-24 (no source worktree changed;
+all sizes in Brotli bytes): S3a+S3b measured UI 32,493, builder-core 7,826, full 78,396,
+no-logic 30,425, Logic increment 6,376, Settings/Retry 9,587, Bulk 4,874/Retry 4,860,
+Logic 11,809, map 4,132. S3a+S3b+S5b measured UI 32,466, builder-core 7,860, full 78,441,
+no-logic 30,468, Logic increment 6,309, Settings/Retry 12,256, Bulk 4,874/Retry 4,860,
+Logic 11,809, map 4,132. These composites fail the existing full, no-logic and Bulk gates;
+the new S5b Settings allowance does not change those results. Build and size logs are
+`/tmp/ourform-m09e-composite-s3a-s3b-size.log` and
+`/tmp/ourform-m09e-composite-s3a-s3b-s5b-size.log`; these are not full-verification results.
+
+PR #26's exact head `1922899071a875f0c7821a8e429e7565aee12d66` has a green push Verify on
+attempt 1 and a failed first PR Verify. The failed run's two WebKit cases are preserved in
+`/tmp/ourform-pr26-failure-artifacts`; the keyboard case timed out at 30 seconds and the
+registry/editor case did not find the expected post-delete state. In the pinned Playwright
+1.56.1 Linux/amd64 container under ARM emulation, the keyboard test also timed out at 30 seconds
+at an earlier typing step, while the registry/editor test passed. Native macOS isolated runs
+passed both. This is evidence of an emulation-sensitive timeout, not a proven cause on GitHub's
+native Linux runner; no assertion or deadline changed and no retry-to-green is claimed.
+
+S5b acceptance passes on committed code `43ba2926ecbf850ce098f15c1ab988936a52f298`. Full pinned
+`pnpm verify` passed with Node 22.22.3, pnpm 10.10.0 and `CI=true`: lint, build, typecheck,
+80 unit files / 483 tests, 2,013 browser cases across Chromium, Firefox and WebKit, all size
+gates, and 16/16 deterministic count checks. Log: `/tmp/ourform-m09e-s5b-final-43ba292-verify.log`.
+The first run stopped at test typechecking because four new test reads were possibly undefined;
+explicit saved-layout guards were added without changing the behavioral assertions.
+
+Final consumer sizes (esbuild 0.25.12 + Brotli; shared files counted once): builder UI
+32,466/32,600; builder-core 7,669/8,300; full initial closure 77,319/77,500; no-logic form
+29,133/29,200; Logic increment 6,358/7,000; Settings 12,226/12,300; Settings Retry
+12,226/12,300; Bulk 4,789/4,800; Bulk Retry 4,779/4,800; Logic 11,809/11,900; map
+4,132/10,000. All pass; the Settings allowance is S5b-only. The 500-field check measured
+500 index visits in 12.687667 ms; Delete, Move and Required each performed 500 child commands,
+one publication and one history entry. Timing is advisory.
+
+S5b UI tests `Tabs settings preserve stable slots and occupied children` and
+`Columns settings rebalance widths without dropping children` passed in all five themes and all
+three browsers. Tab label/order edits retain stable slot values; occupied tab/column removal is
+refused with a visible reason; Columns widths total 12 and child arrays/IDs remain intact. The
+structured choice keyboard/pointer and axe checks also passed across five themes and three
+browsers. No push, merge or deployment has occurred; reviewer approval and first-attempt CI
+remain pending.

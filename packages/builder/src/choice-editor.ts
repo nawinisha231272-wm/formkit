@@ -1,5 +1,5 @@
 import { componentChildren } from "@ourform/schema";
-import { UpdateProperty } from "@ourform/builder-core";
+import { UpdateComponent, UpdateProperty } from "@ourform/builder-core";
 import type { PanelProperty } from "@ourform/builder-core";
 import { defaultMessage } from "@ourform/sdk";
 import type { ComponentNode } from "@ourform/schema";
@@ -28,6 +28,16 @@ const english: Readonly<Record<string, string>> = {
   "ofb.pasteChoices": "Paste choices",
   "ofb.importChoices": "Import choices",
   "ofb.rawOptions": "Edit raw choices",
+  "ofb.tabs": "Tabs",
+  "ofb.tabLabel": "Tab {index} label",
+  "ofb.addTab": "Add tab",
+  "ofb.newTab": "Tab {index}",
+  "ofb.moveTabUp": "Move {label} up",
+  "ofb.moveTabDown": "Move {label} down",
+  "ofb.removeTab": "Remove {label}",
+  "ofb.tabsMinimum": "Keep at least one tab.",
+  "ofb.tabsInvalid": "Each tab needs a unique slot name and a label.",
+  "ofb.tabOccupied": "This tab has components. Move them before removing it.",
 };
 
 function choiceMessage(base: UI["t"]): UI["t"] {
@@ -67,12 +77,18 @@ export function choiceEditor(
   property: PanelProperty,
   selected: string,
   tools: ChoiceTools,
+  mode: "choices" | "tabs" = "choices",
 ): HTMLElement {
   const ui = { ...inherited, t: choiceMessage(inherited.t) };
   const { element, button } = tools;
   const host = element(ui.document, "section", "", "ofb-choice-editor");
-  host.dataset.choiceEditor = "choices";
-  const title = element(ui.document, "h3", ui.t("ofb.options"));
+  host.dataset.choiceEditor = mode;
+  if (mode === "tabs") host.dataset.tabsEditor = "";
+  const title = element(
+    ui.document,
+    "h3",
+    ui.t(mode === "tabs" ? "ofb.tabs" : "ofb.options"),
+  );
   const rows = element(ui.document, "div", "", "ofb-choice-rows");
   const problem = element(ui.document, "p", "", "ofb-choice-problem");
   problem.setAttribute("role", "alert");
@@ -117,9 +133,26 @@ export function choiceEditor(
       fail(ui.t("ofb.choiceDuplicate"));
       return;
     }
-    const diagnostics = ui.dispatch(
-      new UpdateProperty(selected, property.key, choices),
-    );
+    const node = currentNode();
+    const firstSlot = data[0]?.value;
+    const diagnostics =
+      mode === "tabs" && node
+        ? ui.dispatch(
+            new UpdateComponent(selected, {
+              ...node,
+              properties: { ...(node.properties ?? {}), tabs: choices },
+              ...(node.components
+                ? {
+                    components: node.components.map((child) =>
+                      child.slot === undefined && firstSlot
+                        ? { ...child, slot: firstSlot }
+                        : child,
+                    ),
+                  }
+                : {}),
+            }),
+          )
+        : ui.dispatch(new UpdateProperty(selected, property.key, choices));
     const error = diagnostics.find(
       (diagnostic) => diagnostic.severity === "error",
     );
@@ -127,7 +160,8 @@ export function choiceEditor(
       fail(error.message);
       return;
     }
-    const savedDefault = currentNode()?.defaultValue;
+    const savedDefault =
+      mode === "choices" ? currentNode()?.defaultValue : undefined;
     if (
       typeof savedDefault === "string" &&
       !choices.some((choice) => choice.value === savedDefault)
@@ -164,7 +198,9 @@ export function choiceEditor(
       const label = element(
         ui.document,
         "label",
-        ui.t("ofb.choiceLabel"),
+        ui.t(mode === "tabs" ? "ofb.tabLabel" : "ofb.choiceLabel", {
+          index: index + 1,
+        }),
         "of-builder-property",
       );
       const caption = element(ui.document, "input");
@@ -173,6 +209,7 @@ export function choiceEditor(
       caption.dataset.ofbPrimitive = "Input";
       caption.className = "ofb-primitive";
       caption.dataset.choiceLabel = String(index);
+      if (mode === "tabs") caption.dataset.tabLabel = String(index);
       caption.addEventListener(
         "change",
         () => {
@@ -181,6 +218,7 @@ export function choiceEditor(
               ? {
                   label: caption.value,
                   value:
+                    mode === "choices" &&
                     item.value === choiceValue(item.label, at)
                       ? choiceValue(caption.value, at)
                       : item.value,
@@ -194,35 +232,50 @@ export function choiceEditor(
       label.append(caption);
       row.append(label);
 
-      const advanced = element(ui.document, "details", "", "ofb-choice-value");
-      advanced.append(
-        element(ui.document, "summary", ui.t("ofb.choiceAdvanced")),
-      );
-      const valueLabel = element(
-        ui.document,
-        "label",
-        ui.t("ofb.choiceValue"),
-        "of-builder-property",
-      );
-      const value = element(ui.document, "input");
-      value.type = "text";
-      value.value = choice.value;
-      value.dataset.ofbPrimitive = "Input";
-      value.className = "ofb-primitive";
-      value.dataset.choiceValue = String(index);
-      value.addEventListener(
-        "change",
-        () => {
-          const next = data.map((item, at) =>
-            at === index ? { ...item, value: value.value } : item,
-          );
-          commit(next);
-        },
-        { signal: ui.signal },
-      );
-      valueLabel.append(value);
-      advanced.append(valueLabel);
-      row.append(advanced);
+      if (mode === "choices") {
+        const advanced = element(
+          ui.document,
+          "details",
+          "",
+          "ofb-choice-value",
+        );
+        advanced.append(
+          element(ui.document, "summary", ui.t("ofb.choiceAdvanced")),
+        );
+        const valueLabel = element(
+          ui.document,
+          "label",
+          ui.t("ofb.choiceValue"),
+          "of-builder-property",
+        );
+        const value = element(ui.document, "input");
+        value.type = "text";
+        value.value = choice.value;
+        value.dataset.ofbPrimitive = "Input";
+        value.className = "ofb-primitive";
+        value.dataset.choiceValue = String(index);
+        value.addEventListener(
+          "change",
+          () => {
+            const next = data.map((item, at) =>
+              at === index ? { ...item, value: value.value } : item,
+            );
+            commit(next);
+          },
+          { signal: ui.signal },
+        );
+        valueLabel.append(value);
+        advanced.append(valueLabel);
+        row.append(advanced);
+      } else if (
+        currentNode()?.components?.some(
+          (child) => (child.slot ?? data[0]?.value) === choice.value,
+        )
+      ) {
+        const occupied = element(ui.document, "span", ui.t("ofb.tabOccupied"));
+        occupied.dataset.tabOccupied = choice.value;
+        row.append(occupied);
+      }
 
       const move = (delta: number) => {
         const target = index + delta;
@@ -233,7 +286,9 @@ export function choiceEditor(
       };
       const up = button(
         ui,
-        ui.t("ofb.moveChoiceUp", { label: choice.label }),
+        ui.t(mode === "tabs" ? "ofb.moveTabUp" : "ofb.moveChoiceUp", {
+          label: choice.label,
+        }),
         () => move(-1),
       );
       up.disabled = index === 0;
@@ -241,7 +296,9 @@ export function choiceEditor(
       row.append(up);
       const down = button(
         ui,
-        ui.t("ofb.moveChoiceDown", { label: choice.label }),
+        ui.t(mode === "tabs" ? "ofb.moveTabDown" : "ofb.moveChoiceDown", {
+          label: choice.label,
+        }),
         () => move(1),
       );
       down.disabled = index === data.length - 1;
@@ -249,15 +306,32 @@ export function choiceEditor(
       row.append(down);
       const remove = button(
         ui,
-        ui.t("ofb.removeChoice", { label: choice.label }),
-        () => commit(data.filter((_, at) => at !== index)),
+        ui.t(mode === "tabs" ? "ofb.removeTab" : "ofb.removeChoice", {
+          label: choice.label,
+        }),
+        () => {
+          if (
+            mode === "tabs" &&
+            currentNode()?.components?.some(
+              (child) => (child.slot ?? data[0]?.value) === choice.value,
+            )
+          ) {
+            fail(ui.t("ofb.tabOccupied"));
+            return;
+          }
+          if (mode === "tabs" && data.length <= 1) {
+            fail(ui.t("ofb.tabsMinimum"));
+            return;
+          }
+          commit(data.filter((_, at) => at !== index));
+        },
       );
       remove.dataset.choiceRemove = String(index);
       row.append(remove);
       rows.append(row);
     });
 
-    const defaultNode = currentNode();
+    const defaultNode = mode === "choices" ? currentNode() : undefined;
     if (defaultNode) {
       const defaultLabel = element(
         ui.document,
@@ -298,11 +372,24 @@ export function choiceEditor(
     }
   };
 
-  const add = button(ui, ui.t("ofb.addChoice"), () => {
-    const index = data.length;
-    const label = `${ui.t("ofb.newChoice")} ${index + 1}`;
-    commit([...data, { value: choiceValue(label, index), label }]);
-  });
+  const add = button(
+    ui,
+    ui.t(mode === "tabs" ? "ofb.addTab" : "ofb.addChoice"),
+    () => {
+      const index = data.length;
+      if (mode === "tabs") {
+        let suffix = 1;
+        while (data.some((choice) => choice.value === `tab_${suffix}`))
+          suffix++;
+        const label = ui.t("ofb.newTab", { index: index + 1 });
+        commit([...data, { value: `tab_${suffix}`, label }]);
+      } else {
+        const label = `${ui.t("ofb.newChoice")} ${index + 1}`;
+        commit([...data, { value: choiceValue(label, index), label }]);
+      }
+    },
+  );
+  if (mode === "tabs") add.dataset.tabsAdd = "";
   const pasteLabel = element(
     ui.document,
     "label",
@@ -338,7 +425,9 @@ export function choiceEditor(
     { signal: ui.signal },
   );
   raw.append(rawInput);
-  host.append(title, rows, problem, add, pasteLabel, pasteButton, raw);
+  if (mode === "choices")
+    host.append(title, rows, problem, add, pasteLabel, pasteButton, raw);
+  else host.append(title, rows, problem, add);
   draw();
   return host;
 }
