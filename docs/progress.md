@@ -3932,6 +3932,37 @@ still open.
 
 S1 is committed as `357ac4c20a16bb31b1acdbbf303cfa3f3da78af4` and PR #20 was merged into `next` as `b5e178d3cd232708e0b398e127f264165be603bf`. The push Verify and PR Verify both passed on attempt 1: [push run 51682242049](https://github.com/nawinisha231272-wm/formkit/actions/runs/51682242049) and [PR run 51682282028](https://github.com/nawinisha231272-wm/formkit/actions/runs/51682282028). The merge-to-next Verify run [51688905431](https://github.com/nawinisha231272-wm/formkit/actions/runs/51688905431) is still in progress at the time of this note; its result is not claimed. S1's targeted checks passed 150/150 across Chromium, Firefox, and WebKit. Full pinned verify passed 80 unit files / 482 tests, 1,953 browser checks, all size/count gates; log `/tmp/ourform-m09e-s1-final-verify-357ac4.log`.
 
+### M09e-1 S5a.1 — Choice editor accessible names and focus
+
+Based on merged S5a PR #25 at merge commit `9d917c68ed0e8f2e144e748f2a9928ebd9614d3e`, this
+follow-up changes choice-row accessible names and focus restoration. Each row is a named group
+(`Choice N`); its label/value text inputs and move/remove buttons have contextual accessible
+names. The existing default select stays in place; no separate default action was added. Move
+buttons at a list boundary use `aria-disabled` with no-op actions so they remain focusable after
+a reorder that moves the row to that boundary.
+
+Targeted E2E passed 21/21 across Chromium, Firefox and WebKit on Node 22.22.3 / pnpm 10.10.0.
+All five builder themes ran axe and accessible-tree name checks; focus checks cover add,
+remove-next, remove-last, remove-to-empty, reorder at a boundary and paste. The initial new test
+run had three failures because its own expectation treated two remaining choices as an empty
+list; it was corrected to assert focus on the remaining row before removing the final choice. No
+existing assertion or test intent changed. The final full pinned verify log below includes the
+focused checks.
+
+The canonical size gate passed on the final source. Measurements: builder UI 32,454/32,600;
+builder-core 7,638/8,300; full initial closure 77,318/77,500; matched no-logic consumer
+29,127/29,200; Logic increment 6,400/7,000; Settings and Retry 9,733/11,050 each; Bulk
+4,789/4,800 and Retry 4,779/4,800. No ceiling changed. After a successful clean frozen install
+with Node 22.22.3 / pnpm 10.10.0, full pinned verify passed with exit 0: lint, build, typecheck,
+80 unit files / 483 tests, 1,986 browser checks across Chromium, Firefox and WebKit, size gate,
+and all 16 work-count checks. Install log: `/tmp/m09e-s5a1-pinned-install.log`; verify log:
+`/tmp/m09e-s5a1-pinned-verify.log` (28.5 min).
+
+S5a merge Verify run [51808955629](https://github.com/nawinisha231272-wm/formkit/actions/runs/51808955629)
+passed on attempt 1 for merge SHA `9d917c68ed0e8f2e144e748f2a9928ebd9614d3e`.
+
+PR #26 opened at head `1922899071a875f0c7821a8e429e7565aee12d66`. Its push Verify [51822025548](https://github.com/nawinisha231272-wm/formkit/actions/runs/51822025548) passed on attempt 1; its first PR Verify [51822145668](https://github.com/nawinisha231272-wm/formkit/actions/runs/51822145668) failed in WebKit. PR #28's four-stage keyboard test split passed first-attempt push and PR Verify and merged into `next` as `68a3c1277df3e86474cf86a30924fe581acfe5f2`. PR #26 is being rebased onto that merge and needs fresh verification; its original CI result does not apply to the rebased head.
+
 ### PR #26 WebKit follow-up — keyboard task split and Delete investigation
 
 PR #26 head `1922899071a875f0c7821a8e429e7565aee12d66` had a first-attempt PR Verify failure in
