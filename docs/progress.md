@@ -3963,6 +3963,15 @@ passed on attempt 1 for merge SHA `9d917c68ed0e8f2e144e748f2a9928ebd9614d3e`.
 
 PR #26 opened at head `1922899071a875f0c7821a8e429e7565aee12d66`. Its push Verify [51822025548](https://github.com/nawinisha231272-wm/formkit/actions/runs/51822025548) passed on attempt 1; its first PR Verify [51822145668](https://github.com/nawinisha231272-wm/formkit/actions/runs/51822145668) failed in WebKit. PR #28's four-stage keyboard test split passed first-attempt push and PR Verify and merged into `next` as `68a3c1277df3e86474cf86a30924fe581acfe5f2`. PR #26 is being rebased onto that merge and needs fresh verification; its original CI result does not apply to the rebased head.
 
+The S5a.1 conditional boundary assertions are now added without changing product code or any
+existing expectation: Enter and Space leave the unavailable Move button focused; a real pointer
+click leaves choice order unchanged and focus within the open Settings dialog. WebKit natively
+places focus on the modal dialog after pointer activation, while Chromium and Firefox retain the
+button; none loses focus outside Settings. The disabled state is also asserted in the accessibility
+tree and against the `--ofb-text-muted` / `--ofb-surface-raised` theme tokens in all five themes.
+Targeted Playwright passed 21/21 across Chromium, Firefox and WebKit at
+`/tmp/m09e-s5a1-boundary-final-targeted-r3.log`. The initial PR #26 push Verify and PR Verify results are recorded above; both checks must be rerun on the rebased head before merge.
+
 ### PR #26 WebKit follow-up — keyboard task split and Delete investigation
 
 PR #26 head `1922899071a875f0c7821a8e429e7565aee12d66` had a first-attempt PR Verify failure in
