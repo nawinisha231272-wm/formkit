@@ -4048,3 +4048,22 @@ builder UI 32,454/32,600; builder-core 7,655/8,300; full initial closure 78,138/
 matched no-logic consumer 29,972/30,000; Logic increment 6,400/7,000; Settings and Retry
 9,684/11,050 each; Bulk 4,786/4,800 and Retry 4,766/4,800. No other ceiling changed. The
 verification used isolated E2E ports 43273–43280 and left the owner demo untouched.
+
+
+### M09e S5b pre-rebase verification (historical)
+
+At commit 43ba2926ecbf850ce098f15c1ab988936a52f298, a full pinned verify passed with 80 unit
+files / 483 tests, 2,013 browser checks, all size gates, and 16/16 count checks. Historical
+measurements were builder UI 32,466/32,600; builder-core 7,669/8,300; full closure
+77,319/77,500; no-logic 29,133/29,200; Logic increment 6,358/7,000; Settings/Retry
+12,226/12,300; Bulk 4,789/4,800; Bulk Retry 4,779/4,800; Logic 11,809/11,900; map
+4,132/10,000. Indexing counted 500 visits in 12.687667 ms; bulk Delete, Move and Required
+each counted 500 child commands, one publication and one history entry. These are historical
+pre-rebase values and are not current gate evidence. The owner later approved 12,500 bytes for
+S5b Settings and Settings Retry only, based on the 12,459 measurement; the merged security
+patch separately set full/no-logic ceilings to 78,150/30,000. Rebased measurements are pending.
+
+PR #27's first push Verify failed on the unsplit 12-field WebKit keyboard task; its PR Verify
+passed. PR #28 merged the four-stage test split as 68a3c1277df3e86474cf86a30924fe581acfe5f2,
+and PR #26 S5a.1 merged as 90fc783728c8f5f6365f59de098ed8dac4507c1d with first-attempt
+Verify green. The security patch then merged as b8474b2b9a5601f98f4a87fc34bff072eec6c6b0.

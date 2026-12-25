@@ -203,6 +203,12 @@ The 2026-10-22 owner review in spec 10 supersedes the initial expression-editor 
 sentence-first rows, searchable pickers, focus-following selection, static Display metadata, default
 Select choices/empty-choice warnings and host-confirmed save status. See ADR-0017.
 
+M09e-1 Settings also provide typed layout editing for built-in Tabs and Columns. Tab labels and
+order may change while stable option values remain the slot names. Removing an occupied tab is
+refused until its children move. Columns edits preserve each column's child array and its order;
+widths remain integer values totaling 12, and a populated column cannot be removed. These editors
+write the existing `properties.tabs` and `columns: [{width,components}]` wire shapes.
+
 Successful commands expose `builder.commandLabel(command)` with the stable action type and captured
 component label/title. History, Undo and Redo use that same metadata even after deletion or selection
 changes. The browser host localizes action text. Empty-history keyboard actions announce their own

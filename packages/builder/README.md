@@ -47,7 +47,10 @@ markSaved/markSaveFailed and destroy.
 `onPreviewReady` receives each replacement preview and undefined during cleanup. Repeated destroy
 is safe; later mutations throw. Detached UI buttons/listeners cannot edit the draft.
 
-Palette and all property editors are generated from registrations. An SDK layout with declared
+Palette and all property editors are generated from registrations. Tabs expose generated caption,
+order, add and remove controls in Settings; occupied tab slots cannot be removed. Columns expose
+generated count and width controls; populated columns cannot be removed and widths total 12. Both
+editors retain the existing form definition shapes. An SDK layout with declared
 slots automatically gets nested drop indicators. Drag palette entries or selection handles into any
 slot. The outline follows tree keyboard navigation: Up/Down, Left/Right collapse/parent/child,
 Home/End and typeahead. Enter/F2 edits properties; Delete removes. Ctrl/Cmd+X then Ctrl/Cmd+V cuts

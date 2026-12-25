@@ -16,7 +16,7 @@ const limits = {
   json: 8_000,
   map: 10_000,
   logicJsonMap: 28_000,
-  settings: 11_050,
+  settings: 12_300,
   quickAdd: 3_750,
   commands: 4_500,
   bulkEditor: 4_800,

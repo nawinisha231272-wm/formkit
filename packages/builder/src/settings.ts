@@ -19,6 +19,7 @@ import type { Theme, ThemeMode } from "@ourform/sdk";
 import type { FeatureLoader } from "./feature-loader";
 import { renderProperties } from "./editors";
 import { choiceEditor } from "./choice-editor";
+import { renderColumnsEditor } from "./columns-editor";
 import type { BuilderOptions, UI } from "./types";
 
 function find(nodes: ComponentNode[], id: string): ComponentNode | undefined {
@@ -561,6 +562,30 @@ export class Settings {
       });
     } else {
       renderProperties(editors, draftUI, { actionButton, element, button });
+      if (original.type === "tabs") {
+        const tabsProperty = draftUI.builder
+          .propertyPanel(id)
+          .groups.flatMap((group) => group.properties)
+          .find((property) => property.key === "properties.tabs");
+        const generic = editors.querySelector<HTMLElement>(
+          '[data-property="properties.tabs"]',
+        );
+        const genericLabel = generic?.closest<HTMLElement>(
+          ".of-builder-property",
+        );
+        if (tabsProperty && genericLabel)
+          genericLabel.replaceWith(
+            choiceEditor(
+              draftUI,
+              tabsProperty,
+              id,
+              { element, button },
+              "tabs",
+            ),
+          );
+      }
+      if (original.type === "columns")
+        renderColumnsEditor(editors, draftUI, id);
       if (original.type === "select" || original.type === "radio") {
         const choiceProperty = draftUI.builder
           .propertyPanel(id)
