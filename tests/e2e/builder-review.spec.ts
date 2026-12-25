@@ -378,8 +378,21 @@ test("Select additions have editable choices and empty Select/Radio options appe
     .getByRole("button", { name: "Edit settings", exact: true })
     .click();
   await dialog.getByLabel("Options", { exact: true }).fill("[]");
+  await expect(
+    dialog.getByRole("button", { name: "Save", exact: true }),
+  ).toBeEnabled();
   await dialog.getByRole("button", { name: "Save", exact: true }).click();
   await page.getByRole("button", { name: "Add Radio", exact: true }).click();
+  await expect(dialog.getByLabel("Options", { exact: true })).toHaveValue(
+    JSON.stringify([
+      { value: "option1", label: "Option 1" },
+      { value: "option2", label: "Option 2" },
+    ]),
+  );
+  await dialog.getByLabel("Options", { exact: true }).fill("[]");
+  await expect(
+    dialog.getByRole("button", { name: "Save", exact: true }),
+  ).toBeEnabled();
   await dialog.getByRole("button", { name: "Save", exact: true }).click();
   await page
     .locator(".ofb-header-actions")
@@ -396,6 +409,34 @@ test("Select additions have editable choices and empty Select/Radio options appe
     .getByRole("button", { name: /Select has no options/ })
     .click();
   await expect(page.locator(".ofb-component-info h3")).toHaveText("Select");
+});
+
+test("choice Settings explains duplicate values and incomplete choices", async ({
+  page,
+}) => {
+  await page.goto("/builder.html?empty");
+  await page.getByRole("button", { name: "Add Select", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  const options = dialog.getByLabel("Options", { exact: true });
+  await options.fill(
+    JSON.stringify([
+      { value: "business", label: "Business" },
+      { value: "business", label: "Company" },
+    ]),
+  );
+  await expect(dialog.locator(".ofb-editor-error")).toHaveText(
+    "Choice values must be unique.",
+  );
+  await expect(
+    dialog.getByRole("button", { name: "Save", exact: true }),
+  ).toBeDisabled();
+  await options.fill(JSON.stringify([{ value: "", label: "Missing value" }]));
+  await expect(dialog.locator(".ofb-editor-error")).toHaveText(
+    "Each choice needs a non-empty value and label.",
+  );
+  await expect(
+    dialog.getByRole("button", { name: "Save", exact: true }),
+  ).toBeDisabled();
 });
 
 test("Save waits for host acknowledgement, reports failure, and never marks newer changes saved", async ({

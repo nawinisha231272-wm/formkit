@@ -26,11 +26,13 @@ const registry = {
             enabled: { kind: "boolean" },
           },
         }
-      : type === "container"
-        ? { dataScope: "object" as const }
-        : type === "panel"
-          ? { dataScope: "none" as const }
-          : undefined,
+      : type === "select"
+        ? { value: {}, properties: { options: { kind: "options" } } }
+        : type === "container"
+          ? { dataScope: "object" as const }
+          : type === "panel"
+            ? { dataScope: "none" as const }
+            : undefined,
 };
 test("meta-schema is valid Draft 2020-12 and agrees with structural runtime checks", () => {
   const validate = new Ajv2020({ strict: false }).compile(formDefinitionSchema);
@@ -153,6 +155,35 @@ test("definition semantic diagnostics include stable component ids", () => {
       registry,
     ).some((d) => d.code === "duplicate-key"),
   ).toBe(true);
+});
+test("choice options allow an empty draft and explain malformed or duplicate entries", () => {
+  const choice = (options: unknown) => ({
+    ...form,
+    components: [{ ...field, type: "select", properties: { options } }],
+  });
+  expect(validateDefinition(choice([]), registry)).toEqual([]);
+  expect(
+    validateDefinition(
+      choice([{ value: "", label: "Missing value" }]),
+      registry,
+    ),
+  ).toMatchObject([
+    {
+      code: "invalid-property",
+      message: "Each choice needs a non-empty value and label.",
+    },
+  ]);
+  expect(
+    validateDefinition(
+      choice([
+        { value: "business", label: "Business" },
+        { value: "business", label: "Company" },
+      ]),
+      registry,
+    ),
+  ).toMatchObject([
+    { code: "invalid-property", message: "Choice values must be unique." },
+  ]);
 });
 test("JSON safety and migration harness reject unsupported data without mutation", () => {
   expect(isRecord(null)).toBe(false);

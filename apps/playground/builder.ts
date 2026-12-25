@@ -128,6 +128,9 @@ const options = {
         ),
         customerReference,
       ],
+  ...(query.has("empty") && !query.has("demos")
+    ? { palette: { hidden: ["employee", "acme.customer-reference"] } }
+    : {}),
   idPrefix: "",
   preload:
     query.get("preload") === "idle" ? ("idle" as const) : ("none" as const),

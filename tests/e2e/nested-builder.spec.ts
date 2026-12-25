@@ -499,9 +499,21 @@ test("default workbench palette hides demos and opt-in restores their engine che
   await expect(
     page.getByRole("button", { name: "Add Rating", exact: true }),
   ).toBeVisible();
-  for (const type of ["employeeObject", "acme.card", "acme.root-section"])
+  for (const type of [
+    "employee",
+    "employeeObject",
+    "acme.customer-reference",
+    "acme.card",
+    "acme.root-section",
+  ])
     await expect(page.locator(`#palette [data-type="${type}"]`)).toHaveCount(0);
   await page.goto("/builder.html?empty&demos");
-  for (const type of ["employeeObject", "acme.card", "acme.root-section"])
+  for (const type of [
+    "employee",
+    "employeeObject",
+    "acme.customer-reference",
+    "acme.card",
+    "acme.root-section",
+  ])
     await expect(page.locator(`#palette [data-type="${type}"]`)).toHaveCount(1);
 });

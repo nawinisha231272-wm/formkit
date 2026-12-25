@@ -59,7 +59,9 @@ The generator depends on no core import. It emits Draft 2020-12 submission objec
 required constraints and x-ourform-\* annotations for runtime logic. It preserves optional empty-value
 semantics and rejects unsafe schema paths. Host adapters provide JSON submission type hints via jsonSchema.
 See @ourform/validation for shared runtime validation and ADR-0008 for annotation boundaries.
-Static options metadata now rejects duplicate/empty values, preserving stable keys and the empty sentinel.
+Static options metadata accepts an empty array as a draft, and rejects duplicate values or choices
+without a non-empty value and label with specific diagnostics. Builders surface the empty array as
+an authoring warning while preserving the empty selection sentinel.
 
 emailPattern is the shared Tier 1 email rule source used by core and JSON Schema output.
 

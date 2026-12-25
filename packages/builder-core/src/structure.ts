@@ -131,7 +131,7 @@ export function createNode(
     id: newId(definition),
     type,
     label: title,
-    ...(type === "select"
+    ...(["select", "radio"].includes(type)
       ? {
           properties: {
             options: [
