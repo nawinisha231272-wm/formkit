@@ -231,6 +231,9 @@ enforced. The header shows the type icon and location. Empty labels use register
 New Select additions have editable Option 1/Option 2; existing runtime defaults remain empty. Issues
 flags empty Select/Radio options without rejecting a deliberate wire definition. A populated choice
 needs a non-empty value and label, and duplicate values are refused with plain-language diagnostics.
+Select and Radio Settings provide label/value rows, ordering, paste import, and an option-typed
+default. Bulk Settings retains its existing generic metadata editor and does not load the specialized
+choice editor.
 The blank playground palette hides Employee lookup and Customer reference; `?demos` restores them.
 Palette order favors common fields, and no unregistered future component is shown. M09b is approved;
 M09b+ implementation and evidence are tracked in spec 10 and its milestone report.

@@ -360,11 +360,12 @@ test("Select additions have editable choices and empty Select/Radio options appe
   await page.goto("/builder.html?empty");
   await page.getByRole("button", { name: "Add Select", exact: true }).click();
   const dialog = page.getByRole("dialog");
-  await expect(dialog.getByLabel("Options", { exact: true })).toHaveValue(
-    JSON.stringify([
-      { value: "option1", label: "Option 1" },
-      { value: "option2", label: "Option 2" },
-    ]),
+  const choices = dialog.locator('[data-choice-editor="choices"]');
+  await expect(choices.locator('[data-choice-label="0"]')).toHaveValue(
+    "Option 1",
+  );
+  await expect(choices.locator('[data-choice-label="1"]')).toHaveValue(
+    "Option 2",
   );
   await dialog.getByRole("button", { name: "Save", exact: true }).click();
   await page.getByRole("tab", { name: "Preview", exact: true }).click();
@@ -377,19 +378,35 @@ test("Select additions have editable choices and empty Select/Radio options appe
   await page
     .getByRole("button", { name: "Edit settings", exact: true })
     .click();
-  await dialog.getByLabel("Options", { exact: true }).fill("[]");
+  const selectChoices = dialog.locator('[data-choice-editor="choices"]');
+  await selectChoices
+    .getByRole("button", { name: /^Remove/ })
+    .first()
+    .click();
+  await selectChoices
+    .getByRole("button", { name: /^Remove/ })
+    .first()
+    .click();
   await expect(
     dialog.getByRole("button", { name: "Save", exact: true }),
   ).toBeEnabled();
   await dialog.getByRole("button", { name: "Save", exact: true }).click();
   await page.getByRole("button", { name: "Add Radio", exact: true }).click();
-  await expect(dialog.getByLabel("Options", { exact: true })).toHaveValue(
-    JSON.stringify([
-      { value: "option1", label: "Option 1" },
-      { value: "option2", label: "Option 2" },
-    ]),
+  const radioChoices = dialog.locator('[data-choice-editor="choices"]');
+  await expect(radioChoices.locator('[data-choice-label="0"]')).toHaveValue(
+    "Option 1",
   );
-  await dialog.getByLabel("Options", { exact: true }).fill("[]");
+  await expect(radioChoices.locator('[data-choice-label="1"]')).toHaveValue(
+    "Option 2",
+  );
+  await radioChoices
+    .getByRole("button", { name: /^Remove/ })
+    .first()
+    .click();
+  await radioChoices
+    .getByRole("button", { name: /^Remove/ })
+    .first()
+    .click();
   await expect(
     dialog.getByRole("button", { name: "Save", exact: true }),
   ).toBeEnabled();
@@ -417,22 +434,40 @@ test("choice Settings explains duplicate values and incomplete choices", async (
   await page.goto("/builder.html?empty");
   await page.getByRole("button", { name: "Add Select", exact: true }).click();
   const dialog = page.getByRole("dialog");
-  const options = dialog.getByLabel("Options", { exact: true });
-  await options.fill(
-    JSON.stringify([
-      { value: "business", label: "Business" },
-      { value: "business", label: "Company" },
-    ]),
-  );
-  await expect(dialog.locator(".ofb-editor-error")).toHaveText(
+  const choices = dialog.locator('[data-choice-editor="choices"]');
+  await choices.locator(".ofb-choice-value summary").nth(1).click();
+  await choices.locator('[data-choice-value="1"]').fill("option1");
+  await choices.locator('[data-choice-value="1"]').press("Tab");
+  await expect(choices.locator(".ofb-choice-problem")).toHaveText(
     "Choice values must be unique.",
   );
   await expect(
     dialog.getByRole("button", { name: "Save", exact: true }),
   ).toBeDisabled();
-  await options.fill(JSON.stringify([{ value: "", label: "Missing value" }]));
-  await expect(dialog.locator(".ofb-editor-error")).toHaveText(
-    "Each choice needs a non-empty value and label.",
+  await choices.locator('[data-choice-value="1"]').fill("");
+  await choices.locator('[data-choice-value="1"]').press("Tab");
+  await expect(choices.locator(".ofb-choice-problem")).toHaveText(
+    "Each choice needs a label and value.",
+  );
+  await expect(
+    dialog.getByRole("button", { name: "Save", exact: true }),
+  ).toBeDisabled();
+});
+
+test("choice Settings rejects malformed raw entries without crashing the draft", async ({
+  page,
+}) => {
+  await page.goto("/builder.html?empty");
+  await page.getByRole("button", { name: "Add Select", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  const choices = dialog.locator('[data-choice-editor="choices"]');
+  const raw = choices.locator("details").last();
+  await raw.getByText("Edit raw choices").click();
+  const input = raw.locator("textarea");
+  await input.fill('[{"label":"Broken","value":4}]');
+  await input.press("Tab");
+  await expect(choices.getByRole("alert")).toHaveText(
+    "Each choice needs a label and value.",
   );
   await expect(
     dialog.getByRole("button", { name: "Save", exact: true }),

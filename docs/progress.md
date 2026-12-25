@@ -3890,6 +3890,44 @@ Measured gates on `b4c620f`: builder UI 32,462/32,600 bytes; builder-core 7,663/
 
 The `?host-options` palette correction and task fixture opt-in are disclosed changes; they preserve those fixtures' original intent. The failed `c72d0d1` run remains preserved at the path and hash above. No thresholds or deadlines changed. A docs-only update after the verified code head is being recorded separately; the exact pushed head still requires first-attempt CI.
 
+### M09e-1 S5a — Select/Radio Settings editor, provisional local checkpoint
+
+This isolated slice is based on `66be6cb6677d3799d43c548f308d7dd3684c0fc9` and implements only
+the Select/Radio structured options editor. Tabs, Columns, typed Number defaults, S3 and S4 are
+not included. Settings and Settings Retry each render the editor; Bulk keeps its generic property
+editor. Source-map inspection confirms `choice-editor.ts` is present in `settings.js.map` and
+`settings-retry.js.map`, and absent from both `bulk-editor.js.map` and
+`bulk-editor-retry.js.map`.
+
+The choice editor preserves the `{ value, label }[]` definition shape, supports pointer and
+keyboard add/remove/reorder, auto-fills values from labels with an Advanced editable value,
+selects defaults from existing options, accepts one-per-line, `Label | value`, and tab-separated
+paste, and gives plain-language malformed/duplicate feedback. Empty `[]` remains a valid draft
+with the existing Issues warning. Removing the chosen default clears it. The generic Bulk editor
+and its prior behavior remain unchanged.
+
+Targeted E2E: 51/51 across Chromium, Firefox and WebKit, including all five themes and axe,
+keyboard/pointer option editing, paste, duplicate and malformed drafts, default removal, and the
+Bulk boundary. The first full pinned verify attempt had six failures, all because the old task
+test's generic `Label` locator became ambiguous after adding choice-label inputs; its assertions
+were unchanged. The locator now targets the declared `label` property via
+`[data-property="label"]`. The final pinned verify passed: 80 unit files / 483 tests, 1,983
+browser tests across Chromium, Firefox and WebKit, all size gates, and 16/16 deterministic work
+counts. Log: `/tmp/m09e-s5a-choices-verify-final2.log` (Node 22.22.3, pnpm 10.10.0). No test
+assertions, thresholds, deadlines or test intent were relaxed.
+
+Final consumer-build measurements (Brotli; established consumer-gate method): builder UI initial
+32,439/32,600 bytes; builder-core 7,602/8,300; full initial closure 77,276/77,500; matched
+no-logic consumer 29,127/29,200; opt-in Logic increment 6,400/7,000; Settings 9,506/11,050;
+Settings Retry 9,506/11,050; Bulk 4,789/4,800; Bulk Retry 4,779/4,800. All current ceilings
+pass; none changed in this slice. The 500-field diagnostic measured 500 index visits in
+12.618417 ms; Delete, Move and Required each used 500 child commands, one publication and one
+history entry (timings advisory).
+
+This is a local provisional checkpoint only: not pushed, no PR or CI claim, and awaiting Claude
+cross-review before any push. The full M09e-1 acceptance/gallery and the remaining S5 work are
+still open.
+
 ### M09e-1 S1 — Retry isolation
 
 S1 is committed as `357ac4c20a16bb31b1acdbbf303cfa3f3da78af4` and PR #20 was merged into `next` as `b5e178d3cd232708e0b398e127f264165be603bf`. The push Verify and PR Verify both passed on attempt 1: [push run 51682242049](https://github.com/nawinisha231272-wm/formkit/actions/runs/51682242049) and [PR run 51682282028](https://github.com/nawinisha231272-wm/formkit/actions/runs/51682282028). The merge-to-next Verify run [51688905431](https://github.com/nawinisha231272-wm/formkit/actions/runs/51688905431) is still in progress at the time of this note; its result is not claimed. S1's targeted checks passed 150/150 across Chromium, Firefox, and WebKit. Full pinned verify passed 80 unit files / 482 tests, 1,953 browser checks, all size/count gates; log `/tmp/ourform-m09e-s1-final-verify-357ac4.log`.

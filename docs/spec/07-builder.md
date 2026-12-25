@@ -134,8 +134,10 @@ PanelProperty is the entry shape above. Model keys are properties.<name>; base k
 hidden aliases visibleWhen: false (clearing removes it), accessibility uses optional ariaLabel, and
 clearOnHide defaults true. Validation editors use the value adapter's empty/type hints. Model visibleWhen
 evaluates against config (property refs or data.<property> paths). Custom editor identifiers are retained;
-the mini UI uses generic kind editors, including JSON text for expressions/options/JSON. Layout width is
-stored for later layout support. The original starter property helpers remain compatible.
+the mini UI uses generic kind editors, including JSON text for expressions/options/JSON. M09e adds a
+Settings-only structured editor for built-in Select/Radio option rows, paste import and typed defaults;
+Bulk retains the generic metadata editor. Layout width is stored for later layout support. The original
+starter property helpers remain compatible.
 
 An options property with `[]` is valid saved draft state so authors can add choices later. The
 builder reports the empty list as an Issues warning and permits Save. Every populated choice needs a

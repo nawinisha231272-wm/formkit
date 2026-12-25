@@ -1,7 +1,8 @@
 # ADR-0023 — Field-aware generated editors and lazy feature retry isolation
 
-Status: **accepted by the owner for M09e-1 implementation on 2026-12-24**. No size increase is
-approved.
+Status: **accepted by the owner for M09e-1 implementation on 2026-12-24**, amended by the owner
+to allow Settings and Settings Retry at 11,050 Brotli bytes each for the combined S5 + S3 + S4
+work. Bulk and Bulk Retry stay at 4,800; all other ceilings remain unchanged.
 
 ## Context
 
@@ -59,3 +60,10 @@ retry importer is selected only after an error in source logic.
 
 Owner approval of this exact scope and ordering was recorded 2026-12-24. Existing ceilings remain
 unchanged; checkpoint 1 must pass them before polish begins.
+
+## Owner size amendment — Settings allowance
+
+The owner approved the Settings and Settings Retry ceiling of **11,050 Brotli bytes each** for
+the combined M09e S5 + S3 + S4 delivery. The canonical gate enforces both entries separately.
+Bulk and Bulk Retry remain **4,800**. No other ceiling, accounting boundary or test threshold
+changes.

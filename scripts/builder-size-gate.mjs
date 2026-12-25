@@ -16,7 +16,7 @@ const limits = {
   json: 8_000,
   map: 10_000,
   logicJsonMap: 28_000,
-  settings: 8_000,
+  settings: 11_050,
   quickAdd: 3_750,
   commands: 4_500,
   bulkEditor: 4_800,
@@ -230,6 +230,11 @@ const checks = [
     limits.logicJsonMap,
   ],
   ["Settings", ownedReport.features.settings.brotli, limits.settings],
+  [
+    "Settings Retry",
+    ownedReport.features["settings-retry"].brotli,
+    limits.settings,
+  ],
   ["Command bar", ownedReport.features.commands.brotli, limits.commands],
   [
     "Command bar retry",
