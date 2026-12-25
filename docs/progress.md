@@ -3931,3 +3931,34 @@ still open.
 ### M09e-1 S1 — Retry isolation
 
 S1 is committed as `357ac4c20a16bb31b1acdbbf303cfa3f3da78af4` and PR #20 was merged into `next` as `b5e178d3cd232708e0b398e127f264165be603bf`. The push Verify and PR Verify both passed on attempt 1: [push run 51682242049](https://github.com/nawinisha231272-wm/formkit/actions/runs/51682242049) and [PR run 51682282028](https://github.com/nawinisha231272-wm/formkit/actions/runs/51682282028). The merge-to-next Verify run [51688905431](https://github.com/nawinisha231272-wm/formkit/actions/runs/51688905431) is still in progress at the time of this note; its result is not claimed. S1's targeted checks passed 150/150 across Chromium, Firefox, and WebKit. Full pinned verify passed 80 unit files / 482 tests, 1,953 browser checks, all size/count gates; log `/tmp/ourform-m09e-s1-final-verify-357ac4.log`.
+
+### M09e S5b owner size amendment — 2026-12-24
+
+The owner approved a **12,300-byte Brotli ceiling each for Settings and Settings Retry, limited
+to the S5b Tabs/Columns editor slice**. The S5b-only consumer measurement is 12,226 bytes for
+both entries (74 bytes of headroom). `scripts/builder-size-gate.mjs` applies this allowance to
+both entries. Bulk and Bulk Retry remain 4,800; builder UI, builder-core, full initial closure,
+no-logic consumer, Logic increment, Logic/map, performance and deterministic count gates are
+unchanged. This approval does not extend the Settings allowance to S3/S4 or other work.
+
+Disposable, build-only composite measurements from 2026-12-24 (no source worktree changed;
+all sizes in Brotli bytes): S3a+S3b measured UI 32,493, builder-core 7,826, full 78,396,
+no-logic 30,425, Logic increment 6,376, Settings/Retry 9,587, Bulk 4,874/Retry 4,860,
+Logic 11,809, map 4,132. S3a+S3b+S5b measured UI 32,466, builder-core 7,860, full 78,441,
+no-logic 30,468, Logic increment 6,309, Settings/Retry 12,256, Bulk 4,874/Retry 4,860,
+Logic 11,809, map 4,132. These composites fail the existing full, no-logic and Bulk gates;
+the new S5b Settings allowance does not change those results. Build and size logs are
+`/tmp/ourform-m09e-composite-s3a-s3b-size.log` and
+`/tmp/ourform-m09e-composite-s3a-s3b-s5b-size.log`; these are not full-verification results.
+
+PR #26's exact head `1922899071a875f0c7821a8e429e7565aee12d66` has a green push Verify on
+attempt 1 and a failed first PR Verify. The failed run's two WebKit cases are preserved in
+`/tmp/ourform-pr26-failure-artifacts`; the keyboard case timed out at 30 seconds and the
+registry/editor case did not find the expected post-delete state. In the pinned Playwright
+1.56.1 Linux/amd64 container under ARM emulation, the keyboard test also timed out at 30 seconds
+at an earlier typing step, while the registry/editor test passed. Native macOS isolated runs
+passed both. This is evidence of an emulation-sensitive timeout, not a proven cause on GitHub's
+native Linux runner; no assertion or deadline changed and no retry-to-green is claimed.
+
+S5b source/test evidence and its final size gate remain pending full pinned verification on this
+worktree. No push, merge or deployment is authorized by this amendment.

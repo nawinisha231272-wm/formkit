@@ -3,6 +3,7 @@ import { defineLayout, optionsProperty, resolveConfig } from "@ourform/sdk";
 const properties = {
   tabs: optionsProperty({
     label: "of.builder.tabs",
+    group: "Layout",
     default: [
       { value: "first", label: "First tab" },
       { value: "second", label: "Second tab" },
