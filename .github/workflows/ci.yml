@@ -3,6 +3,8 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   verify:
     runs-on: ubuntu-24.04
@@ -17,6 +19,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, Node 24
         with:
           fetch-depth: 0
+          persist-credentials: false
       - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0, Node 24
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0, Node 24
         with:
@@ -35,8 +38,34 @@ jobs:
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           git rev-parse HEAD
           test -z "$(git status --porcelain)"
+      - name: Check infrastructure-only PR allowlist
+        if: >-
+          github.event_name == 'pull_request' &&
+          ((github.base_ref == 'main' && github.head_ref == 'infra-release') ||
+          (github.base_ref == 'next' && github.head_ref == 'infra-next-release-prep'))
+        run: node scripts/release/check-allowlist.mjs
       - name: Verify correctness, accessibility, size and deterministic work counts
         run: pnpm verify
+      - name: Test release tooling
+        run: node --test scripts/release/release.test.mjs
+      - name: Measure the reproducible manual preview bundle
+        if: github.event_name == 'push' && github.ref == 'refs/heads/next' && github.run_attempt == 1
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: >-
+          node scripts/release/package-static.mjs
+          --source apps/playground/dist
+          --out "$RUNNER_TEMP/ourform-release-measurement"
+          --sha "$GITHUB_SHA"
+          --run-url "$RUN_URL"
+          --built-at "$(git show -s --format=%cI "$GITHUB_SHA")"
+          --milestone M09c
+      - name: Print bundle identity only
+        if: github.event_name == 'push' && github.ref == 'refs/heads/next' && github.run_attempt == 1
+        run: |
+          node -e 'const m=require(process.env.RUNNER_TEMP + "/ourform-release-measurement/manifest.json"); console.log(`Bundle SHA-256: ${m.buildZip.sha256}`); console.log(`Files: ${m.files.length}`)' | tee -a "$GITHUB_STEP_SUMMARY"
+        env:
+          RUNNER_TEMP: ${{ runner.temp }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2, Node 24
         if: failure()
         with:
