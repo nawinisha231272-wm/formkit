@@ -1,0 +1,23 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ReadVerifiedArtifacts",
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": "arn:aws:s3:::<PRIVATE_ARTIFACT_BUCKET>/artifacts/*"
+    },
+    {
+      "Sid": "DeployOnlyToProtectedBranch",
+      "Effect": "Allow",
+      "Action": ["amplify:StartDeployment", "amplify:ListJobs"],
+      "Resource": "arn:aws:amplify:<REGION>:<ACCOUNT_ID>:apps/<APP_ID>/branches/<BRANCH_NAME>"
+    },
+    {
+      "Sid": "ReadJobsForProtectedBranch",
+      "Effect": "Allow",
+      "Action": "amplify:GetJob",
+      "Resource": "arn:aws:amplify:<REGION>:<ACCOUNT_ID>:apps/<APP_ID>/branches/<BRANCH_NAME>/jobs/*"
+    }
+  ]
+}
