@@ -39,7 +39,9 @@ jobs:
           git rev-parse HEAD
           test -z "$(git status --porcelain)"
       - name: Check infrastructure-only PR allowlist
-        if: github.event_name == 'pull_request' && github.base_ref == 'main' && github.head_ref == 'infra-release'
+        if: >-
+          github.event_name == 'pull_request' && github.base_ref == 'main' &&
+          (github.head_ref == 'infra-release' || github.head_ref == 'infra-main-selector-hardening')
         run: node scripts/release/check-allowlist.mjs
       - name: Verify correctness, accessibility, size and deterministic work counts
         run: pnpm verify

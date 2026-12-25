@@ -23,12 +23,18 @@ diagnostics, not a release payload.
    headers, and the N → N−1 → N rollback drill. No repository workflow deploys or receives
    preview credentials.
 4. `dev-release.yml` is a read-only candidate selector on `main`. It uses GitHub's read-only token
-   to select the newest successful first-attempt `next` Verify and prints a manual checklist. It
-   has no deployment step, environment, AWS credentials or schedule. The schedule stays disabled.
+   to inspect successful first-attempt `next` Verify jobs and selects only a run whose exact
+   `verify` job completed both the bundle-measurement and bundle-identity steps successfully and
+   whose job log contains the 64-character ZIP SHA-256. Candidates without that evidence are
+   skipped; a green status alone is insufficient. It prints the exact digest and manual checklist.
+   It has no deployment step, environment, AWS credentials or schedule. The schedule stays disabled.
 
 The package manifest records each included file's size and SHA-256 plus the ZIP SHA-256. Packaging
 follows only the `builder.html` dependency closure, rejects source maps, and does not include
 unrelated app pages. The archive's digest remains outside the archive, avoiding self-reference.
+The selector reads only the exact successful Verify job's plain-text logs through GitHub's job-log
+API; it does not fetch an artifact or use a cache. The API redirects to a temporary plain-text
+download URL, which the Actions token follows during the read.
 
 ## Future encrypted handoff, not enabled
 
