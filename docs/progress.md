@@ -3960,5 +3960,25 @@ at an earlier typing step, while the registry/editor test passed. Native macOS i
 passed both. This is evidence of an emulation-sensitive timeout, not a proven cause on GitHub's
 native Linux runner; no assertion or deadline changed and no retry-to-green is claimed.
 
-S5b source/test evidence and its final size gate remain pending full pinned verification on this
-worktree. No push, merge or deployment is authorized by this amendment.
+S5b acceptance passes on committed code `43ba2926ecbf850ce098f15c1ab988936a52f298`. Full pinned
+`pnpm verify` passed with Node 22.22.3, pnpm 10.10.0 and `CI=true`: lint, build, typecheck,
+80 unit files / 483 tests, 2,013 browser cases across Chromium, Firefox and WebKit, all size
+gates, and 16/16 deterministic count checks. Log: `/tmp/ourform-m09e-s5b-final-43ba292-verify.log`.
+The first run stopped at test typechecking because four new test reads were possibly undefined;
+explicit saved-layout guards were added without changing the behavioral assertions.
+
+Final consumer sizes (esbuild 0.25.12 + Brotli; shared files counted once): builder UI
+32,466/32,600; builder-core 7,669/8,300; full initial closure 77,319/77,500; no-logic form
+29,133/29,200; Logic increment 6,358/7,000; Settings 12,226/12,300; Settings Retry
+12,226/12,300; Bulk 4,789/4,800; Bulk Retry 4,779/4,800; Logic 11,809/11,900; map
+4,132/10,000. All pass; the Settings allowance is S5b-only. The 500-field check measured
+500 index visits in 12.687667 ms; Delete, Move and Required each performed 500 child commands,
+one publication and one history entry. Timing is advisory.
+
+S5b UI tests `Tabs settings preserve stable slots and occupied children` and
+`Columns settings rebalance widths without dropping children` passed in all five themes and all
+three browsers. Tab label/order edits retain stable slot values; occupied tab/column removal is
+refused with a visible reason; Columns widths total 12 and child arrays/IDs remain intact. The
+structured choice keyboard/pointer and axe checks also passed across five themes and three
+browsers. No push, merge or deployment has occurred; reviewer approval and first-attempt CI
+remain pending.
