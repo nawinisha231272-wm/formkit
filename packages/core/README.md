@@ -132,3 +132,135 @@ metadata must match those collections in order and count. Columns on non-layout 
 Static `ComponentNode.disabled` and `readOnly` flags inherit through layouts. Disabled also combines
 with disabledWhen; host read-only remains stronger. They use the same protected-user-write refresh
 contract as host mode and dynamic disabled state; API writes continue to work (ADR-0017).
+
+M09c prototype: legacy visibleWhen/disabledWhen/calculate remain on the root entry. A definition
+that declares root logic without the opt-in execution registration fails with `missing-logic`,
+including `logic: []`. Root-rule wire support alone never executes or silently ignores rules.
+The execution entry is partial; accepted pay-for-use consumer gates are enforced. This foundation
+is not a completed M09c runtime or release.
+
+M09c unshipped prototype: import `createLogic` from `@ourform/core/logic` and pass
+`createEngine({logic:createLogic()})`. Root `@ourform/core` exports the registration/provenance/work
+count types only, never the execution factory. Engines expose their optional readonly `logic`
+registration and `registerLogic(registration)` for explicit installation into an existing engine;
+a second installation throws. Builder setup installs the entry only when its engine lacks one,
+preserving a host's existing registration. Capability, compiled indexes and session state are isolated.
+
+The prototype executes show/hide, enable/disable, require/optional, setReadOnly, edge setValue/clear,
+continuous calculate, otherwise/revert, named events and load/submit phases. `session.triggerLogicEvent`
+accepts a nonempty name and optional safe-JSON payload (no new expression payload path). Value
+provenance is optional `FieldState.logic: {ruleId,authoritative}`. Dynamic diagnostics appear on
+`StatePatch.diagnostics`; invalid cascades fail validation. `session.debug.logic` counts actual index
+reads, candidates, condition/action evaluations, cached writers, trigger edges, writes and cascades.
+Affected rules are scheduled using compiled data dependencies, with legacy calculations settled
+between them. Trigger filtering compares actual values, so an unchanged derived value or a hidden
+write cleared back to its stored value does not create a value edge. Generated composite ids retain
+legacy reference validation. Rule work also counts source/value comparisons; baseline evolution rejects
+metric increases/removals. `toSubmissionSchema` annotates root rules and defers dynamic constraints to
+the shared runtime while preserving canonical types/static constraints. An unshipped `setProperty` prototype now derives safe, explicitly marked properties through immutable
+session overlays. The owner accepted its measured costs and final runtime envelope; [historical budget review](../../docs/reviews/m09c-property-budget-question.md)
+is resolved. Complete all-host delivery remains in development. Effects are described below.
+This is not a completed/released M09c implementation. The owner approved 76,200 enabled builder
+full for remaining M09c runtime, 32,600 UI, 8,300 builder-core; matched no-logic 29,200 and opt-in
+increment 7,000 are enforced (2026-11-12 amendment).
+
+`validateSubmission` uses the compiled opt-in program's `replay()` capability in a private session.
+The original compiled form/program is unchanged; normal browser sessions keep load initializers.
+Load setValue/clear initialize once and stay editable: replay derives load state without repeating
+value writes. Only non-overridable continuous calculations and submit assignments are authoritative.
+Root assignments to protected calculated targets fail with `logic-calculation-conflict` naming rule/field.
+Supplied allowOverride:true answers stay editable in root replay; omitted values still calculate.
+The trusted program prepares override state before legacy initialization; load rules run after legacy
+calculations. Reset retains the session's program policy. No environment probing or new host option.
+Browser submit performs no extra load or effect replay.
+
+Combined calculations use the field formula at position zero, with active root formulas folded in
+rule order. If no root formula is active, the field formula returns. Its allowOverride governs the
+combined result: allowed user overrides are accepted and validated in Node; protected results reject
+forgery. With no own formula, existing otherwise/revert clearing and later user edits are preserved.
+
+## M09c effect prototype (unreleased)
+
+Root-rule `focus`, `emit`, `refreshOptions` and `call` produce optional readonly
+`StatePatch.effects: readonly LogicEffect[]`. Each request includes its rule id and frozen data
+snapshot; emit includes a safe-JSON payload, call includes evaluated frozen arguments. A batch is
+published after the state transaction. A call begins in a microtask after subscribers receive it;
+its result is ignored, and it never silently writes an answer. Later explicit session writes are
+separate transactions. Load effects are delivered to subscribers attached synchronously after
+session construction. `session.triggerLogicEvent(name, payload?)` snapshots safe JSON and triggers
+only that named event; it adds no expression syntax or payload reference path.
+
+```ts
+import { createEngine } from "@ourform/core";
+import { createLogic } from "@ourform/core/logic";
+
+const engine = createEngine({
+  logic: createLogic({ nodeCallTimeoutMs: 5000 }),
+  functions: {
+    lookup: {
+      pure: false,
+      availableInNode: true,
+      run: (...args: unknown[]) => lookupFromHost(args),
+      effect: (args, { signal, data, event, ruleId }) =>
+        lookupFromHost(args, { signal, data, event, ruleId }),
+    },
+  },
+});
+```
+
+`lookupFromHost` is application code, not an SDK network provider. Optional `HostFunction.effect`
+receives readonly arguments and `LogicCallContext` (`signal`, `ruleId`, frozen `data`, optional
+frozen named `event`). Existing `run(...args)` remains required and unchanged; it is the fallback
+when no effect handler exists and receives exactly the declared arguments, with no injected context.
+Pure expression calls continue to use `run`, never `effect`.
+
+Customer Node validation skips focus/emit and functions without `availableInNode`. It awaits
+permitted calls with a positive finite `nodeCallTimeoutMs` (default 5000), returning
+`logic-call-timeout` on expiry or `logic-call-unavailable` on failure. Invalid evaluated effect data
+returns `invalid-logic-effect`. These diagnostics fail submission with translatable English defaults.
+Reset/dispose aborts pending invocations; a Node submit interrupted this way fails
+`logic-call-aborted`, rather than returning stale success. Uncooperative late results cannot publish.
+Reset also discards queued calls that have not started. Separate engines and sessions share no queues.
+`refreshOptions` is only a typed host request; providers remain application-owned.
+
+This prototype does not complete M09c: property overlays, authoring/map UI and final all-host,
+performance, size, screenshot and independent-author delivery checks remain open.
+
+### Persistent calculation diagnostics (M09c correctness)
+
+Invalid active root-calculation values retain an `invalid-logic-value` diagnostic across unrelated
+edits and block browser submission. Re-evaluate only affected contributions; do not clear the error
+because another field changed. Clear the affected error when its contribution recovers/deactivates,
+on an allowed explicit override, or on reset. Errors are isolated by target and session. Node still
+accepts supplied canonical `allowOverride:true` values because it cannot infer client edit history;
+protected calculations remain authoritative and reject invalid/forged results.
+
+### Property overlay prototype (unreleased; budget review pending)
+
+`ComponentModel.logicSettable?: readonly LogicPropertyPath[]` grants safe canonical wire properties
+such as `label`, `description`, `validation.min`, or declared config `properties.hint`.
+`PropertyDefinition.logicSettable: true` alternatively grants that config member; grants accumulate.
+An absent/false flag grants nothing. Identity/type/key/child/slot/prototype writes are always refused.
+Config names must be declared by the model. Canonical names disambiguate config from validation;
+short aliases work only when uniquely resolvable (e.g. `validation.max` versus `properties.max`).
+
+`FieldState.resolvedNode` is an optional frozen runtime overlay. It never changes the wire definition
+or registered model. Node validation reads the same derived constraints/config; views resolve the
+same node without replacing keyed controls. Last active contribution wins, revert reveals the prior
+contribution/base, invalid active property results persist until recovery/deactivation/reset and
+block submission. This prototype has not passed final browser/CSP/performance/full verification.
+
+### Compiled root-rule graph for authoring
+
+The standard opt-in entry supplies `compiled.logic.ruleReads`: a frozen record from stable rule id
+to the union of compiled condition/action/otherwise reads and explicit change-trigger dependencies.
+Object references expand to the compiler's leaf ids. Disabled rules retain their metadata for editor
+inspection; consumers use the wire rule's enabled flag when showing active influence. This optional
+metadata adds no requirement to existing trusted LogicRegistration implementations.
+
+Read summaries include non-clearing derived state and property rules, including legal self-reads.
+They are separate from `edges`/`dependents`, whose data-cycle semantics stay unchanged. Do not treat
+every visual relationship as a data cycle. The standard compiled program's summary, data-edge and
+dependant records/arrays are deeply frozen and shared safely across sessions and Node replay.
+No graph layout or authoring UI ships in the runtime, no rule scans are added to ordinary edits,
+and no field or form JSON changes.

@@ -78,7 +78,13 @@ export interface BuilderController {
   markSaveFailed(message: string): void;
   destroy(): void;
 }
+export interface LogicRequest {
+  componentId?: string;
+  ruleId?: string;
+  add?: boolean;
+}
 export interface UI {
+  logic?: (request: LogicRequest) => void;
   editor?: EditorOptions;
   document: Document;
   signal: AbortSignal;

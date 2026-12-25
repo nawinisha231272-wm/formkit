@@ -93,6 +93,8 @@ export default [
       "playwright-report/**",
       "benchmark-results/**",
       "visual-results/**",
+      // Preserve raw author-trial scripts byte-for-byte; they are evidence, not project source.
+      "docs/rehearsals/m09c-logic/attempt-*/**",
     ],
   },
   js.configs.recommended,

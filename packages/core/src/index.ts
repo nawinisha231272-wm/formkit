@@ -9,6 +9,7 @@ export type {
 } from "./expressions";
 export type {
   ComponentModel,
+  LogicPropertyPath,
   ComponentSlot,
   ConfigOf,
   PropertyDefinition,
@@ -45,3 +46,11 @@ export { englishMessages, englishMessage } from "./messages";
 export { coreVersion } from "./plugins";
 export type { PluginRegistration } from "./plugins";
 export { resolveSlots } from "./slots";
+
+export type {
+  LogicRegistration,
+  LogicEffect,
+  LogicCallContext,
+  LogicProvenance,
+  LogicWorkCounts,
+} from "./logic-contract";

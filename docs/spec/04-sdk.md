@@ -752,7 +752,31 @@ logic without it fail missing-logic. Kits/extensions remain M09d; no executable 
 StatePatch typed effects and session triggerLogicEvent bridge trusted Button/host events. Effects
 must be delivered once, preserve immutable snapshots and cancel pending async work on destroy.
 Customer Node call uses availableInNode and a configurable timeout (default 5 s) returning diagnostics.
-Calculated/load/submit values and derived state are enforced server-side; change/event assignments
+Non-overridable calculated/submit values and derived state are enforced server-side; load/change/event assignments
 remain editable. All five themes/hosts keep the same control, accessibility and state contracts.
 Form.io import is post-1.0 backlog, not an SDK addition in M09c. This section describes the accepted
 implementation target; no new API implementation ships in the plan PR.
+
+### M09c effect prototype API
+
+`HostFunction` retains `run(...args)` for pure expressions and legacy registrations. Optional
+`effect(args, context)` is used only for root `call`; `LogicCallContext` carries AbortSignal,
+ruleId, frozen invocation data and optional frozen named event/payload. Without it, call invokes
+run with exactly its evaluated arguments. No implicit session write or expression signature change.
+Core root exports the `LogicEffect`/`LogicCallContext` types only. `createLogic` and its positive
+finite `nodeCallTimeoutMs` option are exported only by `@ourform/core/logic`. Hosts receive typed
+requests as documented in spec 06; portable custom Button actions retain the existing action API.
+
+### M09c property prototype representation (unshipped; runtime envelope approved)
+
+The additive model/defineField/defineDisplay/defineLayout option is
+`logicSettable?: readonly LogicPropertyPath[]`. Paths are safe display wire members, `validation`
+scalar constraints, or declared `properties.<name>` config entries. A property's optional boolean
+`logicSettable:true` grants the same config capability. Grants accumulate; absent/false contributes
+none. Structural/identity/key/type/children/slot/prototype paths are never granted. Prefer canonical
+paths; config/bound short aliases must resolve uniquely. Metadata is cloned/frozen per registration.
+Root rules derive an optional frozen `FieldState.resolvedNode`; renderer and Node validation resolve
+that same node/config, retaining original definition/model and keyed control identity.
+This representation implements the accepted capability contract within the owner-approved runtime
+envelope. The historical [size proposal](../reviews/m09c-property-budget-question.md) is resolved;
+complete browser/full verification and delivery review remain pending.

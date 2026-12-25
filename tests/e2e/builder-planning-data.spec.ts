@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
+import { e2eUrl } from "../../scripts/e2e-ports.mjs";
 import type {} from "../../apps/playground/builder";
 
 const cold =
@@ -296,7 +297,7 @@ test("Data Retry and bulk planning use a custom local assetBase under strict CSP
   const violations: string[] = [];
   const remote: string[] = [];
   page.on("request", (request) => {
-    if (new URL(request.url()).origin !== "http://127.0.0.1:4173")
+    if (new URL(request.url()).origin !== e2eUrl("playground"))
       remote.push(request.url());
   });
   page.on("console", (m) => {
@@ -362,10 +363,9 @@ test("destroy cancels a pending Data mount", async ({ page }) => {
   });
   await page.goto(cold);
   await page.getByRole("tab", { name: "Data", exact: true }).click();
-  await expect(page.locator(".ofb-data-panel")).toHaveAttribute(
-    "aria-busy",
-    "true",
-  );
+  await expect(
+    page.locator(".ofb-data-panel:not(.ofb-logic-panel)"),
+  ).toHaveAttribute("aria-busy", "true");
   await page.evaluate(() => window.nestedBuilder.destroy());
   release();
   await expect(page.locator(".of-builder")).toHaveCount(0);

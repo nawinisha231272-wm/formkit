@@ -1,0 +1,2 @@
+const {chromium}=require('../node_modules/.pnpm/playwright@1.56.1/node_modules/playwright');
+(async()=>{const b=await chromium.launch({headless:true});const p=await b.newPage({viewport:{width:1440,height:1000}});await p.goto('http://127.0.0.1:4192/builder.html?approved');await p.getByRole('tab',{name:'Logic'}).click();await p.waitForTimeout(500);await p.screenshot({path:'trial-evidence/logic-start.png',fullPage:true});console.log((await p.locator('body').ariaSnapshot()).slice(0,16000));await b.close()})().catch(e=>{console.error(e);process.exit(1)});

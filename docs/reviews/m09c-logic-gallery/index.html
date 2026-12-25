@@ -1,0 +1,301 @@
+<!doctype html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>M09c Logic screenshot review</title>
+<style>
+  body {
+    font:
+      15px/1.45 system-ui,
+      sans-serif;
+    margin: 2rem;
+    color: #20242a;
+  }
+  h1,
+  h2 {
+    margin: 0 0 0.5rem;
+  }
+  section {
+    margin: 2rem 0;
+  }
+  article {
+    margin: 1rem 0 2rem;
+    padding: 1rem;
+    border: 1px solid #ccd2d9;
+    border-radius: 8px;
+  }
+  h3 {
+    margin: 0 0 0.7rem;
+  }
+  .shots {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .shots figure {
+    margin: 0;
+  }
+  .shots img {
+    display: block;
+    max-width: 100%;
+    max-height: 650px;
+    object-fit: contain;
+    border: 1px solid #ddd;
+    background: #fafafa;
+  }
+  .shots figcaption {
+    font-weight: 600;
+    margin-bottom: 0.3rem;
+  }
+  .note {
+    color: #4b5563;
+  }
+  .badge {
+    font-size: 0.8rem;
+    border-radius: 1rem;
+    padding: 0.15rem 0.5rem;
+    background: #e8f0fe;
+  }
+</style>
+<h1>M09c Logic screenshot review</h1>
+<p>
+  Six changed screenshots: three Logic test-pane captures on macOS arm64 and
+  Linux x64. The trigger helper is now hidden when explicit trigger fields are
+  selected; the resulting one-pixel vertical reflow is the only expected
+  difference. Counts below include two unchanged Base controls so each
+  before/after/diff set can be checked side by side.
+</p>
+<section>
+  <h2>
+    Group 1 — Trigger helper reflow
+    <span class="badge">6 changed images / 3 themes per platform</span>
+  </h2>
+  <h3>darwin-arm64</h3>
+  <article>
+    <h3>bootstrap4 test pane</h3>
+    <div class="shots">
+      <figure>
+        <figcaption>main</figcaption>
+        <img
+          src="main/darwin-arm64/logic-test-bootstrap4.png"
+          alt="main bootstrap4 logic test pane"
+        />
+      </figure>
+      <figure>
+        <figcaption>after</figcaption>
+        <img
+          src="after/darwin-arm64/logic-test-bootstrap4.png"
+          alt="after bootstrap4 logic test pane"
+        />
+      </figure>
+      <figure>
+        <figcaption>diff</figcaption>
+        <img
+          src="diff/darwin-arm64/logic-test-bootstrap4.png"
+          alt="diff bootstrap4 logic test pane"
+        />
+      </figure>
+    </div>
+  </article>
+  <article>
+    <h3>bootstrap5 test pane</h3>
+    <div class="shots">
+      <figure>
+        <figcaption>main</figcaption>
+        <img
+          src="main/darwin-arm64/logic-test-bootstrap5.png"
+          alt="main bootstrap5 logic test pane"
+        />
+      </figure>
+      <figure>
+        <figcaption>after</figcaption>
+        <img
+          src="after/darwin-arm64/logic-test-bootstrap5.png"
+          alt="after bootstrap5 logic test pane"
+        />
+      </figure>
+      <figure>
+        <figcaption>diff</figcaption>
+        <img
+          src="diff/darwin-arm64/logic-test-bootstrap5.png"
+          alt="diff bootstrap5 logic test pane"
+        />
+      </figure>
+    </div>
+  </article>
+  <article>
+    <h3>material test pane</h3>
+    <div class="shots">
+      <figure>
+        <figcaption>main</figcaption>
+        <img
+          src="main/darwin-arm64/logic-test-material.png"
+          alt="main material logic test pane"
+        />
+      </figure>
+      <figure>
+        <figcaption>after</figcaption>
+        <img
+          src="after/darwin-arm64/logic-test-material.png"
+          alt="after material logic test pane"
+        />
+      </figure>
+      <figure>
+        <figcaption>diff</figcaption>
+        <img
+          src="diff/darwin-arm64/logic-test-material.png"
+          alt="diff material logic test pane"
+        />
+      </figure>
+    </div>
+  </article>
+  <h3>linux-x64</h3>
+  <article>
+    <h3>bootstrap4 test pane</h3>
+    <div class="shots">
+      <figure>
+        <figcaption>main</figcaption>
+        <img
+          src="main/linux-x64/logic-test-bootstrap4.png"
+          alt="main bootstrap4 logic test pane"
+        />
+      </figure>
+      <figure>
+        <figcaption>after</figcaption>
+        <img
+          src="after/linux-x64/logic-test-bootstrap4.png"
+          alt="after bootstrap4 logic test pane"
+        />
+      </figure>
+      <figure>
+        <figcaption>diff</figcaption>
+        <img
+          src="diff/linux-x64/logic-test-bootstrap4.png"
+          alt="diff bootstrap4 logic test pane"
+        />
+      </figure>
+    </div>
+  </article>
+  <article>
+    <h3>bootstrap5 test pane</h3>
+    <div class="shots">
+      <figure>
+        <figcaption>main</figcaption>
+        <img
+          src="main/linux-x64/logic-test-bootstrap5.png"
+          alt="main bootstrap5 logic test pane"
+        />
+      </figure>
+      <figure>
+        <figcaption>after</figcaption>
+        <img
+          src="after/linux-x64/logic-test-bootstrap5.png"
+          alt="after bootstrap5 logic test pane"
+        />
+      </figure>
+      <figure>
+        <figcaption>diff</figcaption>
+        <img
+          src="diff/linux-x64/logic-test-bootstrap5.png"
+          alt="diff bootstrap5 logic test pane"
+        />
+      </figure>
+    </div>
+  </article>
+  <article>
+    <h3>material test pane</h3>
+    <div class="shots">
+      <figure>
+        <figcaption>main</figcaption>
+        <img
+          src="main/linux-x64/logic-test-material.png"
+          alt="main material logic test pane"
+        />
+      </figure>
+      <figure>
+        <figcaption>after</figcaption>
+        <img
+          src="after/linux-x64/logic-test-material.png"
+          alt="after material logic test pane"
+        />
+      </figure>
+      <figure>
+        <figcaption>diff</figcaption>
+        <img
+          src="diff/linux-x64/logic-test-material.png"
+          alt="diff material logic test pane"
+        />
+      </figure>
+    </div>
+  </article>
+</section>
+<section>
+  <h2>
+    Group 2 — Unchanged control
+    <span class="badge">2 unchanged images / 0 unexplained changes</span>
+  </h2>
+  <p class="note">
+    The Base test-pane control is byte-identical on both platforms. Its diff
+    panel explicitly records no pixel delta.
+  </p>
+  <article>
+    <h3>darwin-arm64 — Base test pane (unchanged)</h3>
+    <div class="shots">
+      <figure>
+        <figcaption>main</figcaption>
+        <img
+          src="main/darwin-arm64/logic-test-base.png"
+          alt="main Base test pane"
+        />
+      </figure>
+      <figure>
+        <figcaption>after</figcaption>
+        <img
+          src="after/darwin-arm64/logic-test-base.png"
+          alt="after Base test pane"
+        />
+      </figure>
+      <figure>
+        <figcaption>diff</figcaption>
+        <img
+          src="diff/darwin-arm64/logic-test-base.svg"
+          alt="no visual delta"
+        />
+      </figure>
+    </div>
+  </article>
+  <article>
+    <h3>linux-x64 — Base test pane (unchanged)</h3>
+    <div class="shots">
+      <figure>
+        <figcaption>main</figcaption>
+        <img
+          src="main/linux-x64/logic-test-base.png"
+          alt="main Base test pane"
+        />
+      </figure>
+      <figure>
+        <figcaption>after</figcaption>
+        <img
+          src="after/linux-x64/logic-test-base.png"
+          alt="after Base test pane"
+        />
+      </figure>
+      <figure>
+        <figcaption>diff</figcaption>
+        <img src="diff/linux-x64/logic-test-base.svg" alt="no visual delta" />
+      </figure>
+    </div>
+  </article>
+</section>
+<h2>Audit</h2>
+<ul>
+  <li>
+    Changed: logic-test-bootstrap4, logic-test-bootstrap5, logic-test-material,
+    each in darwin-arm64 and linux-x64.
+  </li>
+  <li>
+    Unchanged: Base, Tailwind, root Logic screens and Settings Logic tabs.
+  </li>
+  <li>Unexplained image changes: none.</li>
+  <li>No pixel thresholds changed.</li>
+</ul>

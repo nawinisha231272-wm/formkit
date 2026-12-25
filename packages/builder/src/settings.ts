@@ -1,6 +1,7 @@
 import { settingsMessages } from "./settings-messages";
 import {
   createBuilder,
+  componentLogicRules,
   UpdateComponent,
   AddComponent,
 } from "@ourform/builder-core";
@@ -559,6 +560,29 @@ export class Settings {
       });
     } else {
       renderProperties(editors, draftUI, { actionButton, element, button });
+      const logicGroup = element(ui.document, "section");
+      logicGroup.dataset.propertyGroup = "Logic";
+      const openLogic = (request: import("./types").LogicRequest) => {
+        if (addition || JSON.stringify(node()) !== baseline) {
+          ui.announce(ui.t("ofb.logicSaveFirst"));
+          return;
+        }
+        close();
+        ui.logic?.(request);
+      };
+      const compiled = ui.form?.();
+      for (const rule of compiled ? componentLogicRules(compiled, id) : [])
+        logicGroup.append(
+          button(context, rule.name ?? rule.id, () =>
+            openLogic({ ruleId: rule.id, componentId: id }),
+          ),
+        );
+      logicGroup.append(
+        button(context, ui.t("ofb.addLogic"), () =>
+          openLogic({ componentId: id, add: true }),
+        ),
+      );
+      editors.append(logicGroup);
       const hidden = options.editor?.properties?.[original.type]?.hide ?? [];
       for (const input of editors.querySelectorAll<
         HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement

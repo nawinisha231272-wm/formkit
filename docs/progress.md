@@ -6,6 +6,801 @@ deviations from spec, open questions.
 
 ## Current state
 
+## M09c picker correction size use — 2026-12-23
+
+The owner-preapproved correctness-fix allowance raises the Logic lazy ceiling from 11,750 to
+11,900 for this regression fix. The new condition picker preserves focus after row replacement
+without reopening its list; the necessary picker/Logic hook is included in the Logic closure.
+Measured from the current consumer build: builder UI 32,452/32,600, builder-core 7,570/8,300,
+full enabled closure 77,217/77,500, matched no-logic form 29,111/29,200, opt-in increment
+6,362/7,000, Logic 11,784/11,900, map 3,943/10,000, Settings 7,869/8,000. This is a
+correctness allowance use, not a new feature allowance. The first full run passed 481 unit and
+1,947 browser tests, but stopped at the Logic 11,750 size gate; final verify must repeat after
+the gate and record update. No other limit changed.
+
+The first post-picker full pinned verify passed lint/build/typecheck, 482 unit tests, and 1,947
+browser tests across Chromium/Firefox/WebKit. Its size stage found shared-bundle drift for the two
+unchanged bulk-editor entry sources (SHA-256 hashes recorded in ADR-0022): 4,789 and 4,779 bytes
+against 4,750. The approved unchanged-source drift rule permits a 4,800 ceiling (4,789 rounded up
+to 50; +1.05%). `scripts/builder-size-gate.mjs` now enforces 4,800. That size-only failure is
+retained as `.git/m09c-final-picker-cleanup-verify-4.log`.
+
+Final pinned `pnpm verify` passed with exit 0 (`.git/m09c-final-picker-cleanup-verify-5.log`):
+lint, build, typecheck, 482 unit tests, 1,947 browser tests (Chromium/Firefox/WebKit), all size
+gates, and 16/16 deterministic work-count checks. Final consumer measurements: builder UI
+32,462/32,600; builder-core 7,545/8,300; full enabled closure 77,208/77,500; matched no-logic
+form 29,111/29,200; opt-in increment 6,362/7,000; Logic 11,809/11,900; map 4,132/10,000;
+Settings 7,934/8,000; bulk editor 4,789/4,800 (retry 4,779/4,800). At 500 fields, indexing
+visited 500 nodes in 12.8165 ms; bulk Delete/Move/Required each used 500 child commands, one
+publication, and one history entry. Advisory timings were 57.32 ms Delete, 297.18 ms Move and
+147.91 ms Required. Picker close/overlap regression passed in Chromium, Firefox, and WebKit.
+
+The exact code checkpoint `c016c6a767da71a89348734993ddb8e9587582d2` then passed the complete
+pinned verify again with exit 0 (`.git/m09c-final-picker-cleanup-verify-6.log`): 482 unit tests,
+1,947 browser tests, all package/consumer size gates, and 16/16 work-count tests. Its 500-field
+measurement was 500 index visits in 12.6215 ms; Delete/Move/Required each used 500 child commands,
+one publication and one history entry (59.18/304.61/147.82 ms advisory). It confirmed the same
+size set: UI 32,462; builder-core 7,545; full closure 77,208; no-logic 29,111; opt-in increment
+6,362; Logic 11,809; map 4,132; Settings 7,934; bulk editor 4,789 (retry 4,779), under the
+recorded gates. This is the full verification evidence for the code commit before push.
+
+## M09c owner size decision — 2026-12-08
+
+The owner approved **77,250** for the measured correctness stage (77,240), resolving the
+40-byte STOP below. During remaining delivery, correctness or regression fixes alone may raise
+the enabled full closure to **77,500** and lazy Logic to **11,900**, recording each rise and
+its cause here. New features cannot use that margin. All other ceilings and the full pinned
+verify-before-push requirement remain unchanged. After the 2026-12-23 picker regression fix,
+the enforced ceilings are 77,500 full and 11,900 Logic; the new Logic allowance is used only for
+that measured correctness fix. M09c
+remains open pending the independent author trial, first-attempt CI and owner review.
+
+## M09c first full delivery checkpoint — 2026-12-08
+
+Full pinned `pnpm verify` passes on the current draft (lint, build, typecheck, unit, browser,
+size and deterministic work-count gates). The final three-browser run includes 1,941 browser
+checks; work-count suite is 16/16. The size gate reports UI 32,411/32,600, builder-core
+7,597/8,300, enabled full 77,220/77,250, no-logic form 29,111/29,200, Logic 11,698/11,750
+and all remaining lazy/aggregate ceilings pass. This uses 30 bytes of the approved measured-stage
+full-closure rounding. The full log is retained in the local Git evidence directory; the exact
+gate JSON is `.git/m09c-size-after-panel-fix.json`.
+
+The run found the Data cancellation test selector also matched the hidden Logic panel. The Data
+panel now has its own class and the CSS targets both panels; the test selects the visible Data
+panel. The cancellation case passed in all three browsers, then full verify passed. Logic visual
+baselines were added for Mac and Linux (12 each: five themes plus test panes and Bootstrap 5/
+Material Settings Logic tabs). Owner visual approval, fresh author trial, current-head CI and
+delivery review remain pending.
+
+The following docs checkpoint verify attempt failed after 1,804 passes and 137 WebKit
+`page.goto: Could not connect to the server` failures. The failure log is preserved at
+`docs/reviews/m09c-consolidation-evidence/attempt1-checkpoint-verify-webkit-server-failure.log.gz`.
+The runner had `reuseExistingServer: true` for local verification, so Playwright did not own the
+4173 process; at diagnosis no 4173 listener remained. The evidence establishes an unowned local
+server lifecycle, but not what external event ended that process. `pnpm verify` now opts into
+Playwright-owned isolated e2e servers; the config refuses reuse in that mode. The first isolated
+rerun then proved a separate collision: port 4174 was owned by a same-repository Vite preview
+PID 39262 (parent 39231), started Nov 12 and still listening; port 4185 was also occupied by
+the repository's script-tag preview PID 39470. Neither was stopped. E2e preview and script-tag
+servers now use 4274 and 4285, with direct test URLs updated. The owner demo port remains 4173.
+At the next diagnosis, `pmset` showed Low Power Mode off, idle sleep 0, and `caffeinate` holding
+sleep assertions; no sleep event is evidenced for the collision rerun. The historical 4173
+server termination cause remains unproven. Full verify must pass under this isolated lifecycle
+before the checkpoint is pushed.
+
+Resolution: the isolated rerun completed with exit 0: 478 unit tests, 1,941 browser checks and
+16 work-count checks passed; lint, build, typecheck and all size gates passed. Playwright now
+owns the 4173 test server in verify mode, and its preview/script-tag fixtures use 4274/4285 to
+avoid the two live listeners above. The 4174/4185 services were left running. `pmset` at rerun
+showed Low Power Mode off and `caffeinate` active. No test deadlines, retry counts or assertions
+changed. This proves the fixed configuration succeeds; the historical 4173 process termination
+cause remains unknown.
+
+The first push Verify run for `135a87a77c1cc6666213893b5e4ae6b738365ea` passed on attempt 1:
+[CI run 51082754300](https://github.com/nawinisha231272-wm/formkit/actions/runs/51082754300).
+The standalone paired advisory benchmark passed with 15 samples. Median edit comparisons were
+plain 100/500/1,000: 26.5/40.3, 79.5/99.6, 212.5/236.4 ms (main/branch); ratios
+0.658/0.798/0.899. The 1,000-field compile ratio was 1.155, advisory only.
+
+Author trial attempt 1: isolated session, no conversation context, clean clone at
+`135a87a77c1cc6666213893b5e4ae6b738365ea`. It passed CLI help but was **BLOCKED before first
+render** because no browser surface was available (`Browser is not available: iab`; inventory
+`[]`). This is an environment blocker and gives no product verdict; the author task was not
+evaluated. Verbatim prompt/report and the guide task are preserved in
+[attempt-1-blocked](rehearsals/m09c-logic/attempt-1-blocked/). A fresh attempt requires a
+verified browser surface before M09c can be marked READY.
+
+## M09c latest correctness stage — full-closure STOP, 2026-12-08
+
+After the single consolidation candidate was rejected and the pre-approved fallback applied,
+retained Settings/draft/map correctness fixes measure UI**32,474/32,600**, core**7,597/8,300**,
+full**77,240/77,200 (FAIL +40)**, Logic**11,698/11,750**, map4,067/10,000, Settings7,857/8,000,
+bulk4,704/4,750, no-logic29,111/29,200 and opt-in6,362/7,000. All other lazy/aggregate gates pass.
+STOP under the owner's explicit maximum. No second consolidation campaign, ceiling increase, commit
+or push. No drift allowance or Settings8,400 allowance used. Owner decision: measured full77,250,
+or explicit narrow40-byte recovery authorization. The draft remains uncommitted; no merge/M09d.
+
+[Exact stages, source changes, test-intent disclosures, retained failures and raw evidence](reviews/m09c-consolidation-2026-12-08.md).
+The 135 three-browser host/editor/task checks passed before the final draft/map corrections; nine
+new units pass. Latest targeted editor regressions **39 PASS** in all three browsers; full pinned verify,
+final timing/counts, images and fresh author trial still pending. Pushed5f97962's first CI succeeded
+at attempt1 (43934916546); it does not verify this draft. GitHub CLI is reauthenticated. Dev4173 runs.
+
+## Owner one-session consolidation and fallback — 2026-12-08
+
+One shared sentence-control/input/message consolidation candidate was measured and **rejected**:
+Logic11,792 (+79), full77,203 (+29), Settings8,078 (+151), bulk4,853 (+149). Existing controls,
+messages, ARIA and tests were retained; no extra deferrals were introduced. The single candidate
+reused Settings field/operator controls and primitives and shared translation helpers, but consumer
+bundling grew. It was restored wholesale; source hashes of all five touched existing editor/helper
+files exactly match the prior prototype. No further consolidation/byte-hunting pass is authorized.
+
+The retained measurement is **UI32,439/core7,554/full77,174**, Logic11,713/map4,067,
+Settings7,927/bulk4,704, no-logic29,111/opt-in6,362. Apply the owner's **pre-approved fallback**:
+Logic ceiling **11,750** and full enabled ceiling **77,200** (measured rounded up50). All other
+ceilings stay unchanged. No standing drift or Settings8,400 allowance used. Local evidence:
+`docs/reviews/m09c-consolidation-2026-12-08.md`. The size STOP is resolved; UI/browser/host/CSP/
+performance/author/visual/full verify and first-attempt CI still remain. GitHub CLI currently returns
+401 Bad credentials; do not infer remote success, rerun CI or push without full verify. M09c stays
+open; no merge or M09d.
+
+## M09c real Logic/map bodies — size STOP, 2026-11-16
+
+The approved4,750 bulk cap resolves the hook-only STOP; the repeated hook gate passes.
+The first real-body production consumer measurement is UI**32,439/32,600**, builder-core
+**7,554/8,300**, full**77,174/77,000**, no-logic**29,111/29,200**, opt-in**6,362/7,000**;
+Logic**11,713/10,000**, map**4,067/10,000**, Settings**7,927/8,000**, bulk**4,704/4,750**.
+Both aggregate lazy gates pass. STOP: full174 over and Logic1,713 over; no further feature work,
+compaction campaign, commit or push. No standing drift allowance used; Settings8,400 permission
+unused. The bodies remain uncommitted and incomplete, not shipped or accepted. Build27 tasks,
+builder typecheck and9 new targeted units pass; final browser/full verify not run on this draft.
+
+[Measured report, raw gate/build/typecheck/unit logs and source fingerprint](reviews/m09c-logic-body-budget.md).
+Owner options: focused consolidation keeping every cap (unmeasured), or measured-stage-only
+Logic11,750/full77,200. Await the explicit STOP decision; no merge/M09d. Pushed checkpoint remains
+5f9796207618312ec28853ca851db6c17a29d9a0; its first-attempt CI is separate from this prototype.
+
+## Owner lazy-budget drift rules — accepted 2026-11-16
+
+The owner approves bulk editor **4,750** (measured4,707; its own source unchanged). This is an
+explicit approval, not a use of the new standing drift allowance. All initial gates remain UI32,600,
+core8,300/full77,000/no-logic29,200/increment7,000. Logic/map bodies remain10,000 each.
+
+For the rest of M09c, an unchanged lazy chunk may receive a ceiling increase **only for shared-chunk
+bundling drift**, to its measured size rounded up to50, by at most2%. Preserve source hashes and
+before/after shared closure evidence; list every use and its cause in the delivery report. Do not
+use this for own-source growth or silently compound the allowance. Settings may rise to at most
+**8,400 specifically for the planned component Logic tab**; keep the currently enforced8,000 until
+an actual measured need is recorded. Any other overage remains a STOP. No compaction campaign for
+sub200-byte gaps; ordinary feature compaction is allowed.
+
+Initial-hook size STOP is resolved. The current hook measurement is UI32,450/core7,528/full76,538,
+Settings7,913 and bulk4,707. The real editor/test/map bodies are not yet measured or delivered.
+
+## M09c initial hooks — historical lazy STOP resolved by owner, 2026-11-16
+
+Verified Build-signals checkpoint **5f9796207618312ec28853ca851db6c17a29d9a0** is committed/pushed
+with **1,077 tested non-document files matching the index**, no missing/extra/mismatched sources.
+Its first Linux Verify is [43934916546](https://github.com/nawinisha231272-wm/formkit/actions/runs/43934916546),
+attempt1, pending; no remote result inferred.
+
+Remaining-hook prototype measures UI **32,450/32,600**, builder-core **7,528/8,300**, full
+**76,538/77,000**, no-logic **29,111/29,200**, opt-in **6,362/7,000**; Settings **7,913/8,000**.
+Only existing bulk lazy closure fails: **4,707/4,700 (+7)**; bulk source/behavior unchanged, Retry4,688.
+One ordinary direct-handler simplification does not recover it; no sub200-byte campaign follows.
+**12 targeted units +45 typecheck tasks PASS**. Logic150/map37 are measurement placeholders;
+no new-source browser/full verification, completed editor/map or shipping pass is claimed. No prototype
+commit/push. [Full measurements/retained logs/options](reviews/m09c-initial-hooks.md).
+Owner decision pending: measurement-only continuation through real bodies with4,700 before push,
+or approve4,750 bulk. All limits remain unchanged; dependent feature work stops.
+
+## M09c Build-signals checkpoint — full pinned PASS, 2026-11-16
+
+Frozen Node22.22.3/pnpm10.10.0 `caffeinate -diu pnpm verify` exits **0**: **469 units / 78 files /
+1,785 browser checks / 17 package budgets / all consumer/lazy gates / 16 exact work counts**.
+One coherent final measurement set: UI **32,329/32,600**, builder-core **7,418/8,300**, full
+**76,316/76,400**, matched no-logic **29,111/29,200**, opt-in **6,362/7,000**. All ceilings are the
+owner-approved values; no accounting move or assertion/deadline/style/ARIA/message removal.
+The new15 browser cases cover root badges, inherited visibility, unchanged saved definitions,
+control identity, no Logic/map UI requests and axe in all five themes × Chromium/Firefox/WebKit.
+Shared fixture/demo: `builder.html?signals&theme=material`.
+
+Source fingerprint is identical before/after: `d555867a918502e9c2b715388f007c3257bc9c5d7c271207d9cd944314655194`.
+[Machine proof, complete log and final gates](reviews/m09c-build-signals-budget.md).
+The optional public addition is readonly `LogicProgram.ruleReads`; graph children are deeply frozen.
+All prior failed measurements remain retained. Packaging/index audit and commit/push/first CI follow;
+no CI result is inferred. This is a checkpoint, not M09c READY: measure initial Logic/Settings hooks
+against final full77,000 first, then real lazy Logic/test/map, parity/CSP/offline, final performance,
+fresh author exercise and screenshots. No new compaction campaign for sub200-byte gaps.
+
+## Owner final M09c initial allowance — accepted 2026-11-16
+
+The owner approves enabled builder full **76,400** for the retained Build-signals checkpoint
+(actual76,316). Enforce that cap for this checkpoint's pinned verify/commit/push and first-attempt
+CI. Next, measure the remaining initial Logic activation and Settings Logic-tab hooks first against
+the final **77,000 full** allowance for all remaining M09c initial work. If every gate fits, continue
+without another question. UI **32,600**, builder-core **8,300**, matched no-logic **29,200**, matched
+opt-in increment **7,000**, and Logic/map lazy **10,000 each** stay unchanged, as do all other
+package/lazy/union, correctness, pixel, count and ≤1.10 edit-ratio gates. No accounting boundary moves.
+
+Exceeding any maximum is a STOP with measured options. No more compaction campaigns for gaps under
+200 bytes; ordinary behavior-preserving compaction during feature work remains allowed. Retain the
+old failures/probes. This approval resolves the116-byte size STOP; it does not claim editor/map,
+all-host/CSP/offline/author/visual/performance/full verification or delivery acceptance. Continue
+through those tasks and first-attempt CI to owner review; do not merge or start M09d.
+
+## M09c authorized summary refactor — size STOP persists, 2026-11-16
+
+Sixteen measured, behavior-preserving probes recover **90 of 206 bytes**. Retained coherent gates:
+UI **32,329/32,600**, builder-core **7,418/8,300**, full **76,316/76,200 (FAIL +116)**,
+no-logic **29,111/29,200**, opt-in **6,362/7,000**. No accounting transfer, ceiling/test/deadline/style/
+ARIA/message change. Reuse the existing schema child traversal and cached root-branch projections;
+headless relocation and other growth probes are restored. [All measurements and retained failures](reviews/m09c-build-signals-budget.md).
+Final retained source: **332 units / 38 files, 45 typecheck tasks, lint and all17 standalone budgets PASS**.
+The consumer gate repeats the same numbers and fails only full. No new-source browser/full verify
+pass is claimed. The owner authorized focused refactoring, not an increased cap; the hard full gate still prevents
+shipping. Current-stage 76,400 is a proposal only; remaining initial Logic/Settings hooks are still
+unmeasured. No commit/push, no new CI or screenshots; M09c stays open.
+
+## Owner retains the M09c envelope — 2026-11-16
+
+The owner selected **Option 1**, authorizing targeted behavior-preserving Build-summary refactoring
+(including measured shared headless helpers) to recover the prototype's **206-byte** overage.
+Every ceiling remains unchanged: UI **32,600**, builder-core **8,300**, enabled full **76,200**,
+matched no-logic **29,200**, opt-in increment **7,000**. The alternative 76,500 proposal was not
+accepted. Preserve every CSS rule, selector, ARIA attribute, message, behavior and assertion; disclose
+moved code and all gates. Sequence: refactor and measure, targeted tests, real lazy Logic/map and
+Settings links, final parity/loading/author/visual/full proof. M09c remains open.
+
+The last pushed command checkpoint **1bfc0e79c879cf5246315abbacb3ff4e11748512** has first-attempt
+[Linux Verify success, 43450039622](https://github.com/nawinisha231272-wm/formkit/actions/runs/43450039622).
+This evidence applies to that SHA only, not the unpushed graph/Build draft. No CI re-run or merge.
+
+## M09c Build signals — size STOP, 2026-11-13
+
+New-source coherent gates: UI **32,422/32,600**, builder-core **7,393/8,300**, enabled full
+**76,406/76,200 (FAIL +206)**, no-logic **29,111/29,200**, opt-in **6,362/7,000**. Root-rule
+visibility fallback/priority/otherwise/inheritance crosses the full gate; metadata-only 75,827 and
+count-only 76,086 pass. All other consumer/lazy/aggregate and all 17 package budgets pass. No ceiling
+or accounting changed; no code moved. The new prototype is uncommitted/unpushed; implementation
+stops under the owner's explicit final envelope. **182 core + nine signal units** and typecheck pass;
+no new-source browser/full verify or screenshot pass is claimed. [Measured options/raw evidence](reviews/m09c-build-signals-budget.md).
+
+Owner decision needed: retain all caps and authorize focused behavior-preserving summary refactoring/
+compaction (including a measured headless helper placement, without accounting escape), or approve
+76,500 full for this measured stage only. The latter is a proposal, not an applied ceiling, and
+remaining Logic activation/Settings links are not measured yet. All other M09c delivery stays open.
+
+## Property checkpoint first CI — PASS, 2026-11-13
+
+`c7e6013c5537682b59f8015c51977a1f6f9afbfe` Linux Verify
+[43443567262](https://github.com/nawinisha231272-wm/formkit/actions/runs/43443567262) is **success,
+attempt 1**. Applies only to that checkpoint. The later command checkpoint `1bfc0e7` has its own
+first run 43450039622 pending; M09c is not complete and no merge is authorized.
+
+## M09c compiled authoring graph — in progress, 2026-11-13
+
+Atomic rule commands/locks checkpoint `1bfc0e79c879cf5246315abbacb3ff4e11748512` is committed/pushed
+following full pinned verify (456 units/1,770 browsers/all sizes/16 counts) and an exact **1,072-file**
+non-document index audit. First Verify: [43450039622](https://github.com/nawinisha231272-wm/formkit/actions/runs/43450039622),
+attempt 1, currently pending. The preceding property checkpoint's first CI43443567262 is also pending;
+neither status is claimed green.
+
+Next: expose optional frozen compiled `ruleReads` summaries for Logic/map/Build authoring, retaining
+disabled-rule reads and expanded object refs without polluting data-cycle edges; freeze the root
+program's graph children (the former shallow freeze left edge/dependant arrays mutable). Four new
+regressions reproduce the missing summaries and mutable graph. Then Build summaries/visibility
+chips and immediate Logic frame with lazy body/auto map, measuring every coherent stage against
+unchanged ceilings. Private UI drafts are not applied or acceptance evidence; M09c remains open.
+
+## M09c command/lock authoring checkpoint — full pinned PASS, 2026-11-13
+
+Property checkpoint `c7e6013c5537682b59f8015c51977a1f6f9afbfe` is committed/pushed after full
+pinned verify and an exact index audit of **1,068 non-document files**. Its first Linux Verify is
+[run 43443567262](https://github.com/nawinisha231272-wm/formkit/actions/runs/43443567262), attempt 1,
+currently pending; no result is inferred.
+
+Next sequence: one immutable `UpdateLogic` rule-list command (Add/Edit/Remove/reorder/duplicate,
+one `/logic` patch/history step); root-rule lock comparisons covering `all` targets/subtrees and
+inherited state, allowing reads/unrelated actions; measure before UI integration; compiled graph
+summaries, lazy editor/map/test pane and host/loading/visual/author proof. Commands preserve selection,
+rollback on invalid references/cycles, stable command subjects and byte-identical undo/redo. New lock
+regressions reproduce the missing protection (three failures/two passes) before the fix. No existing
+test intent, schema format or ceiling changes.
+
+Full frozen pinned verify now exits **0**: **456 units / 76 files / 1,770 browsers / 17 package
+budgets / all consumer/lazy gates / 16 count checks**. Final UI/core/full **31,814 / 7,419 / 75,839**;
+no-logic **29,111**, opt-in **6,318**, every ceiling unchanged. The **71 runtime source files** match
+c7e6013, retaining its ≤1.10 production comparison. Source fingerprint is byte-identical before/after:
+`c7cb385646d1c8bd64048ca9fb3724a49956ae81a2cd5650cc676ee5fd026f9f`.
+[Proof and retained red/green evidence](reviews/m09c-logic-commands.md). Non-document index audit,
+commit/push and new-head CI follow; no result is inferred. Rule editor/map/Build summaries, author
+exercise and delivery remain open.
+
+## State-read fix — full pinned verification and production comparison PASS, 2026-11-13
+
+The corrected first five-pair production comparison passes all ≤1.10 edit gates: plain
+100/500/1,000 ratios **1.0000/0.9935/0.9952**, legacy **0.9919/1.0051/1.0062**. Main and branch
+use identical 250-edit fixtures (three warmups/nine samples), alternating order on one runner;
+all processor, identity/focus and control-count checks hold. The original failed comparison is
+retained separately; this follows a proven code fix, not a timing retry without a change.
+Seven new exact main-derived state-read count checks and the original nine pass. Both WebKit cases
+from an overlapped rebuild pass in isolation, then all 78 property browser cases pass in serial.
+The failed overlap log contains disappearing dist modules/TS2307; no assertion/deadline changed.
+[Complete corrected performance, counts, disclosure and full proof](reviews/m09c-property-read-fix.md).
+The corrected frozen pinned run now exits **0**: **446 units / 74 files / 1,770 browsers / 17 package
+budgets / all consumer/lazy gates / 16 count checks**. Its coherent UI/core/full/no-logic/increment
+measurements are **31,780 / 7,188 / 75,619 / 29,111 / 6,318**, with every ceiling unchanged.
+Before/after source fingerprint is identical:
+`9af7d44e8a03d14fb25dfcd268ecd9b9b1ea94fe2696620db5d7efd5ea4547f1`.
+Only documentation/evidence is finalized afterwards. All tested/new non-document files must match the
+verified manifest in the index before commit/push; new-head CI is pending. This is a runtime
+checkpoint, not M09c completion: rule authoring, dependency map, fresh author exercise and delivery
+screenshots still follow.
+
+## State-read correctness fix measurement — 2026-11-13
+
+Reusing one state snapshot restores immutable main's exact state-read counts: plain100/500/1,000
+**202/1,002/2,002**, legacy **252/1,052/2,052**, onboarding **158**, on each of 25 edits. Seven
+new hard count checks and the original nine all pass. A red/green unit retains derived captions and
+errors while requiring one lookup. The original failed five-pair timing experiment is preserved.
+
+Corrected consumer sample: UI **31,780/32,600**, builder-core **7,188/8,300**, enabled full
+**75,619/76,200**, no-logic **29,111/29,200**, matched increment **6,318/7,000**. The correctness
+fix changes no-logic by **+50** and enabled full by **+81** relative to 29,061/75,538 within the
+owner's final remaining-runtime envelope; Brotli symbol/layout changes are non-additive. It does
+not move behavior or code outside accounting. All ceilings stay unchanged. Fresh paired timings
+and full pinned verification remain required; nothing from this draft has been pushed.
+
+## M09c plain-edit regression — fixing before push, 2026-11-13
+
+The frozen pre-fix candidate passed correctness verify (444 units/1,770 browsers/all sizes/nine
+counts), but its first production A/B fails plain 100/500/1,000 edit ratios **1.1639/1.2760/1.2726**.
+Legacy ratios **1.0123/1.0714/1.0372** pass. The candidate is **not pushed**. [All timings/absolute ms,
+proven cause and retained failure evidence](reviews/m09c-property-overlays-checkpoint.md).
+fieldErrors fetched state twice for both resolved caption and errors during the live-region scan,
+causing 50% extra reads. A new red/green unit verifies one snapshot; seven new browser work-count
+cases use immutable main's exact plain/legacy/onboarding read budgets. The original count tests,
+performance limit and every other assertion/deadline stay unchanged. Corrected timings and full
+verification must pass before commit/push. Other Logic authoring/map/author exercise work remains.
+
+## M09c property overlays — full pinned checkpoint PASS, 2026-11-12
+
+Frozen source verification exits 0: **444 units / 1,770 browsers / all size gates / nine browser
+counts**. UI/core/full **31,780 / 7,145 / 75,538**, no-logic **29,061**, opt-in **6,395**, within
+the final approved runtime envelope. All 75 five-host/theme/three-browser property cases plus three
+production strict-CSP/offline cases pass; no screenshot baseline changes. The SDK inventory omission
+and fixture/typecheck failures are retained/disclosed; no test assertion was weakened. [Full proof,
+API additions, rejected probes and remaining delivery](reviews/m09c-property-overlays-checkpoint.md).
+Next: isolated production timings, index/fixture audit, verified commit/push and new-head first CI.
+M09c remains open; Logic authoring/map, final performance/visuals and author exercise still follow.
+
+## M09c pushed checkpoint CI — PASS, 2026-11-12
+
+Checkpoint `420879478568a1717efc928badd34774040ecbab` passed Linux Verify on **attempt 1**,
+[run 43293940523](https://github.com/nawinisha231272-wm/formkit/actions/runs/43293940523).
+This evidence applies only to the pushed checkpoint, not the unpushed property prototype.
+
+## Property checkpoint verification disclosure — 2026-11-12
+
+The first full local run stopped at `SDK 0.x export inventory matches ADR-0003`: the additive
+`LogicPropertyPath` type was exported/documented but missing from docs/api/sdk-0.x.json. **443 other
+unit tests passed**. Add exactly that type to the inventory under ADR-0003's additive-API policy;
+no test source, assertion, runtime export, threshold or deadline changes. The failed log is retained.
+Focused fixture failures also remain recorded: Node Playwright needs explicit JSON loading; the
+DOM fixture needed layout registration; React needed one stable engine plus explicit controlled
+initial data. Corrected fixture setup only; all 75 host/theme/three-browser property checks and
+three production CSP/offline checks pass. Full verification restarts on the corrected inventory.
+
+## Property-overlay hardening measurement — 2026-11-12
+
+Coherent consumer build: UI **31,780/32,600**, builder-core **7,145/8,300**, enabled full
+**75,538/76,200**, matched no-logic **29,061/29,200**, opt-in **6,395/7,000**. Relative to the
+owner-reviewed prototype 75,493/6,300, full rises **45** and opt-in **95** for property-only
+processor invalidation, repeated scalar/pattern parsing reuse and preservation of static submission
+constraints under display-only rules. No-logic/UI remain unchanged; marginal compression deltas are
+not additive. All protected behavior and package/lazy ceilings stay unchanged. Three added
+100/500/1,000-field property-rule work checks retain the original state-rule assertions and expect
+one property expression, bounded indexed work and zero unrelated rules. A regression proves no
+reprocessing of unchanged legacy value dependants. Invalid-property recovery, safe config/metadata
+isolation and stale async validator cancellation have targeted tests; complete verification follows.
+
+## Owner final M09c runtime envelope — accepted 2026-11-12
+
+The owner accepted the property prototype's measured feature costs: matched no-logic **29,061**
+(+164 from 28,897), opt-in increment **6,300** (+924 from the preceding 5,376 sample), enabled
+builder full **75,493** (+968), UI **31,780**, builder-core **7,167**. Brotli deltas are not additive.
+The root FormSession validation path must read an optional resolved compiled entry, and the generic
+renderer shell/error-label path must read optional `FieldState.resolvedNode`, so the same renderer
+supports legacy and logic-enabled sessions. Trusted built-in capability declarations are retained.
+No-logic consumers still contain no root-rule execution or rule meta-schema; only bounded optional
+dispatch and trusted model metadata remain. Four rejected compaction probes remain recorded.
+
+Final preapproved **remaining-runtime** envelope: matched no-logic **29,200**, matched opt-in
+increment **7,000**, logic-enabled builder full **76,200**, builder UI **32,600**, builder-core
+**8,300**. These cover remaining setProperty/effects/async-call/Node timeout/cancellation work,
+superseding the earlier feature/correctness-only caps below. Record each actual rise and cause;
+above any maximum STOP with measured options. Package/lazy limits, no-logic full 68,500 and all
+correctness, deterministic work-count and ≤1.10 plain/legacy edit-ratio gates remain unchanged.
+The equality/+1-byte policy tests retain their intent and now test these explicit owner limits.
+This approval resolves the size STOP; browser/CSP/performance/full verification and delivery remain
+pending. No unverified feature source has been pushed, and M09c remains open.
+
+## Historical M09c property prototype — resolved size STOP, 2026-11-12 (uncommitted)
+
+This historical request is resolved by the owner approval above; its original STOP wording remains
+for audit, not as an outstanding blocker.
+
+The coherent draft passes **225 targeted unit/conformance tests**, including the new property
+security, immutable/revert/priority, unrelated-work and browser-session/Node-validation tests.
+No existing assertion was changed. Rating initially exceeded its authoring-line check; shared
+explicit capability metadata plus local config destructuring restore **29** meaningful lines and
+preserve its controls, messages/ARIA and unchanged test. No feature source has been pushed.
+
+Best measured UI/core/full **31,780 / 7,167 / 75,493** pass 32,600 / 8,300 / 75,700. Matched
+no-logic **29,061/28,897** is **+164** over; opt-in increment **6,300/6,000** is **+300** over.
+This is a new feature, so it cannot use the correctness-only reserve, and it is also above the
+owner's 29,000 maximum. Four measured normal compactions grew no-logic or enabled bytes and were
+restored; no CSS, selector, ARIA, message, test or behavior was removed. No ceiling changed.
+[Concrete proposal, all deltas and rejected probes](reviews/m09c-property-budget-question.md).
+
+STOP for owner decision: approve the measured new-feature ceilings 29,061 and 6,300 (all other
+ceilings unchanged), or keep existing limits and review a deeper opt-in capability/bridge redesign
+before implementation. The latter has not been prototyped or assigned invented byte figures.
+The draft still needs additional metadata/browser/CSP/performance and full verification; no M09c
+READY or PR/merge approval is claimed. Last pushed verified checkpoint remains `4208794`.
+
+## M09c property overlay prototype — plan, 2026-11-12
+
+Next ordered work: optional trusted model/config logicSettable metadata and safe canonical property
+bindings → indexed immutable per-session property contributions/revert/error retention → shared
+browser/Node validation and renderer/native resolved configuration → exact work/identity/security
+regressions and consumer measurement before delivery. Reuse existing wire actions/Expr; no form JSON
+change, structural/prototype writes, executable metadata, implicit network or model mutation.
+
+The new feature must fit no-logic **28,897** (cannot use correctness-only margin), opt-in **6,000**,
+UI **32,600**, builder-core **8,300**, enabled full **75,700**, and unchanged package/lazy ceilings.
+Current actuals are 31,780 / 7,168 / 74,525; matched no-logic 28,897, opt-in 5,376. Measure a coherent
+prototype, compact normally if needed, and stop with measured options if the contract cannot fit.
+Pushed correctness/lifecycle checkpoint is `420879478568a1717efc928badd34774040ecbab`; its first CI
+[run 43293940523](https://github.com/nawinisha231272-wm/formkit/actions/runs/43293940523) is pending.
+This plan makes no implementation PASS claim. No additional feature is pushed without pinned verify.
+
+## M09c correctness/lifecycle checkpoint — full pinned PASS, 2026-11-12
+
+Frozen `pnpm verify` exits0: **414 units / 1,692 browsers / all size gates / nine counts**.
+UI/core/enabled full **31,780 / 7,168 / 74,525**; no-logic **28,897**, opt-in **5,376**.
+No ceiling, baseline, assertion intent or deadline changed. Persistent calculation-error regressions
+and all-host effects lifecycle now pass; [full proof/disclosed failures/timings](reviews/m09c-calculation-errors-checkpoint.md).
+The old25-edit exceedances and longer250-edit diagnostic remain retained separately; final-source
+performance delivery still pending. Package/index audit and first new-head CI follow before any
+completion claim. Next: property overlays, commands/locks, real lazy Logic/map and final delivery.
+
+## M09c framework effect lifecycle — focused PASS, 2026-11-12
+
+Plan: use the same effects fixture through real React/Angular form adapters; assert current callback,
+Angular provider/output parity, after-update focus, retained input, immutable invocation data and
+destroy cancellation in all five themes/all three browsers. Preserve ordinary example behavior.
+**30 focused browser checks PASS**, including React StrictMode/latest-callback and Angular output.
+New tests and self-hosted `?effects&theme=<name>` example paths; no new public API or baseline change.
+The shared fixture is example-only and excluded from the consumer gates. Typecheck PASS (45 tasks).
+The earlier strict-number demo spread and new heterogeneous registration loop exposed TypeScript
+errors, corrected without changing assertions; the first full run stopped at typecheck and is not
+claimed green. Full frozen verification follows the combined correctness/lifecycle source.
+
+Effects checkpoint `4c0964cbd41139f5af146201a1cbda9d9fd77b6c`: Linux push Verify **success,
+attempt 1**, [run 43246771450](https://github.com/nawinisha231272-wm/formkit/actions/runs/43246771450).
+This result applies only to that pushed SHA; the current correctness/lifecycle draft is unpushed.
+
+Fresh five-pair production edit timing on the calculation-error source retains all original results:
+plain 100/500/1,000 ratios **1.0000 / 1.1121 / 1.0139**, legacy **1.1049 / 1.0079 / 1.0175**.
+The two above 1.10 are **not a performance PASS**. No assertions, processor counts or deadline changed.
+An extended 250-edit batch comparison is investigating the short-sample observations; final performance
+acceptance remains open, separate from correctness CI. No prior measurement is relabeled current green.
+Extended 250-edit comparison completed: plain 100/500/1,000 paired median ratios
+**0.9958 / 1.0027 / 0.9861**; legacy **1.0901 / 0.9982 / 0.9850**. All are ≤1.10 on the
+same frozen runtime, without a product change between experiments. This longer-batch diagnostic
+reduces short-sample sensitivity; it does not erase the two original exceedances or establish their
+cause. Preserve absolute times and every pair; final M09c delivery timing must be refreshed again.
+
+## M09c persistent calculation errors — correctness checkpoint, 2026-11-12
+
+Plan: retain invalid active calculation diagnostics per target/session, clear only on recovery,
+inactive contribution, allowed explicit override or reset; prove zero unrelated evaluation and
+protected-value browser/Node rejection. Then resume property overlays and authoring. The strict
+numeric-adapter reproduction fails on exact pushed 0ac and effects head, without changing an adapter
+contract. An unrelated edit previously erased the error and allowed browser submission.
+
+The fix stays entirely inside opt-in core/logic. Four new unit regressions pass; all 173 targeted
+core/validation tests pass. The new browser test initially assumed Node could infer the absence of a
+prior client override. That **new assertion was wrong** under the accepted allowOverride policy:
+Node accepts supplied canonical overrideable values, while the browser retains its known failed
+calculation until an actual override/recovery. Corrected only that new Node assertion to the accepted
+policy; retained protected-value rejection, browser failure, input identity and all recovery checks.
+Original failed logs are retained. No existing test assertion, threshold or deadline changed.
+
+Current measured consumer set: UI **31,780/32,600**, builder-core **7,168/8,300**, enabled full
+**74,525/75,700**, matched no-logic **28,897/28,897**, opt-in **5,376/6,000**. Versus effects head:
+UI +0, core +39, full +88, no-logic +0, opt-in -20 (marginal Brotli figures are not additive).
+The **74,525** full measurement first uses the owner's preapproved remaining-runtime allowance above
+74,500, for persistent calculation diagnostics/recovery; no ceiling was changed. The unused no-logic
+correctness margin remains unused. Targeted/full verification and commit evidence follow; this entry
+claims no completed M09c or delivery approval. No visual baseline changed.
+
+## M09c effects checkpoint — full pinned PASS, 2026-11-12
+
+Frozen-source `pnpm verify` exits **0**: **410 units / 1,656 browser / 17 package and all consumer/lazy
+size gates / nine runtime counts**. Source fingerprint unchanged before/after. Current consumer
+UI/core/enabled full **31,780 / 7,129 / 74,437**; matched no-logic **28,897**, opt-in **5,396**.
+All approved gates pass, with correctness-only unused maximum 29,000 reserved from new features.
+[Complete checkpoint/proof](reviews/m09c-effects-checkpoint.md); failed/interrupted local runs and
+all rejected probes remain preserved. No baseline changed. Commit packaging audit and push/first
+new-head CI follow; this is not completed M09c or a PR/delivery/merge approval.
+
+Next correctness fix is already reproduced on exact pushed 0ac and current source: invalid
+continuous-calculation diagnostics disappear after an unrelated edit, allowing browser submit while
+Node rejects. Keep that error until recovery/inactive calculation/allowed override, with per-target
+cached state and no unrelated rule work. Then property overlays and all authoring/map work remain.
+Dedicated React/Angular effect lifecycle and fresh effects-source edit A/B timing remain pending.
+
+## M09c compatibility gate resolved; final effects proof — 2026-11-12
+
+Owner approved matched no-logic **28,897** (+45 for the empty custom Button regression). Enforce
+that measured ceiling. Standing permission permits correctness/regression fixes only to raise it
+as needed up to **29,000** (main +768), recording every cause; **new features cannot use this
+margin**. Above 29,000 stop with measured options. All other gates stay unchanged, including
+75,700 full for remaining runtime and ≤1.10 edit ratios.
+
+Current final sample: UI/core/enabled full **31,780 / 7,129 / 74,437**; no-logic **28,897**;
+opt-in **5,396**. The guard is +45 no-logic/+6 full versus the approved effects sample; no enabled
+full growth above the former 74,500 has yet been used. Final focused proof PASS: **171 units / 51
+browser checks** (all three browsers; includes the preserved empty-event behavior). The policy
+constant and equality/+1 rejection test track the owner's exact 28,897 limit, retaining every
+assertion. Full pinned verification begins afresh on the frozen source before commit/push.
+
+## M09c legacy empty-Button compatibility — 2026-11-12 (historical size stop, resolved above)
+
+The owner-approved 28,852/75,700 limits are enforced, with the one-byte policy-test guard retained.
+The restarted full proof passed **410 units** before an independently identified compatibility bug
+caused a deliberate interruption (273 browser passes, one interrupted, exit 130). A valid custom
+Button event may be empty; the new bridge threw before legacy of-action delivery. A new three-browser
+reproduction failed identically with "Logic event requires a nonempty name"; the corrected bridge
+skips only the empty name and retains the public API's strict guard. No wire/expectation changed.
+
+Best corrected measurement: UI **31,780/32,600**, builder-core **7,129/8,300**, enabled full
+**74,437/75,700**, no-logic **28,897/28,852** (+45), opt-in **5,396/6,000**. Full +6 versus the approved
+effects sample is the compatibility guard (all marginal Brotli figures, not additive). All other
+measured gates pass. Rejected compactions (node alias, submit capture, context reuse, opt-in Button
+routing and opt-in event snapshot) are restored and retained in the evidence. No failing source was
+committed/pushed, no CI rerun or M09c completion is claimed. Final targeted compatibility proof is
+being collected; the exact no-logic decision is pending below. Do not increase any ceiling implicitly.
+
+## M09c effects gate resolved by owner — 2026-11-12
+
+Owner approved matched no-logic **28,852** (+20), and preapproved enabled builder full growth up to
+**75,700** for remaining M09c runtime. Enforce both; UI **32,600**, builder-core **8,300**, matched
+opt-in **6,000**, package/lazy/count/correctness and edit ratios stay unchanged. Current actual full
+**74,431** remains under the former 74,500; its +1,210 versus pushed 73,221 comes from effects,
+immutable snapshots, async/Node timeout/cancellation, messages and host delivery. Future actual rises
+and causes will be recorded, with a stop above 75,700. See ADR-0022; historical failed probes remain.
+
+Disclosed policy-test correction: the first full local proof passed 409 checks but failed the limit
+constant assertion because it still expected 28,832. Update only owner-approved equality to 28,852
+and one-byte rejection to 28,853; the one-byte regression/implementation-leak assertions remain.
+The failed local log is retained; no push or CI rerun. Full verification starts afresh after this fix.
+
+Continue: full pinned verify the coherent effects checkpoint → include every tested source/fixture
+in the commit and push → property overlays and remaining runtime → commands/locks and lazy authoring/map
+→ all-host/performance/author/visual delivery. The size stop below is historical and resolved by this
+explicit owner decision. M09c remains open; no implementation PR/merge/M09d claim.
+
+## M09c effects consumer-size stop — 2026-11-12 (unpushed draft)
+
+**BLOCKED at the matched no-logic gate:** final proven consumer set is UI **31,780/32,600**,
+builder-core **7,180/8,300**, enabled builder full **74,431/74,500**, matched no-logic
+**28,852/28,832** (+20), opt-in increment **5,284/6,000**. No ceiling changed. Kept normal
+compactions share expression bindings, move event bookkeeping into opt-in runtime, place DOM events
+in Element and cache child traversal; all size-growing probes were discarded. Complete ledger and
+[measured stop/evidence](reviews/m09c-effects-size-stop.md) include rejected probes and failed test logs.
+
+The effects draft implements immutable batches, trusted async calls after publication, default/custom
+Node timeouts, reset/dispose cancellation, typed host delivery and Button events. Final targeted checks
+PASS: 169 core/validation units, 48 three-browser effects/parity checks, 27 build/45 typecheck tasks,
+lint and 17 package budgets. DOM five-theme and Element light/shadow lifecycle are tested; dedicated
+React/Angular effects lifecycle, property overlays and authoring/map remain pending. No full pinned
+verify, draft commit/push/CI, delivery or screenshot PASS is claimed. Pushed checkpoint 0ac0241 remains
+green on first-attempt Linux Verify. Await the size decision below before further implementation.
+
+## M09c effects/lifecycle — 2026-11-12 (plan and implementation in progress)
+
+Prior runtime checkpoint **0ac02419b086089c79b096f52c22d1fbe17c66de** is green on Linux,
+[Verify 43103737774](https://github.com/nawinisha231272-wm/formkit/actions/runs/43103737774),
+**attempt 1**, success. The incomplete 561050f run remains cancelled, not a success/rerun.
+
+Next ordered tasks: typed effect batches and trusted function dispatch; defer invocation until state
+publication; immutable invocation data/args/event payload; reset/dispose cancellation; Node-only
+availability and default 5 s timeout with diagnostics; host focus/emit/refresh delivery and browser
+regressions. Then property overlays, commands/locks/history and lazy Logic/map authoring. Measure
+matched no-logic and opt-in/full closures after the coherent effect prototype before shipping.
+No ceilings, existing assertions, form JSON, pure expression calling convention or legacy path change.
+Full pinned verify precedes each push; compare all tested files with the index before committing.
+
+## M09c scheduling and owner-corrected replay — 2026-11-11 (working checkpoint)
+
+**Push packaging correction:** checkpoint 561050f accidentally omitted four new JSON fixtures that
+were present during the successful native proof. The post-push untracked-file check caught this;
+[push run 43099911940](https://github.com/nawinisha231272-wm/formkit/actions/runs/43099911940) was
+cancelled, not passed or rerun. The fixture-only corrective commit includes all four files and is
+verified again with full pinned PASS: **398 unit / 1,632 browser / all size gates / nine counts**.
+The tested source fingerprint is unchanged throughout the corrective run. Future pre-push checks compare the complete tested
+source manifest with the staged/committed tree so untracked implementation/test fixtures cannot be
+omitted. No CI success or completed delivery is inferred for the incomplete head.
+
+Focused current-draft proof: **43 targeted unit / 158 core+validation / 27 three-browser** checks pass.
+Consumer UI/core/enabled full **31,780 / 7,161 / 73,221**; matched no-logic **28,812** and opt-in
+**4,217**, all within unchanged gates. Five isolated alternating runtime A/B pairs pass all six
+plain/legacy 100/500/1,000 fixtures; worst paired ratio **1.0283** (500 legacy). Exact processors,
+focus/identity and leak checks pass. [Checkpoint and evidence](reviews/m09c-runtime-replay.md).
+**Full pinned verify PASS, exit 0: 398 unit / 1,632 browser / all 17 package and every consumer/lazy
+gate / nine exact runtime counts**. Source fingerprint identical before/after; no baseline changed.
+[Full proof](reviews/m09c-runtime-replay-evidence/verification.json). First-attempt new-head push CI
+remains pending; this is a verified runtime checkpoint, not completed M09c delivery.
+
+Implemented the owner's replay correction in spec 11/ADR-0022 and related specs/READMEs. Load values
+initialize once and remain editable; Node replays state, continuous calculations and submit writes,
+without rerunning load values or effects. Protected calculated targets reject setValue/clear at
+compile, including otherwise lists/all triggers; explicit allowed overrides remain editable and
+validate their submitted constraints. Replay policy is entirely in the opt-in program capability,
+with a private per-validation session; no new host option, form JSON or legacy no-logic policy.
+
+Additional scheduling checks preserve later wire-writer priority despite dependency evaluation order
+and keep per-action reads from creating false cycles across a sequential action list. Conflict
+warnings now distinguish the written property and include competing value writers. The same value
+normalization, hidden clearing, single settled patch and indexed work guards remain. A follow-up
+regression proved that reverting an inactive higher writer must not reserve priority over an active
+lower writer. Fixed for both edge assignments and continuous calculations, with one resulting patch.
+The initial full proof was deliberately interrupted after this clear product repro; its partial
+results are preserved, not claimed as a full pass. Further action-order regressions proved that legacy calculations must settle between sequential
+value actions and root dependency changes must expire allowed user overrides, matching public
+setValue semantics. Both now pass with one published patch. Added overrideInvalidations=0 to the
+existing indexed state fixtures; no prior metric increased. A second full proof was deliberately
+interrupted after those independent reproductions (390 units passed, browser partial). No partial
+run is counted as a full PASS. Both replay/calculation contract questions are now resolved by the
+owner; the final full proof follows the combined-calculation implementation below.
+
+Disclosed test changes: the Node prototype's old authoritative targets `invoice/receipt/total` now
+check only `receipt/total`, with an explicit assertion accepting the editable invoice initializer.
+The schema projection test switches its server-filled writer from load to submit. These changes
+implement the owner's explicit reversal, not a relaxed forgery check. The old core normalization
+regression is renamed from authoritative normalization to failed load initialization; all its error
+assertions remain. New replay/conflict cases cover the original A→B mismatch, explicit override
+constraints, clear initializers, original-program isolation and all four trigger kinds. Browser
+parity cases now pass on the current draft in Chromium, Firefox and WebKit: **27/27** via
+`playwright test tests/e2e/logic-prototype.spec.ts`. Focused owner replay/scheduling/calculation and
+count-baseline tests pass **43/43**. These are focused checks, not a full verify. Full pinned verification now passes for this runtime checkpoint; commit/push and first-attempt new-head CI follow.
+Calculation precedence now follows the owner's position-zero decision: the field formula is the
+fallback; active root formulas fold in wire order; allowOverride governs the combined value in the
+browser and Node. The four requested parity cases pass (active 3, inactive 2, accepted editable 99,
+rejected forged protected 99), including submitted override validation. New tests also cover invalid
+root results, sequential root-calculated dependencies, no-formula revert/none, and restoring a
+hidden field's default when its root formula is inactive. Both original question reproductions and
+rejected recommendations remain preserved; no extra client canonicalization was added.
+
+Disclosed new-test correction: the action-order browser test subscribed before moving focus from
+Derived to Source, so its one-edit count included a blur patch (18 passed / 3 failed). It now focuses
+Source before subscribing. The exact one-patch assertion is unchanged; the final 27-case three-browser
+run passes. Original failing log is retained with the other interrupted proof logs.
+
+No M09c delivery or M09d claim; effects/property overlays/async, authoring and map remain ahead.
+
+## M09c enabled budget approved; pay-for-use tightening — 2026-11-11
+
+**Foundation Linux push Verify PASS**, first attempt, at **2eb031278bc9473638cf9564d474b4345f37bdf3**:
+[run 43048423537](https://github.com/nawinisha231272-wm/formkit/actions/runs/43048423537), completed
+2026-11-11 16:06:14 UTC. **373 unit / 1,608 browser / all size gates / nine runtime counts**.
+No rerun. This correctness run covers the pushed foundation, not newer local scheduling/schema
+changes. No PR/advisory run or final M09c delivery approval is inferred. The replay question is now resolved by the owner below; runtime implementation continues. No merge/M09d.
+
+Foundation committed/pushed as **2eb031278bc9473638cf9564d474b4345f37bdf3** after full pinned PASS;
+[push Verify](https://github.com/nawinisha231272-wm/formkit/actions/runs/43048423537) passed attempt 1 (link/evidence above). No rerun, merge or completed M09c claim. Subsequent local scheduling/
+annotation work is uncommitted and is not covered by that CI run.
+
+Next runtime checkpoint: topological rule scheduling settles legacy calculations between rules;
+actual-value filtering prevents unchanged legacy results/cleared hidden writes from firing edges.
+Added generated-composite reference coverage, dynamic submission-schema annotations and hard rule
+count evolution checks. The temporary prototype interleave guard test is explicitly upgraded:
+**before** compile false + `unsupported-logic-interleave`; **after** compile true + exact resulting
+data and one StatePatch in both rule orders. No legacy expectation changed. Added sourceChecks=1 and
+valueChecks=0 to the existing indexed state fixtures, without increasing any prior metric. Full
+verification of this next checkpoint remains pending; effects/property overlays/async and authoring
+remain open.
+
+**Foundation full pinned verification PASS**, exit 0: **373 unit / 1,608 browser / 17 package
+budgets plus every consumer/lazy gate / nine existing runtime counts**. All three browsers and
+native visual comparisons pass; no baseline changed. Before/after source fingerprint is identical
+(`9b577b4e986ea42634eab0bf2946c19aa8adb5c07ea3a9796ffae35e3607e380`), Node 22.22.3 /
+pnpm 10.10.0 / frozen install, Low Power Mode 0 and command-lifetime caffeinate. Root count fixtures
+are included in unit tests. Canonical bytes remain 31,780 / 7,217 / 71,509; matched no-logic 28,804,
+opt-in 2,767. [Proof](reviews/m09c-pay-for-use-evidence/verification.json). Commit/push and first-attempt
+foundation CI follow; **M09c remains open**, with runtime and all authoring/map delivery work ahead.
+
+Owner approved **74,500 logic-enabled builder full / 32,600 builder UI / 8,300 builder-core**.
+Implement these alongside two hard matched-form gates: **28,832 no-logic** (main 28,232 +600)
+and **6,000 opt-in increment**. Keep no-logic full 68,500, all runtime/lazy ceilings, correctness
+and ≤1.10 edit acceptance. The prototype review below is historical; its pending decision is resolved.
+
+Pay-for-use extraction checkpoint (unpublished): canonical UI/core/enabled full **31,780 / 7,217 /
+71,509**; matched no-logic **28,804** (+572 versus immutable main), enabled **31,571**, increment
+**2,767**. All accepted consumer/lazy gates pass. Wire metadata and execution are absent from the
+no-logic output; enabled output includes both. No accounting boundary changed. Kept: pure full-schema
+factory, separate structural compiler primitives, opt-in store/provenance/error bridge, direct rank
+access and opt-in cycle descriptions. Discarded shared validation-result collection: it grew no-logic
+28,853→28,905 (+52). Exact candidates remain in local evidence. Runtime A/B after extraction: all six
+median paired edit ratios ≤1.10; worst **1.091** (100-field plain fixture), five alternating pairs,
+absolute timings recorded. This is a local checkpoint, not full verify or CI PASS.
+
+The unchanged **30,000 core package** file budget now counts both published root and opt-in logic
+assets together; it does not give each asset a separate 30,000 allowance. No new runtime dependency,
+test expectation, threshold or deadline change. The full pinned foundation proof above now passes.
+
+Ordered work: split full rule metadata/validation from structural compiler primitives and move
+rule-only store/provenance/diagnostic handling into the opt-in capability → verify actual no-logic
+bytes and fail-closed guards → complete indexed scheduling/state/effects/async Node lifecycle →
+commands/locks/history, initial Build summaries, lazy Logic/test and post-interactive map →
+host/theme/CSP/offline/assetBase/onboarding and fresh author exercise → targeted visuals, full pinned
+verify, push and first-attempt CI. No merge or M09d. Risk: no-logic schema/session overhead; if the
+28,832 target cannot be met without violating contracts/performance, stop with measured options.
+
+## M09c prototype budget review — 2026-11-10
+
+**STOP at the planned numeric enabled-closure owner gate; no implementation push.** The uncommitted
+`m09c-logic-rules` prototype now has safe schema/migration, opt-in registration, indexed state/value
+rules, representative browser/Node replay and deterministic counts. Final consumer **UI 31,780 /
+builder-core 7,212 / enabled full 71,036**. Accepted M09c UI/core maxima are 32,600/8,300; the actual
+builder always registers logic, so its full closure needs the still-unapproved enabled ceiling.
+The unchanged historical gate exits 1 solely at 71,036 > 67,700. Propose **74,500 enabled full**,
+retaining 68,500 no-logic full, all package/lazy caps and distinct matched-consumer accounting.
+This is a request, not a granted cap or final implementation forecast.
+
+Matched form consumers: immutable main 28,232 → draft no-logic 29,395 (+1,163); same draft with
+registration 31,306 (+1,911 opt-in). The execution body is absent from no-logic builds. Runtime
+edit timing against immutable M09b+ main passes ≤1.10 at 100/500/1,000 fields for both no-logic
+and legacy-condition fixtures: worst median paired ratio **1.022**, five alternating pairs.
+Three new exact indexed-rule fixtures prove zero unrelated candidate/condition/writer work and
+one affected rule, alongside all nine unchanged processor/DOM/CSP count checks.
+
+Final-source build/typecheck, **369 unit checks**, three-browser prototype parity/identity/axe and
+all **17 standalone package budgets** pass. Existing tests, expression evaluator, shared Expr
+meta-schema, thresholds and deadlines are unchanged. Full pinned verify/Linux/implementation CI
+remain pending this owner gate; no prototype commit/push/PR, M09c completion or M09d work.
+Effects/setProperty and interleaved root→legacy calculation→root scheduling explicitly fail closed
+in this partial runtime. Complete them, annotations, host delivery/async lifecycle, authoring/map,
+five-theme proof and final delivery after the budget decision.
+
+[Measured proposal, timings, work, API additions and remaining scope](reviews/m09c-runtime-prototype.md);
+[raw evidence and reproduction](reviews/m09c-prototype-evidence/README.md).
+
+## M09c prototype started after amended plan merge — 2026-11-10
+
+[PR #18](https://github.com/nawinisha231272-wm/formkit/pull/18) merged at **2026-11-10 19:22:34 UTC**
+as `dcb7550c7990f57a789b4adc9a3563bd9059c221`, from verified head
+`391338d74d51081850659383587be7e102417cb6`. Immediately before merge, head and clean mergeability
+matched; [PR Verify](https://github.com/nawinisha231272-wm/formkit/actions/runs/42876499383),
+[push Verify](https://github.com/nawinisha231272-wm/formkit/actions/runs/42876492548) and separate
+[advisory timings](https://github.com/nawinisha231272-wm/formkit/actions/runs/42876499586) all succeeded
+on **attempt 1**. No rerun. Full pinned native proof PASS: **345 unit / 1,605 browser / 36 size / nine
+runtime count checks**. UI/core/full **31,769 / 7,120 / 67,674**, unchanged; power snapshot OFF,
+unchanged WebKit keyboard task 15.7 s. Controlled isolated comparison: on 16.3 s/off 13.9 s; not causal
+proof. [Evidence and preflight](reviews/m09c-local-power-preflight.md).
+
+Implementation branch: `m09c-logic-rules`. Ordered prototype work: safe root wire/meta-schema and
+fail-closed missing-logic → opt-in registration/compiler/session hooks with legacy path unchanged →
+representative indexed execution/Node parity and deterministic work → matched consumer/builder sizes
+and isolated paired timings → **owner gate for numeric enabled-closure ceiling before shipping**.
+Then complete remaining runtime/effects, authoring/map and delivery only after that gate. Risks remain
+root-entry byte cost, Node replay/async lifecycle and legacy performance. No prototype acceptance,
+new size measurement, root-rule count or timing PASS is claimed yet; no M09d work.
+
 ## M09c plan accepted with amendments — 2026-11-10
 
 Local verification follow-up (owner authorized, 2026-11-10): add a read-only macOS power preflight
@@ -110,15 +905,71 @@ Owner follow-up (2026-11-09), cc05111 not approved to merge: preserve context-cl
 - **M01 complete** — frozen install and full verification pass.
 - **M02 complete** — frozen install and full verification pass (documented starter-test exception below).
 - **M03–M08 complete** — local and Linux evidence is recorded below. **M08 accepted by the owner under the amended author criterion** — SDK 0.x freeze accepted; closure PR #6 merged on first-run green CI. Human guide usability is required in M11; the owner approved the 24 new Yes/No screenshots. M09 is authorized after the separate plan-amendment PR.
-- **M09 complete** — declarative slots, nested builder/commands, Tabs and wrappers; PR #10 merged on first-attempt green CI. M09a is merged (PR #11). **M09b approved and merged**: the owner approved PR #15 screenshots at `79e69f688b1779696449465fbe34869460018cd0`; merge `0b3b452c46096e852248ca11872f9697888c621e` on 2026-10-23. M09b+ is now approved/merged above; M09c is plan-only, and M09d/M10a/M10b implementation is not started.
+- **M09 complete** — declarative slots, nested builder/commands, Tabs and wrappers; PR #10 merged on first-attempt green CI. M09a is merged (PR #11). **M09b approved and merged**: the owner approved PR #15 screenshots at `79e69f688b1779696449465fbe34869460018cd0`; merge `0b3b452c46096e852248ca11872f9697888c621e` on 2026-10-23. M09b+ is approved/merged above; M09c's amended plan and budget are approved; its pay-for-use foundation passes full pinned verification and runtime/authoring implementation continues. M09d/M10a/M10b implementation is not started.
 - Planned order: **M09b+ → M09c → M09d → M10a → M10b → M11 → M12**. The owner approved M09d's
-  plan with six amendments (ADR-0019 accepted). M09c plan is authorized next; stop at owner plan review.
+  plan with six amendments (ADR-0019 accepted). M09c remains open;
+  continue its remaining runtime, authoring and owner delivery gates.
 - `main` includes the reviewed M07 housekeeping bootstrap (PR #1); all milestone branches and
   m00-done…m07-done tags are preserved at their original heads.
 - Housekeeping delivery: [PR #1](https://github.com/nawinisha231272-wm/formkit/pull/1) and
   [ci-linux-baseline PR #2](https://github.com/nawinisha231272-wm/formkit/pull/2). M08 delivery PR #5 is merged; the gate closure is recorded below under the revised owner decision.
 
 ## Open questions
+
+- Resolved 2026-11-16: owner approves bulk4,750, standing ≤2% rounded50 shared-bundling drift only for unchanged lazy sources, and Settings≤8,400 for its planned component Logic tab; every use must be reported. Logic/map10,000 unchanged. [Original hook measurement](reviews/m09c-initial-hooks.md).
+
+- Resolved 2026-11-16: owner approves retained Build-signals full76,400 and final remaining M09c initial77,000; all other gates unchanged. Measure remaining hooks first; no further sub200-byte compaction campaigns. [Original failures retained](reviews/m09c-build-signals-budget.md).
+
+**Resolved M09c property budget — owner approval, 2026-11-12.** Accept measured feature costs
+29,061 no-logic / 6,300 opt-in. Final remaining-runtime envelope 29,200 / 7,000 / 76,200;
+UI32,600/core8,300 unchanged. Record each rise/cause; correctness and performance unchanged.
+[Historical measured proposal](reviews/m09c-property-budget-question.md).
+
+**Resolved M09c empty-Button compatibility size — owner approval, 2026-11-12.** The necessary legacy
+compatibility guard leaves a proven corrected candidate at no-logic 28,897, +45 over the newly
+approved 28,852. The owner approved 28,897 and a correctness-only measured maximum of 29,000; new features cannot
+use this margin. Enabled full 74,437 is below the preapproved 75,700; UI/core/opt-in also pass. Do not
+reuse the pre-fix 28,852 measurement to approve the corrected source. No other ceiling changed.
+
+**Resolved M09c effects consumer size — owner approval, 2026-11-12.** Current proven draft is
+28,852 matched no-logic bytes, +620 over immutable main and 20 over the approved 28,832 limit.
+The owner approved 28,852 and preapproved enabled builder full up to 75,700 for remaining runtime. UI/core/opt-in and performance gates remain unchanged. Historical other gates passed at 74,431 full. See the exact
+[measurements/options](reviews/m09c-effects-size-stop.md): a measured +20 ceiling amendment, or
+retain the ceiling and use a further unmeasured internal bridge refactor. The subsequent explicit approval above resolves this question; no lower-bound claim, test/deadline/behavior relaxation or failing push is inferred.
+
+**Resolved M09c competing calculations — owner, 2026-11-11.** Keep the field calculate at position
+zero; active root formulas fold over it in rule order and fall back to it when inactive. Revert must
+not clear while a preceding writer exists. Field allowOverride governs the combined result: false
+is enforced, true allows user override and Node must validate that actual submitted value. Without a
+field formula preserve existing otherwise/revert semantics. The prior recommendation to reject the
+second formula was rejected; the original failure evidence is preserved. Implementation and the four
+requested parity checks pass in unit and three-browser runs, including the full pinned verify.
+New-head CI and remaining M09c delivery work are still open.
+No extra client canonicalization or format change.
+[Original reproduction/accepted answer](reviews/m09c-calculation-conflict-question.md).
+
+**Resolved M09c replay contract — owner decision, 2026-11-11.** Load setValue/clear are one-time
+editable initializers and are not replayed/enforced by Node. Node still recomputes all state actions
+from final data, including load-derived state. Non-overridable continuous calculations and submit
+assignments remain authoritative. Browser submit applies submit rules before payload capture; no
+extra canonicalization/effect replay. Reject setValue/clear to non-overridable calculated targets
+at compile with a diagnostic naming rule and field; allowOverride:true writes remain editable.
+This reverses the earlier load-authority decision in ADR-0022. The original failures remain in
+[question evidence](reviews/m09c-authoritative-replay-question.md); the recommended client replay
+was **not accepted** and is not implemented. Implementation and parity verification continue;
+no question remains pending on this contract. No claim that the local draft is fully verified/CI green.
+
+**Resolved M09c expression question — owner, 2026-11-10:** the literal-array example in spec 11
+was the owner's drafting error. Corrected to OR-of-eq; the Logic editor's is one of picker uses that
+same representation. Expr format/evaluator/in semantics stay unchanged. Any future literal-list
+representation needs a separate explicitly approved spec 03 change, outside M09c. ADR-0022 records
+this decision; the original compiler rejection is preserved in local diagnostic evidence.
+
+**Resolved M09c enabled budget — owner, 2026-11-11:** enabled builder 74,500, UI 32,600,
+builder-core 8,300; matched no-logic 28,832 (+600), opt-in increment 6,000. These are enforced;
+foundation proof passes at 71,509 / 31,780 / 7,217 and matched no-logic 28,804 / increment 2,767.
+No further budget decision is pending. Remaining runtime/authoring work continues; no completed
+M09c or final delivery CI/owner approval is claimed.
 
 **M09c original plan questions resolved by owner on 2026-11-10:** pay-for-use runtime, authoritative
 versus editable-edge replay, typed effects/events with Node timeout/default 5 s/destroy cancellation,
@@ -2774,3 +3625,134 @@ runtime packages/apps/scripts match 80b4dfa; byte delta **0/0/0** (UI/core/full:
 Latest isolated index 15.300 ms/500 visits/cached; bulk counts 500/1/1 each.
 The failed 80b4dfa first attempts remain recorded; the correction's new first CI attempt must
 pass before delivery. Do not rerun failed workflows or merge; owner review remains pending.
+
+M09c test-author correction: the new action-order browser counter originally subscribed before moving
+focus from Derived to Source, so it counted Derived blur plus the edit (2 patches). Focus Source before
+subscribing; the assertion remains exactly one patch for one edit. No expected count or product behavior
+was relaxed. The earlier 18-pass/3-fail log is retained. Combined calculation tests additionally cover
+the owner's active/inactive/override/forgery cases in Node and the three browsers.
+
+## M09c local server lifecycle and author exercise — 2026-12-23
+
+The pushed checkpoint `7eb5f98582eb3be6174c4e17830d05cd0d3aa1fd` is under first-attempt CI:
+[Verify run 51367755972](https://github.com/nawinisha231272-wm/formkit/actions/runs/51367755972), attempt 1.
+The prior full pinned verification on that checkpoint passed 478 unit tests, 1,941 browser checks
+across Chromium/Firefox/WebKit, size gates and 16 deterministic work-count checks (log:
+`.git/m09c-isolated-server-verify-2.log`).
+
+The historical WebKit `page.goto` failures happened after the Playwright config had reused the
+manually running 4173 server, so Playwright did not own its lifecycle. The later evidence proves
+only that the server was absent when the failure occurred; it does **not** prove why it stopped.
+The controlled rerun used Playwright-owned, isolated servers and passed. A separate preflight
+reproduction on this Mac found the owner demo listening on 4173 as `node` PID 37099. It was left
+running. No evidence ties that process to the historical failure, and no unrelated process was
+stopped.
+
+The follow-up centralizes test ports in `scripts/e2e-ports.mjs` with `OURFORM_E2E_PORT_*` overrides;
+Playwright config and E2E files read the same values. Isolated/CI preflight now fails before launch
+when a test port is occupied, reports the `lsof`/`ss` process details, rejects duplicate assignments,
+and never stops the process. Local reuse mode warns and permits reuse. An interrupted run exposed
+that Playwright's nested web-server processes outlived its runner; `scripts/run-e2e.mjs` now forwards
+signals and closes only server commands on preflight-verified project ports. The generated CLI
+scaffold browser harness accepts `OURFORM_AUTHOR_PORT`; the three scaffold proofs run sequentially
+on 4175/4176/4177 to prevent collisions. Their checks remain unchanged.
+
+Full pinned verify passes on this worktree: 481 unit tests, 1,944 Chromium/Firefox/WebKit browser
+checks, package/consumer size gates and 16/16 deterministic count checks. The consumer report is
+UI initial 32,485/32,600, builder-core 7,593/8,300, no-logic 29,111/29,200, opt-in increment
+6,362/7,000, enabled full closure 77,254/77,500, Logic 11,504/11,750, map 3,910/10,000 and
+Settings 7,857/8,000. The enabled full closure is 4 bytes above the former 77,250 stage gate due
+to the trigger-helper correctness fix described above; it fits the owner-approved correctness-fix
+ceiling. The 500-field count is 500 index visits; indexing was 11.46 ms, and bulk Delete/Move/
+Required were 59/323/155 ms (advisory). Full log: `.git/m09c-final-verify.log`.
+
+Changed visual captures are three Logic test-pane images on each platform (6 changed total); all
+other Logic/root/Settings images are unchanged. The before/after/diff gallery and audit are at
+`docs/reviews/m09c-logic-gallery/index.html`; no unexplained image changes and no thresholds changed.
+
+M09c author attempt 2 is preserved under `docs/rehearsals/m09c-logic/attempt-2/`. Its report hash is
+`dd4b855b2036bc4df8330e5c87226dbfbe9aadf2b2145b8329fa90874c71a400`. The task exercise passed,
+but the report is **PARTIAL** because the isolated author initially had no CUA browser surface and
+then received a coordination message and resolved Playwright from the primary checkout. It is not
+independent-author gate evidence. Attempt 2 found stale trigger helper text; the editor now hides
+that helper whenever explicit trigger fields are set. The regression passed in Chromium, Firefox
+and WebKit. A fresh no-context author attempt remains open, using a clean clone whose pinned
+Playwright CLI is verified before handoff.
+
+A first local verify invocation stopped at Prettier because the author’s raw export was not formatted.
+The original export is retained byte-for-byte as `exported-definition.raw.json.txt`; a formatted copy
+is available as `exported-definition.json`. The report itself remains byte-identical and is
+excluded from Prettier, matching the existing M09b verbatim-report exception.
+
+## M09c attempt 3 acceptance ruling and attempt 4
+
+Attempt 3 is recorded as **PARTIAL (prompt defect)**, not as full independent-author evidence. Its report documents the VAT / Invoice type wording conflict with the guide, but it does not state explicitly that the author resolved the conflict from the docs alone. The final export contains the documented Show Company details / Require Tax ID / Set Order reference to `company` rule, but the author began at the already-populated `?logic` example and disabled the existing `Order reference from customer` rule (`order-caption.enabled: false`). The rest-unchanged condition therefore is not demonstrated. Mouse and keyboard artifacts show the Business state, map and export; the report says it selected Individual but there is no retained per-route Individual Preview artifact. See `docs/rehearsals/m09c-logic/attempt-3/NOTES.md` for the gate-by-gate ruling. The attempt-3 `PROMPT.md` and `TRIAL-REPORT.md` were preserved byte-for-byte; report SHA-256 is `46aed12f62dc8cde85064f9383b8424d18ec445106771b44eba0b21a324801e5`.
+
+The prompt defect was caused by **reviewer handoff wording**: it requested VAT and Invoice type although the guide fixture documents Tax ID and Order reference, and it directed the author to `?logic` instead of the `?approved` authoring start. Attempt 4 has a corrected prompt naming the guide fields and values, requiring fresh mouse and keyboard routes, and requiring Business and Individual Preview evidence, map and export for each route. It is to run in a clean clone at pushed SHA `47d5699b2a8ce79ea38007a12182df59fc7afd5c` with no trial-time messages.
+
+CI for `47d5699` first attempt is confirmed: GitHub Actions run `51401526764` (attempt 1, Verify) failed in `Verify correctness, accessibility, size and deterministic work counts` during preflight because it could not identify the process on TCP port 4173. The build-preparation job and separate advisory timing job passed; neither changes the Verify failure result.
+
+Attempt 4 ran from a clean clone at the same SHA and passed the initial builder smoke render. It stopped under the prompt's required stop rule when the pointer click on the Comparison value combobox timed out because the still-open condition-field option intercepted pointer events. No keyboard route or alternate runtime was attempted. Attempt 4 is **PARTIAL**; it cannot provide definition or route acceptance. Its report, exact blocker, and finding response are in `docs/rehearsals/m09c-logic/attempt-4/`. The author had prior attempt-3 context in this assistant session, so the report does not claim context-free independence.
+
+The first full verify after the preflight fallback change stopped before count tests because the isolated author smoke server I started for attempt 4 still owned port 4190, which `playwright.counts.config.ts` uses. The server was the known clean-clone Vite process in this session (PID 14720); I stopped only that process and verified the port refused connections. This is a confirmed local port collision, not evidence for the older 4173 outage; that historical cause remains unproven. The failed log is preserved at `.git/m09c-final-verify-port-collision.log`.
+
+After excluding raw rehearsal evidence from Prettier and freeing the owned 4190 server, full pinned `pnpm verify` passed on this working tree: build, typecheck, lint, 481 unit tests, 1,944 browser checks in Chromium/Firefox/WebKit, size gates, and 16/16 deterministic work-count checks. Final measured values remain UI 32,485/32,600; builder-core 7,593/8,300; matched no-logic 29,111/29,200; opt-in increment 6,362/7,000; full enabled closure 77,254/77,500; Logic 11,504/11,750; map 3,910/10,000; Settings 7,857/8,000. Full run log: `.git/m09c-final-verify.log`. The earlier first-attempt Verify failure on `47d5699` remains recorded above and was fixed by probing a port with Node when both `lsof` and `ss` are unavailable; no deadlines, assertions, or retries changed.
+
+Attempt 4's picker timeout is confirmed as a product bug. The normal e2e sequence in Chromium, Firefox and WebKit on the pre-fix built package reproduced the open overlay: the condition-field combobox remained `aria-expanded="true"` after selecting Customer type. The cause is redraw focus restoration firing the picker's open-on-focus handler on the replacement control. A one-shot suppression flag was added for programmatic combobox focus; the regression covers pointer selection followed by clicking Comparison value and keyboard selection/navigation to that value. After rebuilding `@ourform/builder`, the targeted test passed in Chromium (993 ms), Firefox (1.6 s), and WebKit (1.4 s). The first post-edit test run used stale package output; the following run used the rebuilt package. Attempt-4 diagnosis and evidence are recorded separately in `docs/rehearsals/m09c-logic/attempt-4/NOTES.md`; its trial report remains untouched.
+
+To prevent another smoke-server/count-gate collision, benchmark (4190), count (4191) and isolated author-trial (4192) ports are now named in the shared port configuration. Playwright count/benchmark configs and timing startup use the shared values; the E2E preflight checks every configured port. The first interruption cleanup assumption was disproved: webServer children can outlive Playwright in their own process groups. Cleanup now signals the Playwright group, then checks listeners only on the eight configured E2E host ports and stops a new listener only when its process/ancestor command identifies this checkout or the matching `@ourform/<example>` package. A controlled interruption run on 4341–4348 closed every test port; `4173` remained serving. Full test details are in `docs/rehearsals/m09c-logic/attempt-4/NOTES.md`. The owner demo is separate and remains running.
+
+The current picker regression and lifecycle changes are not yet in the pushed checkpoint. The full `builder-logic-editor.spec.ts` passed all 45 tests (15 per browser) in Chromium, Firefox and WebKit; the picker field-to-comparison regression passed in each browser. A controlled Ctrl+C rehearsal also proved all eight isolated ports close while the owner demo at 4173 remains available.
+
+## M09c final picker checkpoint and author attempt 5 — 2026-12-23/24
+
+The final picker code checkpoint is `6bdfb9d50e339c45e557aedbeeda9007a02e337b`, pushed to the
+existing M09c PR #19. Its first-attempt CI is green on that exact SHA: [push Verify run
+51465244070](https://github.com/nawinisha231272-wm/formkit/actions/runs/51465244070), [PR Verify
+run 51465251692](https://github.com/nawinisha231272-wm/formkit/actions/runs/51465251692), and
+[Advisory timings run 51465252047](https://github.com/nawinisha231272-wm/formkit/actions/runs/51465252047),
+all `run_attempt: 1`. The two correctness Verify workflows and the advisory workflow concluded
+success. PR #19 remains open; no merge is claimed.
+
+Full pinned `pnpm verify` passed locally on the code checkpoint: lint, build, typecheck, 482 unit
+tests, 1,947 browser tests across Chromium/Firefox/WebKit, size gates, and 16/16 deterministic
+work-count checks. The picker field-to-comparison regression passed in all three browsers, and the
+no-op focus-restoration unit regression passed. Consumer measurements: builder UI 32,462/32,600;
+builder-core 7,545/8,300; full enabled closure 77,208/77,500; no-logic 29,111/29,200; opt-in
+increment 6,362/7,000; Logic 11,809/11,900; map 4,132/10,000; Settings 7,934/8,000; bulk editor
+4,789/4,800 (retry 4,779/4,800). 500-field indexing was 12.6215 ms for 500 visits. Delete, Move,
+and Required each measured 500 child commands, one publication, and one history entry; timings
+were advisory. Exact full log: `.git/m09c-final-picker-cleanup-verify-6.log`.
+
+The last authorized independent author attempt is preserved under
+`docs/rehearsals/m09c-logic/attempt-5/`. It ran in an isolated session with no conversation context,
+from a clean clone at `6bdfb9d50e339c45e557aedbeeda9007a02e337b`. Pinned install/build and the
+pre-handoff Chromium smoke render passed on port 4192; the owner demo on 4173 stayed available.
+The attempt ran 2026-12-24 00:50:37–01:00:10 UTC (9m 33s). Report SHA-256:
+`1f39c37bc8ea6f7ffc875d6660ff14d46ff58fa33905633b3e95116ac3d42e13`.
+
+Attempt 5 is **PARTIAL**. Its pointer route authored the exact Business customers rule, verified
+Business and Individual previews, showed the dependency map, and mechanically proved only `logic`
+was added to the baseline definition. Its keyboard route did not complete: Customer type remained
+unselected as the trigger (the default Full name remained), then the Action combobox did not appear
+and the author timed out after 30 seconds. There is no keyboard final export or cross-route
+comparison. The report states no forbidden access and no further attempt was run. This is not
+independent-author PASS evidence. The exact failure, screenshots, snapshots, logs, exports, prompt,
+and report hash are retained verbatim. `HUMAN-FALLBACK.md` provides the owner review checklist;
+this failure is not classified as a product bug without additional evidence. M09c remains open for
+owner review. Do not start M09d or merge PR #19.
+
+After copying the exact trial evidence, the first docs verify stopped at ESLint because raw `.cjs`
+interaction scripts in the new evidence folder were treated as repository source (`require`,
+`console`, and `process` globals). The evidence files were left byte-for-byte unchanged; ESLint's
+flat config now ignores only `docs/rehearsals/m09c-logic/attempt-*/**`, matching the existing
+Prettier evidence exclusion. Full pinned `pnpm verify` then passed with the documented isolated
+port overrides (4510–4520; owner demo 4173 preserved): 80 unit test files / 482 tests, 1,947
+browser tests across Chromium/Firefox/WebKit, size gates, and 16/16 work-count checks. The 500-field
+count remained 500 index visits; indexing was 12.790416 ms, and Delete/Move/Required each performed
+500 child commands, one publication and one history entry. Log: `.git/m09c-attempt5-docs-final-verify-2.log`.
+The only project-code change after the previously green exact-head CI was this lint exclusion for
+verbatim evidence. This documentation/evidence checkpoint has not yet been committed, pushed, or
+checked by CI.
+
+Additional review found that the open condition-field options physically covered the next Comparison value control. This was reproduced in a regular three-browser e2e test: `locator.click` reported the option intercepting pointer events and timed out at the unchanged 30 s deadline in Chromium, Firefox and WebKit. Picker options now stay in normal flow and reserve a full flex row; a geometry assertion verifies there is no intersection. Outside pointerdown closes the list; selection, Tab/focus leave close it too. Focus restoration now clears its one-shot suppression in `finally`, with a no-op `focus()` unit regression. The targeted e2e passes 3/3 browsers and the builder logic-authoring unit file passes 9/9. The prior complete pinned verify passed 481 unit, 1,947 browser, and 16/16 work-count checks before this follow-up; it is not final evidence. The source changes remain unpushed pending a new full verify.

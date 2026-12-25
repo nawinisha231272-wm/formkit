@@ -8,6 +8,7 @@ export function picker(
   initial: string,
   change: (value: string) => void,
   element: typeof import("./types").element,
+  decorate?: (option: HTMLElement, value: string) => void,
 ) {
   const host = element(ui.document, "label", label, "ofb-picker");
   const input = element(ui.document, "input");
@@ -30,13 +31,7 @@ export function picker(
   ui._ofbStyle(
     list,
     "position",
-    "absolute",
-    "inset-block-start",
-    "100%",
-    "inset-inline",
-    "0",
-    "z-index",
-    "10",
+    "static",
     "max-block-size",
     "180px",
     "overflow",
@@ -64,7 +59,8 @@ export function picker(
   );
   let value = initial,
     matches = [...choices],
-    active = 0;
+    active = 0,
+    listening = false;
   const restore = () => {
     input.value = choices.find((c) => c.value === value)?.label ?? value;
   };
@@ -72,6 +68,17 @@ export function picker(
     list.hidden = true;
     input.setAttribute("aria-expanded", "false");
     input.removeAttribute("aria-activedescendant");
+    ui._ofbStyle(host, "flex-basis", "auto");
+    if (listening) {
+      ui.document.removeEventListener("pointerdown", outsidePointerDown, true);
+      listening = false;
+    }
+  };
+  const outsidePointerDown = (event: Event) => {
+    if (!event.composedPath().includes(host)) {
+      close();
+      restore();
+    }
   };
   const choose = (index: number) => {
     const selected = matches[index];
@@ -89,6 +96,7 @@ export function picker(
     list.replaceChildren();
     matches.forEach((choice, index) => {
       const item = element(ui.document, "div", choice.label);
+      decorate?.(item, choice.value);
       item.id = `${list.id}-${index}`;
       item.setAttribute("role", "option");
       item.setAttribute("aria-selected", String(index === active));
@@ -115,12 +123,23 @@ export function picker(
     }
     list.hidden = false;
     input.setAttribute("aria-expanded", "true");
+    // In flex sentence rows, reserve a full line for the options. This keeps
+    // the open list from covering the comparison control beside this picker.
+    ui._ofbStyle(host, "flex-basis", "100%");
+    if (!listening) {
+      ui.document.addEventListener("pointerdown", outsidePointerDown, true);
+      listening = true;
+    }
     if (matches.length) {
       input.setAttribute("aria-activedescendant", `${list.id}-${active}`);
       list.children[active]?.scrollIntoView({ block: "nearest" });
     } else input.removeAttribute("aria-activedescendant");
   };
   input.onfocus = () => {
+    if (input.dataset.ofbSuppressPickerOpen === "true") {
+      delete input.dataset.ofbSuppressPickerOpen;
+      return;
+    }
     active = Math.max(
       0,
       choices.findIndex((c) => c.value === value),

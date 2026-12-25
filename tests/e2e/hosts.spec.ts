@@ -1,19 +1,20 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import type {} from "../../apps/vanilla-example/src/data";
+import { e2eUrl } from "../../scripts/e2e-ports.mjs";
 const hosts = [
-  { name: "vanilla", port: 4181 },
-  { name: "react", port: 4182 },
-  { name: "angular22", port: 4183 },
-  { name: "angular21", port: 4184 },
-];
+  { name: "vanilla", server: "vanilla" },
+  { name: "react", server: "react" },
+  { name: "angular22", server: "angular" },
+  { name: "angular21", server: "angular21" },
+] as const;
 for (const host of hosts) {
   test(`${host.name}: same fixture, errors, native id/object values and submitted data`, async ({
     page,
   }) => {
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
-    await page.goto(`http://127.0.0.1:${host.port}/`);
+    await page.goto(e2eUrl(host.server, "/"));
     await page.waitForFunction(() => !!window.hostDemo);
     if (host.name.startsWith("angular"))
       expect(
@@ -64,7 +65,7 @@ for (const host of hosts) {
   test(`${host.name}: native change/blur, disabled state, context and stable controlled updates`, async ({
     page,
   }) => {
-    await page.goto(`http://127.0.0.1:${host.port}/`);
+    await page.goto(e2eUrl(host.server, "/"));
     await page.waitForFunction(() => !!window.hostDemo);
     const input = page.locator('[data-field-id="employee"] input');
     await input.fill("Ana");
@@ -107,7 +108,7 @@ for (const host of hosts) {
   test(`${host.name}: readOnly props prevent native changes`, async ({
     page,
   }) => {
-    await page.goto(`http://127.0.0.1:${host.port}/?readonly`);
+    await page.goto(e2eUrl(host.server, "/?readonly"));
     await page.waitForFunction(() => !!window.hostDemo);
     const input = page.locator('[data-field-id="employee"] input');
     await expect(input).toHaveAttribute("readonly", "");
@@ -126,7 +127,7 @@ for (const host of hosts) {
   test(`${host.name}: unmount releases native DOM and session listeners`, async ({
     page,
   }) => {
-    await page.goto(`http://127.0.0.1:${host.port}/`);
+    await page.goto(e2eUrl(host.server, "/"));
     await page.waitForFunction(() => !!window.hostDemo);
     const result = await page.evaluate(() => {
       const input = document.querySelector<HTMLInputElement>(
@@ -150,7 +151,7 @@ test("all hosts return identical data/errors and equivalent accessible field sem
   const { checkHostConformance } = await import("@ourform/testing/playwright");
   const samples = [];
   for (const host of hosts) {
-    await page.goto(`http://127.0.0.1:${host.port}/`);
+    await page.goto(e2eUrl(host.server, "/"));
     await page.waitForFunction(() => !!window.hostDemo);
     const errors = await page.evaluate(
       async () => (await window.hostDemo.form.validate()).errors,
@@ -183,7 +184,7 @@ for (const shadow of [false, true])
   test(`custom element ${shadow ? "shadow" : "light"}: properties, events, methods and reconnect`, async ({
     page,
   }) => {
-    await page.goto("http://127.0.0.1:4181/");
+    await page.goto(e2eUrl("vanilla", "/"));
     const result = await page.evaluate(async (shadow) => {
       window.defineExampleTag("acme-form");
       const form = document.createElement(
@@ -267,7 +268,7 @@ for (const host of hosts)
   test(`${host.name}: native typing and caret survive theme changes`, async ({
     page,
   }) => {
-    await page.goto(`http://127.0.0.1:${host.port}/`);
+    await page.goto(e2eUrl(host.server, "/"));
     await page.waitForFunction(() => !!window.hostDemo);
     const input = page.getByRole("searchbox", {
       name: "Employee",

@@ -1,0 +1,2 @@
+dd4b855b2036bc4df8330e5c87226dbfbe9aadf2b2145b8329fa90874c71a400  docs/rehearsals/m09c-logic/attempt-2/TRIAL-REPORT.md
+45a693a779561ec7c7e552867cba1a0a32f0a0dcfd1ba610aa2e878b5aa3bb24  docs/rehearsals/m09c-logic/attempt-2/exported-definition.raw.json.txt

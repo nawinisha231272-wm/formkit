@@ -1,3 +1,7 @@
+import propertiesSchema from "../../../fixtures/forms/logic/properties.json";
+import { createLogicPropertiesEngine } from "../../shared/logic-properties";
+import { createLogicEffectsDemo } from "../../shared/logic-effects";
+import effectsSchema from "../../../fixtures/forms/logic/effects.json";
 import protectedSchema from "../../../fixtures/forms/native/protected-writes.json";
 import {
   StrictMode,
@@ -33,23 +37,36 @@ const themes = [
   materialTheme,
 ];
 const query = new URLSearchParams(location.search);
-const schema = query.has("protected")
-  ? protectedSchema
-  : query.has("onboarding")
-    ? onboardingSchema
-    : nativeSchema;
-const initialData = query.has("protected")
-  ? {
-      name: "stored",
-      locked: false,
-      staticReadOnly: "stored",
-      staticDisabled: "stored",
-    }
-  : query.has("readonly") && query.has("onboarding")
-    ? onboardingData
-    : query.has("onboarding")
-      ? { preferences: { reference: "web-onboarding" } }
-      : {};
+const propertiesEngine = query.has("properties")
+  ? createLogicPropertiesEngine()
+  : undefined;
+const logicEffects = query.has("effects")
+  ? createLogicEffectsDemo()
+  : undefined;
+if (logicEffects) window.logicEffectsDemo = logicEffects;
+const schema = query.has("properties")
+  ? propertiesSchema
+  : query.has("effects")
+    ? effectsSchema
+    : query.has("protected")
+      ? protectedSchema
+      : query.has("onboarding")
+        ? onboardingSchema
+        : nativeSchema;
+const initialData = query.has("properties")
+  ? { amount: 3, code: "aa" }
+  : query.has("protected")
+    ? {
+        name: "stored",
+        locked: false,
+        staticReadOnly: "stored",
+        staticDisabled: "stored",
+      }
+    : query.has("readonly") && query.has("onboarding")
+      ? onboardingData
+      : query.has("onboarding")
+        ? { preferences: { reference: "web-onboarding" } }
+        : {};
 import { employees, employeeValue } from "../../vanilla-example/src/data";
 import type { Employee } from "../../vanilla-example/src/data";
 const HostContext = createContext("missing-context");
@@ -147,25 +164,37 @@ function App() {
   const ref = useRef<FormController>(null);
   const [data, setData] = useState<unknown>(initialData);
   const [result, setResult] = useState<unknown>();
+  const [listener, setListener] = useState(0);
   const [registeredThemes, setThemes] = useState(themes);
   return el(
     HostContext.Provider,
     { value: "React host context" },
     el(
       OurFormProvider,
-      { fields },
+      {
+        fields,
+        ...(logicEffects || propertiesEngine
+          ? {
+              engine: propertiesEngine ?? logicEffects!.engine,
+            }
+          : {}),
+      },
       el(
         Form,
         {
           ref,
           schema,
           themes: registeredThemes,
-          theme: "base",
+          theme: query.get("theme") ?? "base",
           data: query.has("uncontrolled") ? undefined : data,
           defaultData: initialData,
           readOnly: new URLSearchParams(location.search).has("readonly"),
           onChange: (patch) => setData(patch.data),
           onSubmit: setResult,
+          onLogicEffect: (effect) => {
+            logicEffects?.effects.push(effect);
+            logicEffects?.listeners.push(listener);
+          },
           onReady: (form) => {
             window.hostDemo = {
               form,
@@ -188,6 +217,16 @@ function App() {
       "Submit",
     ),
     el("pre", { id: "result" }, JSON.stringify(result)),
+    logicEffects
+      ? el(
+          "button",
+          {
+            id: "replace-effect-listener",
+            onClick: () => setListener((value) => value + 1),
+          },
+          "Replace effect listener",
+        )
+      : null,
   );
 }
 const root = createRoot(document.querySelector("#app")!);

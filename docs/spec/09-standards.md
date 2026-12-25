@@ -97,3 +97,20 @@ unavailable probe is explicitly unknown, never reported as off. Other platforms 
 The snapshot and warnings stay in the normal verify log so timeout investigations can compare host
 conditions. The preflight never changes system settings, test deadlines, retries or check outcomes;
 a warning is evidence, not a substitute for passing verification.
+
+## M09c scoped runtime allowance (owner amendment, 2026-11-12)
+
+ADR-0022's final owner envelope supersedes the earlier M09c caps: builder UI initial (excludes
+builder-core) **32,600**; builder-core marginal consumer contribution **8,300**; actual enabled
+builder full **76,200**; matched no-logic form **29,200**; matched opt-in increment **7,000**.
+The owner accepted measured property-overlay costs 29,061 / 6,300 / 75,493 and preapproved the
+remaining-runtime envelope for setProperty/effects/async calls/Node timeout/cancellation. Record
+each actual rise and cause; STOP above any limit with measured options. No-logic full 68,500 and
+all package/lazy budgets, consumer accounting and hard count/correctness checks remain unchanged.
+Plain and legacy 100/500/1,000-field edit delivery ratios remain ≤1.10 versus immutable merged
+main; CI timings remain advisory. No allowance is automatically granted to later milestones.
+
+The deterministic gate also records getFieldState reads per edit in matched plain/legacy
+100/500/1,000-field and onboarding fixtures. Expectations come from immutable main and cannot
+increase or disappear in later changes. This protects live/error scans even when processor, DOM
+and render counts stay flat. It adds a metric; no earlier count workload or threshold is relaxed.

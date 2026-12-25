@@ -30,7 +30,11 @@ from the lazy Logic/map UI; importing root core or SDK must not pull it in. See 
       "when": [
         "and",
         ["eq", { "ref": "cmp_customer_type" }, "business"],
-        ["in", { "ref": "cmp_country" }, ["US", "CA"]]
+        [
+          "or",
+          ["eq", { "ref": "cmp_country" }, "US"],
+          ["eq", { "ref": "cmp_country" }, "CA"]
+        ]
       ],
       "then": [
         { "action": "show", "target": "cmp_company_panel" },
@@ -55,6 +59,15 @@ from the lazy Logic/map UI; importing root core or SDK must not pull it in. See 
 - `then`: ordered list of actions. `otherwise`: `"revert"` (default), `"none"`, or an action list.
 - Rows inside repeaters and data grids: a rule whose refs and targets are in the same array scope runs
   per row (`{ "ref" }` resolves within the row, as in spec 03).
+
+### Membership picker (owner correction, 2026-11-10)
+
+The Logic editor's **is one of** picker compiles to an OR of equality checks for M09c, as in the
+country example above. The original literal-array example was an owner drafting error. Expr format
+and evaluator stay unchanged: arrays are prefix operations. A literal list value, such as a future
+`["list", ...]` or `["literal", ...]`, needs a separate explicitly approved spec 03 change and is
+**not part of M09c**. Existing `in` still works with an array value obtained through a supported
+reference/path or trusted expression; this correction does not change that operator.
 
 ## Actions
 
@@ -101,12 +114,30 @@ Targets are component ids; a container target applies to the whole subtree (show
    overlapping conditions) are compile warnings shown in the builder.
 7. **Hidden by rule** behaves exactly like hidden by `visibleWhen`: excluded from validation,
    `clearOnHide` applies.
-8. **Parity:** `validateSubmission` evaluates the same rules on the submitted data (load trigger, then
-   submit phase and final state) to enforce requiredness, visibility and authoritative results.
-   State actions (show/hide/enable/disable/require/optional/readOnly/setProperty) are always enforced
-   server-side. Calculations and load/submit-triggered assignments are authoritative; disagreeing
-   authoritative results are rejected. Change/event setValue/clear remain user-editable and are not
-   forgery. Node does not infer prior client event history; ordinary canonical/unknown-key checks stay.
+8. **Parity (owner correction, 2026-11-11):** load-triggered setValue/clear are one-time initializers,
+   editable afterwards like change/event writes. Node never replays or enforces these assignments.
+   It does evaluate load-rule derived state from final submitted data. State actions
+   (show/hide/enable/disable/require/optional/readOnly/setProperty) are always enforced server-side.
+   Non-overridable continuous calculations and submit-triggered assignments are authoritative;
+   disagreeing results are rejected. Browser submit runs submit-triggered rules before capturing
+   its payload; calculations are already current. No additional canonicalization/effect replay.
+   setValue/clear targeting a field whose calculate has allowOverride:false (also the omitted default)
+   is a compile error, logic-calculation-conflict, naming rule and field and surfaced in Issues/Logic.
+   A root continuous calculate target is likewise protected unless the field explicitly allows overrides. With allowOverride:true, assignments
+   are ordinary editable values, not enforced calculations. Node does not infer prior client events;
+   canonical/unknown-key checks remain. Acceptance: source A copied to target at load, later source B,
+   browser submits target A and Node accepts; a change rule assigning 99 to non-overridable calculate
+   2 is rejected at compile. Load state requiredness must still be enforced on final data.
+
+9. **Calculation contributions (owner decision, 2026-11-11):** a field's own calculate is the
+   position-zero contribution. Active root calculate actions fold over it in rule order; the last
+   active contribution wins. With no active root calculation the field formula applies again.
+   Revert must not clear a calculated target to null while a preceding writer exists. The field's
+   allowOverride setting applies to the combined result: false (default) is authoritative in Node;
+   true permits user overrides and Node does not enforce the derived result. Requiredness, canonical
+   types and ordinary validation constraints still apply to the submitted override. Without a field
+   formula, keep the existing otherwise/revert behavior: clear the rule-set value unless the user
+   edited it afterwards. No new form JSON or extra submission canonicalization.
 
 ## Builder: Logic mode (approved screen 3)
 
@@ -151,6 +182,13 @@ without executing them. This resolves the earlier conflict with architecture 00'
 
 ## Accepted M09c delivery gates (owner, 2026-11-10)
 
+**Owner budget approval/tightening, 2026-11-11:** the enabled builder full ceiling is **74,500**;
+UI **32,600**, builder-core **8,300**. Enforce an exact matched no-logic form ceiling **28,832**
+(immutable main 28,232 +600) and opt-in increment **6,000**. Keep no-logic full 68,500 and every
+package/lazy limit. Move rule validation/meta-schema and rule-only hooks to the opt-in path;
+ordinary edits and complete validation remain correct. Stop with measured options if the matched
+no-logic target cannot be reached without violating either. This supersedes pending-budget wording.
+
 [Milestone](../milestones/M09c.md) and [accepted ADR-0022](../adr/0022-logic-engine-and-authoring-plan.md)
 record the delivery order. Root execution is opt-in; legacy path retained; Build badges/chips initial;
 Logic/map authoring lazy with automatic post-interactive map request. UI maximum 32,600, builder-core
@@ -167,3 +205,20 @@ five same-runner alternating production-build pairs. Timing CI remains advisory;
 requires ≤10% evidence. Exact rule-evaluation/index/action/writer/write/effect/cascade and existing
 processor/patch/render/DOM counts remain hard gates, with zero unrelated rule work. Final five-theme
 screenshots/delivery require owner approval; do not pull M09d or Form.io import into this milestone.
+
+### Persistent calculation diagnostics (M09c correctness)
+
+Invalid active root-calculation values retain an `invalid-logic-value` diagnostic across unrelated
+edits and block browser submission. Re-evaluate only affected contributions; do not clear the error
+because another field changed. Clear the affected error when its contribution recovers/deactivates,
+on an allowed explicit override, or on reset. Errors are isolated by target and session. Node still
+accepts supplied canonical `allowOverride:true` values because it cannot infer client edit history;
+protected calculations remain authoritative and reject invalid/forged results.
+
+### Final M09c remaining-runtime envelope (owner, 2026-11-12)
+
+ADR-0022's final amendment supersedes historical size figures above: UI initial **32,600**,
+builder-core **8,300**, enabled builder full **76,200**, matched no-logic form **29,200**, matched
+opt-in increment **7,000**. Preserve no-logic full 68,500, package/lazy budgets and ≤1.10 edit ratios.
+Record every actual rise and its cause; above any maximum STOP with measured options. These
+allowances cover remaining runtime work only; they do not grant later-milestone budgets.

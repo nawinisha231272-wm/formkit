@@ -1,0 +1,167 @@
+- main:
+  - strong: OurForm
+  - navigation "Form location":
+    - text: Forms /
+    - strong: Customer onboarding
+  - text: Draft
+  - tablist "Builder mode":
+    - tab "Build" [selected]
+    - tab "Logic"
+    - tab "Data"
+    - tab "Preview"
+    - tab "JSON"
+  - text: Theme
+  - combobox "Theme":
+    - option "Base" [selected]
+    - option "Bootstrap 4"
+    - option "Bootstrap 5"
+    - option "Tailwind"
+    - option "Material"
+  - group
+  - button "Undo" [disabled]
+  - button "Redo" [disabled]
+  - button "Issues (0)"
+  - button "Save"
+  - status
+  - tabpanel "Build":
+    - region "Add a field":
+      - heading "Add a field" [level=2]
+      - text: Search components
+      - searchbox "Search components"
+      - heading "Basic" [level=3]
+      - button "Add Text": Text
+      - button "Add Email": Email
+      - button "Add Number": Number
+      - button "Add Select": Select
+      - button "Add Checkbox": Checkbox
+      - button "Add Radio": Radio
+      - button "Add Textarea": Textarea
+      - button "Add Button": Button
+      - button "Add Content": Content
+      - button "Add Employee lookup": Employee lookup
+      - button "Add Hidden": Hidden
+      - button "Add Password": Password
+      - button "Add Rating": Rating
+      - heading "Layout" [level=3]
+      - button "Add Columns": Columns
+      - button "Add Fieldset": Fieldset
+      - button "Add Panel": Panel
+      - button "Add Tabs": Tabs
+      - heading "Data" [level=3]
+      - button "Add Container": Container
+      - heading "Acme components" [level=3]
+      - button "Add Customer reference": Customer reference
+    - region "Form › Customer onboarding › Contact details › Columns › Column 2 › Email":
+      - heading "Form › Customer onboarding › Contact details › Columns › Column 2 › Email" [level=2]
+      - paragraph: Drag into a slot, or select a slot and add from the palette. Cut/paste with Ctrl or Cmd + X/V; Alt + arrows moves a component. Enter edits properties; Delete removes it.
+      - application "Form canvas":
+        - tree "Form canvas":
+          - treeitem "Select Customer onboarding":
+            - heading "Customer onboarding" [level=3]
+            - tablist "Customer onboarding":
+              - tab "Profile" [selected]
+              - tab "Company"
+              - tab "Orders"
+            - tabpanel "Profile":
+              - tree "Form canvas":
+                - treeitem "Select Contact details":
+                  - heading "Contact details" [level=3]
+                  - tree "Form canvas":
+                    - treeitem "Select Columns":
+                      - group "Column 1":
+                        - treeitem "Select Full name": Design Full name
+                        - treeitem "Select Phone": Design Phone
+                      - group "Column 2":
+                        - treeitem "Select Email" [selected]:
+                          - button "Insert in Columns / Column 2 at position 1": +
+                          - group "Component actions":
+                            - button "Edit"
+                            - button "Move"
+                            - button "Duplicate"
+                            - button "Copy"
+                            - button "Paste"
+                            - button "Edit JSON"
+                            - button "Delete"
+                            - button "More"
+                          - button "Select Email · email" [pressed]: Email · email
+                          - text: Design Email We send receipts here.
+                        - treeitem "Select Customer type": Design Customer type Controls 4 fields
+              - tree "Form canvas":
+                - treeitem "Select Company details":
+                  - heading "Company details" [level=3]
+                  - tree "Form canvas":
+                    - treeitem "Select Company name": Design Company name
+                  - tree "Form canvas":
+                    - treeitem "Select Tax ID": Design Tax ID
+                  - tree "Form canvas":
+                    - treeitem "Select Customer reference": Design Customer reference
+                  - tree "Form canvas":
+                    - treeitem "Select Rating": Design Rating
+                  - text: Shown when Customer type is business
+          - treeitem "Select Submit"
+        - button "Insert in Form root at position 3": Drag a component here, or press +
+    - region:
+      - tablist "Form inspector":
+        - tab "Outline" [selected]
+        - tab "Issues (0)"
+        - tab "History"
+      - tabpanel "Outline":
+        - tree "Outline":
+          - treeitem "Customer onboarding" [expanded] [level=1]:
+            - text: Customer onboarding
+            - group:
+              - treeitem "Profile" [expanded] [level=2]:
+                - text: Profile
+                - group:
+                  - treeitem "Contact details" [expanded] [level=3]:
+                    - text: Contact details
+                    - group:
+                      - treeitem "Columns" [expanded] [level=4]:
+                        - text: Columns
+                        - group:
+                          - treeitem "Column 1" [expanded] [level=5]:
+                            - text: Column 1
+                            - group:
+                              - treeitem "Full name" [level=6]
+                              - treeitem "Phone" [level=6]
+                          - treeitem "Column 2" [expanded] [level=5]:
+                            - text: Column 2
+                            - group:
+                              - treeitem "Email" [level=6] [selected]
+                              - treeitem "Customer type" [level=6]
+                  - treeitem "Company details" [expanded] [level=3]:
+                    - text: Company details
+                    - group:
+                      - treeitem "Company name" [level=4]
+                      - treeitem "Tax ID" [level=4]
+                      - treeitem "Customer reference" [level=4]
+                      - treeitem "Rating" [level=4]
+              - treeitem "Company" [expanded] [level=2]:
+                - text: Company
+                - group:
+                  - treeitem "Company" [expanded] [level=3]:
+                    - text: Company
+                    - group:
+                      - treeitem "Industry" [level=4]
+                      - treeitem "Accept company terms" [level=4]
+              - treeitem "Orders" [expanded] [level=2]:
+                - text: Orders
+                - group:
+                  - treeitem "Order details" [expanded] [level=3]:
+                    - text: Order details
+                    - group:
+                      - treeitem "Order reference" [level=4]
+                      - treeitem "Notes" [level=4]
+          - treeitem "Submit" [level=1]
+      - heading "Email" [level=3]
+      - text: Email · key email
+      - term: Required
+      - definition: "Yes"
+      - term: Visible
+      - definition: Always
+      - term: Data path
+      - definition: email
+      - button "Edit settings"
+      - button "Edit JSON"
+      - text: Enter to edit · Space to pick up · Shift+F10 for actions
+  - group: Host schema-change event

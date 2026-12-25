@@ -21,6 +21,7 @@ import {
 import { loadPlatformBaseline } from "./platform-baselines.mjs";
 import { advanceNightly, nightlyIssuePlan } from "./nightly-performance.mjs";
 import { probeLoopback } from "./loopback-health.mjs";
+import { e2ePorts, e2eUrl } from "./e2e-ports.mjs";
 const mode = process.argv[2];
 const actualPlatform = `${platform()}-${arch()}`;
 const repo = process.env.GITHUB_REPOSITORY;
@@ -94,11 +95,25 @@ async function devServer(rootPath) {
   mkdirSync("benchmark-results", { recursive: true });
   const logPath = "benchmark-results/nightly-vite.log";
   const log = openSync(logPath, "w");
-  const child = spawn("pnpm", ["--filter", "@ourform/benchmarks", "dev"], {
-    cwd: resolve(rootPath),
-    detached: true,
-    stdio: ["ignore", log, log],
-  });
+  const child = spawn(
+    "pnpm",
+    [
+      "--filter",
+      "@ourform/benchmarks",
+      "exec",
+      "vite",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      String(e2ePorts.benchmark),
+      "--strictPort",
+    ],
+    {
+      cwd: resolve(rootPath),
+      detached: true,
+      stdio: ["ignore", log, log],
+    },
+  );
   closeSync(log);
   let spawnError;
   child.on("error", (error) => {
@@ -117,8 +132,8 @@ async function devServer(rootPath) {
       if (spawnError) throw spawnError;
       if (child.exitCode !== null)
         throw new Error("Nightly Vite server exited before readiness");
-      lastProbe = await probeLoopback(4190);
-      if (lastProbe.ok) return { url: "http://127.0.0.1:4190", close };
+      lastProbe = await probeLoopback(e2ePorts.benchmark);
+      if (lastProbe.ok) return { url: e2eUrl("benchmark"), close };
       await new Promise((resolve) => setTimeout(resolve, 200));
     }
     throw new Error(

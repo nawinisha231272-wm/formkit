@@ -1,0 +1,4 @@
+2026-12-23 15:26:46 UTC — CUA inventory: apps=[]; browsers=[]; errors=["Native apps: Error: App discovery timed out. You can ignore this timeout if you only need a browser."]
+2026-12-23 15:26:46 UTC — Attempted documented in-app browser selection/open: cua.getBrowser({id:"iab"}); cua.createBrowserTab("iab","http://127.0.0.1:4173/builder.html?approved",{visible:true})
+Result: Browser is not available: iab
+No builder page became available; no product interaction or first render occurred.

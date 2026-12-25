@@ -3,6 +3,12 @@ import type {
   Diagnostic,
   FormDefinition,
 } from "@ourform/schema";
+import type {
+  LogicProgram,
+  LogicProvenance,
+  LogicEffect,
+  LogicCallContext,
+} from "./logic-contract";
 import type { ComponentModel } from "./model";
 import type { CompiledValidator } from "./validators";
 import type { CompiledExpression } from "./expressions";
@@ -14,6 +20,8 @@ export interface FieldError {
   params?: Record<string, unknown>;
 }
 export interface FieldState {
+  /** Immutable runtime presentation/config overlay; the wire definition stays unchanged. */
+  resolvedNode?: ComponentNode;
   componentId: string;
   path: Path;
   rowId?: string;
@@ -26,8 +34,11 @@ export interface FieldState {
   touched: boolean;
   pending: boolean;
   errors: FieldError[];
+  logic?: LogicProvenance;
 }
 export interface StatePatch {
+  effects?: readonly LogicEffect[];
+  diagnostics?: readonly Diagnostic[];
   changedPaths: Path[];
   changedFields: string[];
   data: unknown;
@@ -43,6 +54,8 @@ export interface HostFunction {
   pure: boolean;
   availableInNode: boolean;
   run: (...args: unknown[]) => unknown;
+  /** Cancellable root-rule call; legacy/pure run(...args) retains its exact arguments. */
+  effect?: (args: readonly unknown[], context: LogicCallContext) => unknown;
 }
 export type FunctionMap = Record<string, HostFunction>;
 export interface CompiledNode {
@@ -60,6 +73,7 @@ export interface CompiledNode {
   validators: readonly CompiledValidator[];
 }
 export interface CompiledForm {
+  logic?: LogicProgram;
   definition: FormDefinition;
   nodes: readonly CompiledNode[];
   byId: Readonly<Record<string, CompiledNode>>;

@@ -362,6 +362,26 @@ produce one atomic JSON Patch/history entry per edit and preserve selection/focu
 chips remain initial, use compiled summaries and never lay out a graph or validate a whole form per
 render. Component read/target-rule lists and Add logic stay in the generated lazy Settings Logic tab.
 
+`UpdateLogic(rules, label?)` snapshots the resulting root rule list and emits one `/logic`
+add/replace patch, preserving selection and one history step for Add/Edit/Remove/reorder/duplicate.
+Compile errors and locks refuse the complete change without publication or history. No-op edits
+retain redo. Command subjects survive undo/redo. `all` locks also compare root contributions affecting
+the frozen target/subtree, including ancestor visibility/disabled/read-only propagation, relative
+rule priority, trigger/condition and otherwise. Reading locked sources and editing unrelated actions
+in mixed-target rules is allowed; key/structure locks allow logic edits. Apply the same checks to
+JSON imports and history replay. No new schema member or lock policy is introduced.
+
+Build influence counts unique value fields reachable through compiled data edges and active root
+state/property relations. Inherited visibility/disabled/read-only actions include the target's field
+subtree; caption-only layout properties do not. Caption-only field updates do not control unchanged
+legacy value dependants. Disabled rules are omitted. Cache per compiled form/source; use compiled
+read summaries and never reparse raw expressions per canvas render or ordinary form edit.
+
+Root visibility info chips reflect the legacy fallback, ordered enabled show/hide contributions,
+explicit otherwise actions and ancestor visibility. They are cached display expressions only, never
+new saved expressions or runtime evaluation. Forms without relevant root visibility retain legacy
+chip behavior. The component summary and canvas use the same condition.
+
 Root Logic list/editor, nested sentence/expression controls and isolated test panel are lazy.
 **After Logic mounts and becomes interactive, automatically fetch the separate dependency-map
 entry**, with a loading state in the right pane. The map does not block editing; failure shows reason/
@@ -369,6 +389,10 @@ Retry locally, without losing focus, state or history. Once loaded the split mat
 Idle preload imports Logic/JSON only and must never fetch the map; importing a module does not mount
 its UI. Test initial/idle/first-open ordering, retry, stale navigation, destroy and isolated builders
 in all browsers/hosts under strict CSP, local/offline assets and custom assetBase.
+
+Owner amendment 2026-11-16: enabled full **76,400** for retained Build signals, then **77,000**
+for all remaining M09c initial work after measuring the activation/Settings hooks first. No further
+compaction campaigns for sub200-byte gaps; ordinary compaction is allowed.
 
 UI initial maximum **32,600**; builder-core consumer contribution **8,300**. No-logic full consumer
 maximum **68,500**; builder always registers logic, so its real closure is **logic-enabled**, measured
@@ -381,3 +405,27 @@ report actual complete closures and shared chunks once. Do not hide required cod
 The prototype budget gate precedes feature delivery; the final screenshot/delivery gate needs owner
 approval after full pinned verify and first-attempt green CI. Form.io import is deferred post-1.0;
 no converter or later milestone is included. These contracts are accepted; the plan PR implements no SDK/runtime behavior.
+
+### Final M09c remaining-runtime envelope (owner, 2026-11-12)
+
+ADR-0022's final amendment supersedes historical size figures above: UI initial **32,600**,
+builder-core **8,300**, enabled builder full **76,200**, matched no-logic form **29,200**, matched
+opt-in increment **7,000**. Preserve no-logic full 68,500, package/lazy budgets and ≤1.10 edit ratios.
+Record every actual rise and its cause; above any maximum STOP with measured options. These
+allowances cover remaining runtime work only; they do not grant later-milestone budgets.
+
+### M09c component rule inspection and editor delivery
+
+The public headless `componentLogicRules(form,id)` helper returns readonly original rules related to
+subtree reads/targets and inherited ancestor visibility/disabled/read-only actions, including disabled
+rules. Unknown ids yield an empty list. Caption-only ancestor properties do not imply child influence.
+Root Logic list/test/map use the same per-instance engine and command validation; the test panel mirrors
+trusted models/pure functions but excludes external providers, effect callbacks, custom validators and
+other root rules in private throwaway sessions. It must preserve host schema/session/history and dispose
+on completion, error or cancellation. The UI states that scope; it is not an executable-code sandbox.
+
+Valid edits publish immediately through UpdateLogic; invalid drafts have visible errors without history.
+Settings modal/Add drafts cannot be silently discarded by a Logic link. Map imports only after an
+interactive Logic mount, with its own loading/reason/Retry. Primary/Retry entries share one implementation.
+Owner fallback accepted2026-12-08: Logic11,750 and full77,200 after the single rejected consolidation pass;
+other ceilings unchanged. No new form JSON or host option is introduced by this editor delivery.

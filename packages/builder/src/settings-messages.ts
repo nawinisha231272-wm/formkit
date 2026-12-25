@@ -1,6 +1,9 @@
 import { defaultMessage } from "@ourform/sdk";
 import type { UI } from "./types";
 const english: Readonly<Record<string, string>> = {
+  "ofb.addLogic": "Add logic",
+  "ofb.logicSaveFirst":
+    "Save or cancel these component settings before editing root rules.",
   "ofb.writeExpression": "Write as expression",
   "ofb.complexExpression":
     "Edit this expression below; simple rule rows cannot represent it.",

@@ -1,0 +1,42 @@
+Exact raw export SHA256
+pointer-baseline.json: 923ec270ec8b3f696c1ae636eb304c231dad7aaf11b6097ec1cba05195d047b5 bytes=5259
+pointer-final.json: 3358b11bb802a52bd543914e344581f03be38f80db0b35ea13c7a71adb64f567 bytes=5907
+
+Parsed comparison
+baseline logic: null
+final logic: [
+  {
+    "id": "rule_de41b761-c160-447d-8c3d-a4fa3960f300",
+    "name": "Business customers",
+    "trigger": {
+      "on": "change",
+      "refs": [
+        "customerType"
+      ]
+    },
+    "then": [
+      {
+        "action": "show",
+        "target": "companyDetails"
+      },
+      {
+        "action": "require",
+        "target": "taxId"
+      },
+      {
+        "action": "setValue",
+        "target": "orderReference",
+        "value": "company"
+      }
+    ],
+    "when": [
+      "eq",
+      {
+        "ref": "customerType"
+      },
+      "business"
+    ]
+  }
+]
+non-logic top-level keys unchanged: True
+added top-level keys: ["logic"]

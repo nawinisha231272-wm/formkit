@@ -5,7 +5,7 @@ import {
 } from "@ourform/schema";
 import { builtinValidators } from "./validators";
 import type { CompiledValidator, Providers, ValidatorMap } from "./validators";
-import { migrate, validateDefinition } from "@ourform/schema";
+import { migrateStructure, validateStructure } from "@ourform/schema";
 import type { ComponentNode } from "@ourform/schema";
 import type { ComponentModel } from "./model";
 import type {
@@ -35,6 +35,9 @@ export class Registry {
       model.type,
       Object.freeze({
         ...model,
+        ...(model.logicSettable
+          ? { logicSettable: snapshot(model.logicSettable) }
+          : {}),
         ...(model.value ? { value: Object.freeze({ ...model.value }) } : {}),
         ...(model.properties ? { properties: snapshot(model.properties) } : {}),
         ...(model.builder ? { builder: snapshot(model.builder) } : {}),
@@ -55,7 +58,9 @@ export class Registry {
     return [...this.#models.values()];
   }
 }
+import type { LogicRegistration } from "./logic-contract";
 export interface EngineOptions {
+  logic?: LogicRegistration;
   functions?: FunctionMap;
   validators?: ValidatorMap;
   providers?: Providers;
@@ -67,8 +72,22 @@ export class Engine {
   readonly validators: Readonly<ValidatorMap>;
   readonly providers: Readonly<Providers>;
   #forms = new WeakSet<CompiledForm>();
+  #logic?: LogicRegistration;
+  get logic(): LogicRegistration | undefined {
+    return this.#logic;
+  }
+  registerLogic(registration: LogicRegistration): this {
+    if (this.#logic) throw new Error("Duplicate logic registration.");
+    if (!registration || typeof registration.compile !== "function")
+      throw new TypeError("Expected a logic registration.");
+    this.#logic = Object.freeze({
+      compile: registration.compile.bind(registration),
+    });
+    return this;
+  }
   #plugins: ReadonlyMap<string, string>;
   constructor(options: EngineOptions = {}) {
+    if (options.logic) this.registerLogic(options.logic);
     this.#plugins = pluginVersions(options.plugins ?? []);
     const functions: FunctionMap = { ...options.functions };
     const validators: ValidatorMap = { ...options.validators };
@@ -153,16 +172,29 @@ export class Engine {
     }
   }
   private compileDefinition(input: unknown): CompileResult {
-    const migration = migrate(input);
+    const migration = migrateStructure(input);
     const shapeDiagnostics = migration.diagnostics.filter(
       (d) => d.code !== "bad-ref",
     );
     if (shapeDiagnostics.length)
       return { ok: false, diagnostics: shapeDiagnostics };
+    // Format support must never silently enable root-rule execution.
+    if (migration.definition.logic !== undefined && !this.#logic)
+      return {
+        ok: false,
+        diagnostics: [
+          {
+            severity: "error",
+            code: "missing-logic",
+            message:
+              "Root logic requires @ourform/core/logic registration at createEngine.",
+          },
+        ],
+      };
     const definition = snapshot(migration.definition);
     let hasComposites = false;
     // References to generated children are checked after registered composites expand.
-    const diagnostics = validateDefinition(definition, {
+    const diagnostics = validateStructure(definition, {
       get: (type) => {
         const model = this.registry.get(type);
         if (model?.kind === "composite") hasComposites = true;
@@ -241,41 +273,41 @@ export class Engine {
     };
     visit(snapshot(expanded.components), []);
     for (const entry of nodes) {
-      if (!entry.parentId && entry.node.slot !== undefined)
+      const { node, model } = entry;
+      const children = componentChildren(node);
+      if (!entry.parentId && node.slot !== undefined)
         error(
           "invalid-slot",
           "Root components cannot select a parent slot.",
-          entry.node.id,
+          node.id,
         );
-      if (entry.parentId && entry.model.builder?.rootOnly)
+      if (entry.parentId && model.builder?.rootOnly)
         error(
           "root-only",
           "This component can only be placed at the form root.",
-          entry.node.id,
+          node.id,
         );
-      if (entry.node.columns && entry.model.kind !== "layout")
+      if (node.columns && model.kind !== "layout")
         error(
           "invalid-columns",
           "Only layout components may own columns.",
-          entry.node.id,
+          node.id,
         );
-      if (!entry.model.slots && !componentChildren(entry.node).length) continue;
+      if (!model.slots && !children.length) continue;
       try {
-        const slots = resolveSlots(entry.model, entry.node);
+        const slots = resolveSlots(model, node);
         // Fixed composite children are expanded by the model, not author-editable slots.
-        if (entry.model.kind === "composite" && !entry.model.slots) continue;
+        if (model.kind === "composite" && !model.slots) continue;
         if (
           !slots.length &&
-          !entry.model.slots &&
-          !entry.model.value &&
-          !componentChildren(entry.node).some(
-            (child) => child.slot !== undefined,
-          )
+          !model.slots &&
+          !model.value &&
+          !children.some((child) => child.slot !== undefined)
         )
           continue;
         const counts = new Map<string, number>();
-        for (const child of componentChildren(entry.node)) {
-          const name = childSlot(entry.node, child) ?? slots[0]?.name;
+        for (const child of children) {
+          const name = childSlot(node, child) ?? slots[0]?.name;
           const slot = slots.find((s) => s.name === name);
           if (!slot) {
             error(
@@ -308,7 +340,7 @@ export class Engine {
         error(
           "invalid-slot",
           cause instanceof Error ? cause.message : "Invalid slot metadata.",
-          entry.node.id,
+          node.id,
         );
       }
     }
@@ -323,6 +355,15 @@ export class Engine {
                 target.path.every((k, i) => k === n.path[i]),
             )
             .map((n) => n.node.id);
+    const expression = (raw: Parameters<typeof compileExpression>[0]) =>
+      compileExpression(raw, {
+        byRef: (id) => (byId[id] ? dependenciesFor(byId[id]) : undefined),
+        byPath: (path) =>
+          byPath[pathKey(path)]
+            ? dependenciesFor(byPath[pathKey(path)]!)
+            : undefined,
+        functions: this.functions,
+      });
     for (const entry of nodes) {
       if (entry.parentId) dependents[entry.parentId]!.push(entry.node.id);
       const expressions: CompiledNode["expressions"] = {};
@@ -334,14 +375,7 @@ export class Engine {
         const raw =
           kind === "calculate" ? entry.node.calculate?.expr : entry.node[kind];
         if (raw === undefined) continue;
-        const result = compileExpression(raw, {
-          byRef: (id) => (byId[id] ? dependenciesFor(byId[id]) : undefined),
-          byPath: (path) =>
-            byPath[pathKey(path)]
-              ? dependenciesFor(byPath[pathKey(path)]!)
-              : undefined,
-          functions: this.functions,
-        });
+        const result = expression(raw);
         diagnostics.push(
           ...result.diagnostics.map((d) => ({
             ...d,
@@ -380,14 +414,7 @@ export class Engine {
         for (const [key, expr] of Object.entries(
           "args" in rule ? (rule.args ?? {}) : {},
         )) {
-          const result = compileExpression(expr, {
-            byRef: (id) => (byId[id] ? dependenciesFor(byId[id]) : undefined),
-            byPath: (path) =>
-              byPath[pathKey(path)]
-                ? dependenciesFor(byPath[pathKey(path)]!)
-                : undefined,
-            functions: this.functions,
-          });
+          const result = expression(expr);
           diagnostics.push(
             ...result.diagnostics.map((d) => ({
               ...d,
@@ -408,15 +435,44 @@ export class Engine {
     }
     for (const id of Object.keys(dependents))
       dependents[id] = [...new Set(dependents[id])];
+    const logicResult =
+      definition.logic === undefined
+        ? undefined
+        : this.#logic!.compile({
+            functions: this.functions,
+            definition,
+            nodes,
+            byId,
+            dependents,
+            expression,
+          });
+    diagnostics.push(...(logicResult?.diagnostics ?? []));
+    const logic = logicResult?.program;
+    if (
+      logicResult &&
+      !logic &&
+      !logicResult.diagnostics.some((d) => d.severity === "error")
+    )
+      error(
+        "invalid-logic-registration",
+        "Registered logic compiler did not return a program.",
+      );
     const graph = orderGraph(
       nodes.map((n) => n.node.id),
-      dependents,
+      logic?.dependents ?? dependents,
     );
     for (const members of graph.cycles)
       for (const id of members)
-        error("cycle", `Dependency cycle: ${members.join(", ")}`, id);
-    if (diagnostics.length) return { ok: false, diagnostics };
+        error(
+          "cycle",
+          logic?.describeCycle(members) ??
+            `Dependency cycle: ${members.join(", ")}`,
+          id,
+        );
+    if (diagnostics.some((d) => d.severity === "error"))
+      return { ok: false, diagnostics };
     const form = freeze({
+      ...(logic ? { logic } : {}),
       definition,
       nodes,
       byId,

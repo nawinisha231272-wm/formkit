@@ -223,10 +223,20 @@ conditions/targets, preserving ordered state priority and legacy conditions at i
 
 ### Replay and effects
 
-State actions are always recomputed/enforced in browser and Node. Calculations and load/submit-triggered
-assignments are authoritative; reject forged authoritative results. Change/event setValue/clear remain
-user-editable and are not forgery; Node does not guess prior client events. Authoritative replay can
-still assign the same target later. Required/hidden clearing, unknown keys and adapter safety remain.
+State actions are always recomputed/enforced in browser and Node, including load-rule state actions
+computed from final submission data. Only non-overridable continuous calculations and submit-triggered
+assignments are authoritative; reject forged results. Load setValue/clear are one-time editable
+initializers and are not replayed by Node. Change/event writes are editable too. Node never guesses
+prior client events. Browser submit applies its submit rules before capturing the payload, without
+extra canonicalization or replaying effects. Required/hidden clearing, unknown keys and adapter safety remain.
+
+`validateSubmission` uses the compiled opt-in program's `replay()` capability in a private session,
+without mutating the original compiled form or detecting a browser/global. Reset retains this policy.
+The replay program prepares initial allowed-override ids before legacy initialization; root load
+rules still execute after legacy calculations. Supplied allowOverride:true values remain editable;
+omitted values calculate normally. This policy lives in the opt-in entry, not no-logic sessions.
+Root setValue/clear to non-overridable calculated targets fail with logic-calculation-conflict naming
+the rule and field; root continuous calculate targets are protected unless the field allows overrides.
 
 StatePatch gains optional typed `effects`; session gains `triggerLogicEvent(name, payload?)`. Effects
 run once per originating transaction after state publication, with immutable invocation snapshots.
@@ -243,10 +253,118 @@ These are accepted M09c contracts, not APIs implemented by the plan PR.
 
 ### Runtime acceptance and initial cost
 
+Owner amendment (2026-11-12): enforce **75,700 logic-enabled builder full / 32,600 builder UI /
+8,300 builder-core** for remaining M09c runtime. The identical matched no-logic form consumer is at most **28,897** (main
+28,232 +665), and opt-in logic adds at most **6,000**. No-logic full remains 68,500; all package
+and lazy ceilings remain. Earlier prototype-pending text below is historical and superseded.
+
+The no-logic compiler uses schema `validateStructure`/`migrateStructure` primitives and detects a
+root logic declaration without loading its rule wire/meta-schema or execution. These primitives
+keep bounded safe-JSON/component/legacy validation and are not complete root-rule validation.
+The registered `core/logic` compiler runs the complete public definition validation before reading
+any rule. The full public schema/validation/migration APIs preserve their contracts; their complete
+metadata is only retained by consumers requesting it. Rule-only session normalization/provenance,
+diagnostics, store bridging and cycle descriptions live in the opt-in entry. Root session code
+retains generic optional dispatch, protected writes and its unchanged legacy processing contract.
+
 No-logic and legacy-condition/calculation fixtures each stay ≤1.10 paired edit ratio versus immutable
 merged main at 100/500/1,000 fields. Exact rule-index/condition/action/writer/write/effect/cascade work
 counts are hard gates; timings remain advisory CI but a delivery GO requires the ≤10% evidence.
-No-logic full ceiling is 68,500 Brotli bytes; the logic-enabled consumer closure needs a measured
-prototype and separate owner-approved ceiling (expected ≤6,000 incremental) before shipping. Existing
+No-logic full ceiling is 68,500 Brotli bytes; the final owner-approved remaining-runtime envelope
+is enabled builder full 76,200, matched no-logic form 29,200 and matched opt-in increment 7,000. Existing
 runtime package budgets remain unchanged. Actual builder closures are logic-enabled because builder
 always registers the runtime; report them rather than externalizing required code from a full build.
+
+### M09c registration and prototype observability
+
+`Engine.logic` is the optional readonly capability; `engine.registerLogic(registration)` installs it
+on an existing engine and rejects a duplicate. Builder setup uses this explicit per-instance hook
+when the host supplied an engine without the capability; it preserves an existing registration.
+No global registry or implicit root import is introduced. The factory remains a subpath-only export.
+
+Optional `FieldState.logic: {ruleId,authoritative}` records the last root value writer. A later user/API
+edit removes that provenance; authoritative calculations are recomputed. Optional
+`StatePatch.diagnostics` reports root runtime diagnostics, including cascade limit. Prototype
+`session.debug.logic` counts real index reads, candidate rules, conditions, action expressions,
+cached writers, trigger edges, actual writes, cascade rounds and effects. These are not timing gates.
+The property prototype resolves only explicitly granted trusted capabilities, as described below.
+Effect delivery is implemented; complete host and delivery acceptance remains open.
+
+### M09c scheduling and work-count implementation
+
+Affected rules follow compiled dependency ranks; legacy calculations settle between dependent root
+rules, including when the wire rule order is reversed. State writer priority stays in definition
+order. Filter actual value changes before trigger evaluation; unchanged legacy results and hidden
+writes cleared back to the stored value do not create value edges. One transaction publishes one
+settled synchronous StatePatch; cascade/cycle safety and existing async validation patches remain.
+
+Rule work includes sourceChecks (actual-source filtering) and valueChecks (write/final-value
+comparisons), alongside index/candidate/condition/action/writer/edge/write/effect/cascade counts.
+Source filtering cannot hide an O(N) scan behind zero candidate counts. Baseline evolution rejects
+increases, missing metrics or changed fixed fixture scale. New comparison metrics add coverage;
+existing fixture expectations do not increase. Root JSON Schema delegates data-only dynamic annotations
+to the attached capability without pulling the schema generator into every enabled form consumer.
+
+### Combined calculations — owner correction, 2026-11-11
+
+The field formula is position zero and active root calculate contributions fold in rule order. When
+none is active the field formula applies again; revert never clears it while a preceding writer
+exists. The field's allowOverride setting controls the combined result, including Node authority.
+Allowed submitted overrides are validated directly, not recalculated/enforced. With no own formula,
+existing otherwise/revert applies. Opt-in compiled calculation overlays reuse the affected-node
+processor and finalize immutable provenance; they never mutate the wire/registered model. Legacy
+no-logic sessions retain their prior calculation path.
+
+### M09c effect lifecycle implementation (prototype)
+
+Core exports readonly LogicEffect/LogicCallContext types. StatePatch.effects is optional; no-effect
+patches retain their shape. Effects include ruleId and a frozen invocation data snapshot. Calls
+include readonly evaluated args; emit carries an optional safe-JSON payload. triggerLogicEvent
+snapshots the payload, exposing it only to the trusted call context, not a new expression path.
+The outbox starts calls in a microtask after subscribers receive the state patch. Load effects are
+published after construction so synchronously attached subscribers can receive them. Returns never
+write data. Optional HostFunction.effect(args, context) receives an AbortSignal; its absence falls
+back to unchanged run(...args), while pure expressions always retain run's convention.
+
+Node skips focus/emit and calls unavailable in Node. It waits allowed calls during submit/validation;
+createLogic({nodeCallTimeoutMs}) accepts a positive finite timeout, default 5000. Failures produce
+logic-call-unavailable, expiry logic-call-timeout, invalid argument data invalid-logic-effect.
+Reset/dispose aborts queued/running calls; interrupted Node submit reports logic-call-aborted, and
+late completion cannot publish. English message defaults live in the opt-in runtime and can be
+replaced by the engine localization provider. Host refreshOptions delivery performs no SDK network
+request. See spec 06 for renderer/callback/adapter channels and session ownership.
+
+The named-event bridge preserves valid legacy Button custom events with an empty name: they still
+emit the existing action callback/DOM event and do not trigger root logic. Public
+session.triggerLogicEvent still requires a nonempty name and rejects programmer misuse. This does
+not change Button configuration, expression syntax or form JSON.
+
+### Persistent calculation diagnostics (M09c correctness)
+
+Invalid active root-calculation values retain an `invalid-logic-value` diagnostic across unrelated
+edits and block browser submission. Re-evaluate only affected contributions; do not clear the error
+because another field changed. Clear the affected error when its contribution recovers/deactivates,
+on an allowed explicit override, or on reset. Errors are isolated by target and session. Node still
+accepts supplied canonical `allowOverride:true` values because it cannot infer client edit history;
+protected calculations remain authoritative and reject invalid/forged results.
+
+### Unshipped property-overlay prototype
+
+The current draft derives permitted config/display/validation properties through frozen resolved
+nodes exposed as optional `FieldState.resolvedNode`. Per-target wire-order folding restores earlier
+writers/base on revert. Per-writer invalid-property diagnostics persist across unrelated edits and
+clear on recovery/deactivation/reset. Both session and Node validation consume the same resolved
+constraints/config. Unmarked/unsafe/structural targets fail compilation. No wire/model mutation or
+whole-form recompile is used per edit. The runtime envelope is approved; browser/full verification remains pending; see the SDK prototype representation.
+
+### M09c compiled rule-read metadata
+
+The standard opt-in compiled program exposes optional readonly `ruleReads`, keyed by rule id,
+containing the union of condition/action/otherwise expression dependencies and explicit trigger
+refs, expanded to leaf ids by the same compiler. Disabled rules retain metadata for authoring;
+active influence respects enabled state. This is additive to trusted LogicRegistration, not a new
+wire property. Map/Build authoring consumes these summaries without reparsing raw expressions.
+
+The summary is distinct from data-cycle `edges` and `dependents`: legal self-reading state/property
+rules do not become data cycles. Graph arrays/records and summaries are deeply frozen across
+sessions/replay. No runtime graph layout or additional per-edit rule-list scanning is introduced.

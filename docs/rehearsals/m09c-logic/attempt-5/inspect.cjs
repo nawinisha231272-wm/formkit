@@ -1,0 +1,2 @@
+const { chromium } = require('../node_modules/.pnpm/playwright@1.56.1/node_modules/playwright');
+(async()=>{const b=await chromium.launch({headless:true}); const p=await b.newPage({viewport:{width:1440,height:1000}}); await p.goto('http://127.0.0.1:4192/builder.html?approved'); await p.waitForTimeout(1500); console.log((await p.locator('body').ariaSnapshot()).slice(0,18000)); await p.screenshot({path:'trial-evidence/initial.png',fullPage:true}); await b.close()})().catch(e=>{console.error(e);process.exit(1)});

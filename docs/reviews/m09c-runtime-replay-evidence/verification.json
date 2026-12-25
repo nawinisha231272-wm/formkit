@@ -1,0 +1,58 @@
+{
+  "status": "PASS",
+  "checkpoint": "M09c runtime scheduling / owner-corrected replay / combined calculations; not milestone delivery",
+  "completedAt": "2026-11-11T21:03:38.055562+00:00",
+  "command": "caffeinate -diu node node_modules/pnpm/bin/pnpm.cjs verify",
+  "node": "22.22.3",
+  "pnpm": "10.10.0",
+  "platform": "darwin-arm64",
+  "exitCode": 0,
+  "unitTests": 398,
+  "browserTests": 1632,
+  "browserProjects": ["chromium", "firefox", "webkit"],
+  "runtimeCountTests": 9,
+  "packageSizeBudgets": 17,
+  "consumerAndLazyGates": "all PASS",
+  "sourceSha256Before": "89dddbd01ece4be78b6df5da44e5ac84e36ad1e5757b4606d1e4cdb7f4a6a95d",
+  "sourceSha256After": "89dddbd01ece4be78b6df5da44e5ac84e36ad1e5757b4606d1e4cdb7f4a6a95d",
+  "sourceUnchangedDuringVerify": true,
+  "logSha256": "5a7c33b762984ad33d0ba6ca3aac8efd64623cb6284fa55c712cf056633dc1d8",
+  "power": {
+    "lowpowermode": 0,
+    "recordedInLog": true,
+    "caffeinate": "command lifetime -diu"
+  },
+  "baselinesChanged": 0,
+  "ci": "PASS on corrected pushed checkpoint 0ac02419b086089c79b096f52c22d1fbe17c66de; attempt 1, run 43103737774. Does not cover the unpushed effects draft.",
+  "postVerifyChanges": "documentation and generated verification evidence only; implementation/test sources unchanged",
+  "packagingCorrection": {
+    "status": "PASS",
+    "unitTests": 398,
+    "browserTests": 1632,
+    "runtimeCountTests": 9,
+    "exitCode": 0,
+    "sourceSha256Before": "581297fee1f5e2c343d87683b1537bbe037f16491cbb7eb2821a8840b6e9094b",
+    "sourceSha256After": "581297fee1f5e2c343d87683b1537bbe037f16491cbb7eb2821a8840b6e9094b",
+    "sourceUnchangedDuringVerify": true,
+    "logSha256": "05c135b4cad11069d58bfcd023c7a7996d1876d47c46229c0d08ef332238ac55",
+    "log": "packaging-full-pinned-verify.log.gz",
+    "indexedManifest": {
+      "testedFiles": 2635,
+      "missingFromIndex": [],
+      "untracked": []
+    },
+    "incompletePush": {
+      "head": "561050ffb7a691c5e8fa60836272efb1474414fe",
+      "url": "https://github.com/nawinisha231272-wm/formkit/actions/runs/43099911940",
+      "conclusion": "cancelled",
+      "run_attempt": 1,
+      "reason": "Four tested JSON fixtures were inadvertently omitted from the first checkpoint commit; cancelled before test results, no rerun."
+    },
+    "correctedHeadCi": {
+      "head": "0ac02419b086089c79b096f52c22d1fbe17c66de",
+      "url": "https://github.com/nawinisha231272-wm/formkit/actions/runs/43103737774",
+      "run_attempt": 1,
+      "conclusion": "success"
+    }
+  }
+}

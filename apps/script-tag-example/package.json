@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "node ../../scripts/build-script-tag-example.mjs",
-    "dev": "pnpm build && vite preview --host 127.0.0.1 --port 4185 --strictPort",
+    "dev": "pnpm build && vite preview --host 127.0.0.1 --port 4285 --strictPort",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

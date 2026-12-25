@@ -28,9 +28,10 @@ case "$visual_suite" in
   boolean) visual_snapshot_dir=tests/e2e/__screenshots__/linux-x64/nullable-boolean.spec.ts ;;
   m09) visual_snapshot_dir=tests/e2e/__screenshots__/linux-x64/tabs.spec.ts ;;
   builder) visual_snapshot_dir=tests/e2e/__screenshots__/linux-x64/builder-hosts.spec.ts ;;
+  logic) visual_snapshot_dir=tests/e2e/__screenshots__/linux-x64/builder-logic-visual.spec.ts ;;
   tabs) visual_snapshot_dir=tests/e2e/__screenshots__/linux-x64/tabs.spec.ts ;;
   sdk) visual_snapshot_dir=tests/e2e/__screenshots__/linux-x64/sdk-extensions.spec.ts ;;
-  *) echo "Usage: sh scripts/linux-visuals.sh [record|check|review] [owner-followup|owner-review|themes|material|material-additions|workbench|sdk|author|boolean|tabs|builder|m09]" >&2; exit 2;;
+  *) echo "Usage: sh scripts/linux-visuals.sh [record|check|review] [owner-followup|owner-review|themes|material|material-additions|workbench|sdk|author|boolean|tabs|builder|logic|m09]" >&2; exit 2;;
 esac
 mkdir -p "$visual_snapshot_dir"
 if [ "$visual_review" = true ]; then
@@ -80,6 +81,13 @@ import all from "./playwright.full.config";
 export default { ...all, webServer: all.webServer.filter((server) => server.url === "http://127.0.0.1:4173") };
 CONFIG
 fi
+if [ "$OURFORM_VISUAL_SUITE" = logic ]; then
+  cp playwright.config.ts playwright.full.config.ts
+  cat > playwright.config.ts <<"CONFIG"
+import all from "./playwright.full.config";
+export default { ...all, webServer: all.webServer.filter((server) => server.url === "http://127.0.0.1:4173") };
+CONFIG
+fi
 visual_filter="conformance states and visual snapshot|read-only prevents text, checkbox and Rating edits|Bootstrap preset works with the real Bootstrap 5 stylesheet installed|Bootstrap 4 .* with real framework CSS"
 visual_file=tests/e2e/themes.spec.ts
 if [ "$OURFORM_VISUAL_SUITE" = workbench ]; then visual_file=tests/e2e/builder-visual.spec.ts; visual_filter="approved screen"; fi
@@ -100,6 +108,8 @@ run_visual() {
     # Existing builder images compare without replacement; only changed authoring/menu images record.
     npx --yes --package=node@22.22.3 --package=pnpm@10.10.0 pnpm exec playwright test tests/e2e/builder-visual.spec.ts tests/e2e/builder-review-visual.spec.ts tests/e2e/builder-round4.spec.ts --project=chromium --workers=1 --max-failures=1 || return $?
     npx --yes --package=node@22.22.3 --package=pnpm@10.10.0 pnpm exec playwright test tests/e2e/builder-review-menus.spec.ts --project=firefox --project=webkit --workers=1 --max-failures=1 || return $?
+  elif [ "$OURFORM_VISUAL_SUITE" = logic ]; then
+    npx --yes --package=node@22.22.3 --package=pnpm@10.10.0 pnpm exec playwright test tests/e2e/builder-logic-visual.spec.ts --project=chromium --workers=1 --max-failures=1 "${snapshot_args[@]}" || return $?
   elif [ "$OURFORM_VISUAL_SUITE" = m09b-plus ]; then
     # Bound emulated browser/server lifetimes without changing any test or deadline.
     # Preserve completed recording batches even if a later batch fails; approval stays pending.

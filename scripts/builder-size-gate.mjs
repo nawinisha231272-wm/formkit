@@ -1,21 +1,25 @@
 import { build } from "esbuild";
 import { brotliCompressSync } from "node:zlib";
 import { resolve } from "node:path";
+import {
+  measureLogicConsumers,
+  checkLogicConsumers,
+} from "./logic-consumer-size.mjs";
 
 const entrySource =
   'import { createBuilder } from "@ourform/builder"; import { bootstrap5Theme } from "@ourform/themes/bootstrap5"; import { bootstrap5BuilderTheme } from "@ourform/builder/themes/bootstrap5"; globalThis.mountOurFormBuilder = [createBuilder, bootstrap5Theme, bootstrap5BuilderTheme];';
 const limits = {
-  builderUiInitial: 31_800,
-  builderCoreInitial: 7_300,
-  fullInitial: 67_700,
-  logic: 10_000,
+  builderUiInitial: 32_600,
+  builderCoreInitial: 8_300,
+  fullInitial: 77_500,
+  logic: 11_900,
   json: 8_000,
   map: 10_000,
   logicJsonMap: 28_000,
   settings: 8_000,
   quickAdd: 3_750,
   commands: 4_500,
-  bulkEditor: 4_700,
+  bulkEditor: 4_800,
   planning: 1_750,
   data: 300,
   logicJsonMapSettings: 36_000,
@@ -114,8 +118,10 @@ function analyze(result) {
       "settings",
       "settings-retry",
       "logic",
+      "logic-retry",
       "json",
       "map",
+      "map-retry",
       "history",
       "commands",
       "commands-retry",
@@ -184,6 +190,7 @@ const report = {
       "Marginal compressed initial consumer closure: full build minus otherwise identical build externalizing @ourform/builder-core; bundling and Brotli can change shared output bytes.",
   },
   limits,
+  matchedFormConsumers: await measureLogicConsumers(),
   builderUiInitialExcludingBuilderCore: ownedReport,
   builderCore: {
     contribution: coreContribution,
@@ -209,8 +216,14 @@ const checks = [
   ],
   ["full initial closure", fullReport.initial.brotli, limits.fullInitial],
   ["Logic", ownedReport.features.logic.brotli, limits.logic],
+  ["Logic retry", ownedReport.features["logic-retry"].brotli, limits.logic],
   ["JSON", ownedReport.features.json.brotli, limits.json],
   ["dependency map", ownedReport.features.map.brotli, limits.map],
+  [
+    "dependency map retry",
+    ownedReport.features["map-retry"].brotli,
+    limits.map,
+  ],
   [
     "Logic/JSON/map union",
     ownedReport.logicJsonMap.brotli,
@@ -258,8 +271,10 @@ for (const [name, limit] of [
 ])
   checks.push([name, ownedReport.features[name].brotli, limit]);
 const failures = checks.filter(([, actual, limit]) => actual > limit);
-if (failures.length) {
+const logicFailures = checkLogicConsumers(report.matchedFormConsumers);
+if (failures.length || logicFailures.length) {
   for (const [name, actual, limit] of failures)
     console.error(`${name}: ${actual} Brotli bytes exceeds ${limit}`);
+  for (const failure of logicFailures) console.error(failure);
   process.exitCode = 1;
 }

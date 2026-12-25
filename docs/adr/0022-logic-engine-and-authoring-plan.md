@@ -1,10 +1,319 @@
 # ADR-0022 — Logic engine placement, lazy authoring and M09c allowances
 
-Status: **accepted by the owner on 2026-11-10, with the amendments below**
+Status: **accepted by the owner on 2026-11-10; budget amendments accepted 2026-11-11, 2026-11-12, 2026-11-16, 2026-12-08 and 2026-12-23**
 Date: 2026-11-09
 Milestone: M09c (accepted plan; implementation evidence remains pending)
 
+## Owner correctness headroom — accepted 2026-12-08
+
+The measured post-consolidation correctness build is 77,240 bytes. The owner approves an
+enabled-full gate of **77,250** for this source. Only correctness/regression fixes found during
+remaining delivery may raise that gate as needed to **77,500**, and lazy Logic as needed to
+**11,900**. Record each rise and its cause; new features may not spend this margin. All other
+ceilings remain unchanged. The measured-stage enabled-full gate is 77,250 and Logic is 11,750.
+The final pinned verify measured full 77,220, UI 32,411 and core 7,597; remaining gates passed.
+Evidence is recorded in progress.md and the M09c delivery report.
+
+## Owner-approved correctness correction — 2026-12-23
+
+The M09c follow-up fixes the Logic trigger helper so the default-reference hint is rendered only
+when no explicit change-trigger references are selected. The retained correctness fix measures
+the enabled full consumer at **77,254 bytes**, 4 bytes above the 77,250 measured-stage gate.
+Under the 2026-12-08 owner rule, the enforced enabled-full ceiling is therefore **77,500** for
+correctness/regression fixes only. At that checkpoint Logic remained 11,750 (measured 11,504),
+and the UI, builder-core, no-logic, opt-in increment and other lazy gates remained as set. The
+separate picker correction allowance below later raises Logic to 11,900 for its measured fix.
+The prior over-by-4 verify is retained as evidence; the increased ceiling does not waive full
+verification or any correctness check.
+
+## Owner-approved Logic picker correction allowance — 2026-12-23
+
+The condition picker fix suppresses its open-on-focus behavior when builder redraw restores focus
+to the replacement combobox. This shared picker/Logic hook is included in the consumer Logic
+closure. Its measured closure is **11,784 bytes**, 34 above the previous 11,750 gate. Under the
+preapproved final M09c correctness-fix rule, the enforced Logic ceiling is now **11,900**. The
+same build measures builder UI 32,452/32,600, builder-core 7,570/8,300, full enabled closure
+77,217/77,500, matched no-logic form 29,111/29,200, opt-in increment 6,362/7,000, map
+3,943/10,000 and Settings 7,869/8,000. This uses only the preapproved allowance for a correctness
+regression fix; no other ceiling changes, and the complete pinned verify remains required.
+
+## M09c latest correctness stage — full-closure STOP, 2026-12-08
+
+After the single consolidation candidate was rejected and the pre-approved fallback applied,
+retained Settings/draft/map correctness fixes measure UI**32,474/32,600**, core**7,597/8,300**,
+full**77,240/77,200 (FAIL +40)**, Logic**11,698/11,750**, map4,067/10,000, Settings7,857/8,000,
+bulk4,704/4,750, no-logic29,111/29,200 and opt-in6,362/7,000. All other lazy/aggregate gates pass.
+STOP under the owner's explicit maximum. No second consolidation campaign, ceiling increase, commit
+or push. No drift allowance or Settings8,400 allowance used. Owner decision: measured full77,250,
+or explicit narrow40-byte recovery authorization. The draft remains uncommitted; no merge/M09d.
+
+[Exact stages, source changes, test-intent disclosures, retained failures and raw evidence](../reviews/m09c-consolidation-2026-12-08.md).
+The 135 three-browser host/editor/task checks passed before the final draft/map corrections; nine
+new units pass. Latest targeted editor regressions **39 PASS** in all three browsers; full pinned verify,
+final timing/counts, images and fresh author trial still pending. Pushed5f97962's first CI succeeded
+at attempt1 (43934916546); it does not verify this draft. GitHub CLI is reauthenticated. Dev4173 runs.
+
+## Owner one-session consolidation and fallback — 2026-12-08
+
+One shared sentence-control/input/message consolidation candidate was measured and **rejected**:
+Logic11,792 (+79), full77,203 (+29), Settings8,078 (+151), bulk4,853 (+149). Existing controls,
+messages, ARIA and tests were retained; no extra deferrals were introduced. The single candidate
+reused Settings field/operator controls and primitives and shared translation helpers, but consumer
+bundling grew. It was restored wholesale; source hashes of all five touched existing editor/helper
+files exactly match the prior prototype. No further consolidation/byte-hunting pass is authorized.
+
+The retained measurement is **UI32,439/core7,554/full77,174**, Logic11,713/map4,067,
+Settings7,927/bulk4,704, no-logic29,111/opt-in6,362. Apply the owner's **pre-approved fallback**:
+Logic ceiling **11,750** and full enabled ceiling **77,200** (measured rounded up50). All other
+ceilings stay unchanged. No standing drift or Settings8,400 allowance used. Local evidence:
+`docs/reviews/m09c-consolidation-2026-12-08.md`. The size STOP is resolved; UI/browser/host/CSP/
+performance/author/visual/full verify and first-attempt CI still remain. GitHub CLI currently returns
+401 Bad credentials; do not infer remote success, rerun CI or push without full verify. M09c stays
+open; no merge or M09d.
+
+## Real-body measurement STOP — 2026-11-16
+
+The first uncommitted real editor/map prototype exceeds full77,000 by174 (77,174) and
+Logic10,000 by1,713 (11,713); map4,067 and other gates pass. No standing drift rule applies to
+new Logic source. Preserve all ceilings and stop for the owner; the focused consolidation and
+measured-stage cap options are in [the evidence report](../reviews/m09c-logic-body-budget.md).
+This records a failure, not acceptance or a changed allowance. Nothing from this draft is pushed.
+
+## Owner lazy-budget drift rules — accepted 2026-11-16
+
+The owner approves bulk editor **4,750** (measured4,707; its own source unchanged). This is an
+explicit approval, not a use of the new standing drift allowance. All initial gates remain UI32,600,
+core8,300/full77,000/no-logic29,200/increment7,000. Logic/map bodies remain10,000 each.
+
+For the rest of M09c, an unchanged lazy chunk may receive a ceiling increase **only for shared-chunk
+bundling drift**, to its measured size rounded up to50, by at most2%. Preserve source hashes and
+before/after shared closure evidence; list every use and its cause in the delivery report. Do not
+use this for own-source growth or silently compound the allowance. Settings may rise to at most
+**8,400 specifically for the planned component Logic tab**; keep the currently enforced8,000 until
+an actual measured need is recorded. Any other overage remains a STOP. No compaction campaign for
+sub200-byte gaps; ordinary feature compaction is allowed.
+
+Initial-hook size STOP is resolved. The current hook measurement is UI32,450/core7,528/full76,538,
+Settings7,913 and bulk4,707. The real editor/test/map bodies are not yet measured or delivered.
+
+## Owner-approved bulk-editor shared-chunk drift use — 2026-12-23
+
+The final picker correction leaves both `features/bulk-editor.ts` and
+`features/bulk-editor-retry.ts` byte-identical to `origin/main` (SHA-256
+79f3b45c5da5cd1a09e3c7a23d0376e4a68c466d8c81b772b2f28d5084af52df and
+177b1f383255fb6ae11a57af7cd0f205ee02326286f73a644f7bd5e1f4f55db2). Their consumer closures
+measure 4,789 and 4,779 Brotli bytes; the previous bulk-editor gate was 4,750. This is not
+own-source growth. Per the approved unchanged-source shared-chunk drift rule, the enforced ceiling
+is 4,800 (measured maximum rounded up to 50, +1.05% over 4,750; within the 2% allowance). The
+full pinned verify must pass against this gate before the checkpoint is pushed.
+
+## Owner final M09c initial allowance — accepted 2026-11-16
+
+The owner approves enabled builder full **76,400** for the retained Build-signals checkpoint
+(actual76,316). Enforce that cap for this checkpoint's pinned verify/commit/push and first-attempt
+CI. Next, measure the remaining initial Logic activation and Settings Logic-tab hooks first against
+the final **77,000 full** allowance for all remaining M09c initial work. If every gate fits, continue
+without another question. UI **32,600**, builder-core **8,300**, matched no-logic **29,200**, matched
+opt-in increment **7,000**, and Logic/map lazy **10,000 each** stay unchanged, as do all other
+package/lazy/union, correctness, pixel, count and ≤1.10 edit-ratio gates. No accounting boundary moves.
+
+Exceeding any maximum is a STOP with measured options. No more compaction campaigns for gaps under
+200 bytes; ordinary behavior-preserving compaction during feature work remains allowed. Retain the
+old failures/probes. This approval resolves the116-byte size STOP; it does not claim editor/map,
+all-host/CSP/offline/author/visual/performance/full verification or delivery acceptance. Continue
+through those tasks and first-attempt CI to owner review; do not merge or start M09d.
+
+## Authorized refactor result — 2026-11-16, still above full cap
+
+After sixteen targeted probes, retain UI **32,329**, marginal builder-core **7,418**, full **76,316**,
+matched no-logic **29,111**, opt-in **6,362**. Full remains **116 over 76,200**; recovery is90 bytes.
+No code moved between boundaries; compaction shares existing schema child traversal, indexed root
+branches and private cache bookkeeping. Headless relocation, compiled visibility metadata and other
+growth probes are restored. All ceilings/behavior/styles/ARIA/messages/assertions remain unchanged.
+[Exact per-probe measurements and options](../reviews/m09c-build-signals-budget.md). The draft is not
+pushed. A 76,400 current-stage alternative is proposed only, with remaining activation/Settings hooks
+still unmeasured; the owner has not accepted it. M09c delivery is open.
+
+## Owner Build-summary refactor authorization — 2026-11-16
+
+The owner selected Option 1 after the graph/Build prototype measured UI **32,422**, builder-core
+**7,393**, full **76,406** (+206 over 76,200), matched no-logic **29,111**, opt-in **6,362**.
+Targeted behavior-preserving summary refactoring, including measured shared headless helper
+placement, is authorized. **All ceilings are retained**; 76,500 was an unaccepted alternative.
+No accounting relabel or removal of required behavior, styles, ARIA, messages or tests. Report every
+moved helper's contribution at both boundaries and the full consumer, whose cap remains 76,200.
+[Original measured STOP and evidence](../reviews/m09c-build-signals-budget.md). This resolves the
+request for permission to refactor; final size, verification and M09c delivery remain open.
+
+## Atomic authoring implementation — measured 2026-11-13
+
+One additive `UpdateLogic(rules, label?)` command covers root Add/Edit/Remove/reorder/duplicate with
+one `/logic` patch and history step, preserving selection and successful subject metadata. Central
+locks compare relevant contributions (including subtree/inherited state), allowing reads and
+unrelated actions; JSON and history use the same enforcement. This implements the accepted command
+contract without redundant command classes or any form-JSON change.
+
+Focused typecheck and 96 builder-core tests pass. Consumer UI/core/full **31,814 / 7,419 / 75,839**,
+no-logic **29,111**, opt-in **6,318**; deltas from c7e6013 **+34 / +231 / +220 / 0 / 0** for rule-lock
+protection and localized subjects. No accounting transfer/deferral/ceiling change. Full pinned
+verification now exits 0 (**456 units / 1,770 browsers / all sizes / 16 counts**) with the exact same
+measurements and unchanged before/after source; [scope and retained evidence](../reviews/m09c-logic-commands.md).
+
+## State-read fix — full pinned verification and production comparison PASS, 2026-11-13
+
+The corrected first five-pair production comparison passes all ≤1.10 edit gates: plain
+100/500/1,000 ratios **1.0000/0.9935/0.9952**, legacy **0.9919/1.0051/1.0062**. Main and branch
+use identical 250-edit fixtures (three warmups/nine samples), alternating order on one runner;
+all processor, identity/focus and control-count checks hold. The original failed comparison is
+retained separately; this follows a proven code fix, not a timing retry without a change.
+Seven new exact main-derived state-read count checks and the original nine pass. Both WebKit cases
+from an overlapped rebuild pass in isolation, then all 78 property browser cases pass in serial.
+The failed overlap log contains disappearing dist modules/TS2307; no assertion/deadline changed.
+[Complete corrected performance, counts, disclosure and full proof](../reviews/m09c-property-read-fix.md).
+The corrected frozen pinned run now exits **0**: **446 units / 74 files / 1,770 browsers / 17 package
+budgets / all consumer/lazy gates / 16 count checks**. Its coherent UI/core/full/no-logic/increment
+measurements are **31,780 / 7,188 / 75,619 / 29,111 / 6,318**, with every ceiling unchanged.
+Before/after source fingerprint is identical:
+`9af7d44e8a03d14fb25dfcd268ecd9b9b1ea94fe2696620db5d7efd5ea4547f1`.
+Only documentation/evidence is finalized afterwards. All tested/new non-document files must match the
+verified manifest in the index before commit/push; new-head CI is pending. This is a runtime
+checkpoint, not M09c completion: rule authoring, dependency map, fresh author exercise and delivery
+screenshots still follow.
+
+## State-read correctness fix measurement — 2026-11-13
+
+Reusing one state snapshot restores immutable main's exact state-read counts: plain100/500/1,000
+**202/1,002/2,002**, legacy **252/1,052/2,052**, onboarding **158**, on each of 25 edits. Seven
+new hard count checks and the original nine all pass. A red/green unit retains derived captions and
+errors while requiring one lookup. The original failed five-pair timing experiment is preserved.
+
+Corrected consumer sample: UI **31,780/32,600**, builder-core **7,188/8,300**, enabled full
+**75,619/76,200**, no-logic **29,111/29,200**, matched increment **6,318/7,000**. The correctness
+fix changes no-logic by **+50** and enabled full by **+81** relative to 29,061/75,538 within the
+owner's final remaining-runtime envelope; Brotli symbol/layout changes are non-additive. It does
+not move behavior or code outside accounting. All ceilings stay unchanged. Fresh paired timings
+and full pinned verification remain required; nothing from this draft has been pushed.
+
+## Property-overlay hardening measurement — 2026-11-12
+
+Coherent consumer build: UI **31,780/32,600**, builder-core **7,145/8,300**, enabled full
+**75,538/76,200**, matched no-logic **29,061/29,200**, opt-in **6,395/7,000**. Relative to the
+owner-reviewed prototype 75,493/6,300, full rises **45** and opt-in **95** for property-only
+processor invalidation, repeated scalar/pattern parsing reuse and preservation of static submission
+constraints under display-only rules. No-logic/UI remain unchanged; marginal compression deltas are
+not additive. All protected behavior and package/lazy ceilings stay unchanged. Three added
+100/500/1,000-field property-rule work checks retain the original state-rule assertions and expect
+one property expression, bounded indexed work and zero unrelated rules. A regression proves no
+reprocessing of unchanged legacy value dependants. Invalid-property recovery, safe config/metadata
+isolation and stale async validator cancellation have targeted tests; complete verification follows.
+
+## Owner final M09c runtime envelope — accepted 2026-11-12
+
+The owner accepted the property prototype's measured feature costs: matched no-logic **29,061**
+(+164 from 28,897), opt-in increment **6,300** (+924 from the preceding 5,376 sample), enabled
+builder full **75,493** (+968), UI **31,780**, builder-core **7,167**. Brotli deltas are not additive.
+The root FormSession validation path must read an optional resolved compiled entry, and the generic
+renderer shell/error-label path must read optional `FieldState.resolvedNode`, so the same renderer
+supports legacy and logic-enabled sessions. Trusted built-in capability declarations are retained.
+No-logic consumers still contain no root-rule execution or rule meta-schema; only bounded optional
+dispatch and trusted model metadata remain. Four rejected compaction probes remain recorded.
+
+Final preapproved **remaining-runtime** envelope: matched no-logic **29,200**, matched opt-in
+increment **7,000**, logic-enabled builder full **76,200**, builder UI **32,600**, builder-core
+**8,300**. These cover remaining setProperty/effects/async-call/Node timeout/cancellation work,
+superseding the earlier feature/correctness-only caps below. Record each actual rise and cause;
+above any maximum STOP with measured options. Package/lazy limits, no-logic full 68,500 and all
+correctness, deterministic work-count and ≤1.10 plain/legacy edit-ratio gates remain unchanged.
+The equality/+1-byte policy tests retain their intent and now test these explicit owner limits.
+This approval resolves the size STOP; browser/CSP/performance/full verification and delivery remain
+pending. No unverified feature source has been pushed, and M09c remains open.
+
+## Historical property-overlay prototype — proposal accepted above, 2026-11-12
+
+Historical record of the request **before** the owner answer. Its pending/STOP wording below is
+retained as evidence and is superseded by the accepted final envelope above.
+
+No change to accepted limits. The uncommitted coherent feature measures UI31,780/core7,167/
+full75,493, matched no-logic29,061 and opt-in6,300. No-logic exceeds28,897 by164 and opt-in
+exceeds6,000 by300. The correctness-only margin cannot fund new features. Four measured normal
+compactions were discarded for growth. [Owner decision/evidence](../reviews/m09c-property-budget-question.md)
+proposes exact feature limits29,061/6,300, retaining every other ceiling; these are **not accepted**
+or applied in code. STOP instead of shipping over budget. Broader feature acceptance is still pending.
+
+## Recorded runtime allowance use — persistent calculation diagnostics, 2026-11-12
+
+The corrected opt-in runtime retains an invalid active calculation diagnostic across unrelated edits,
+without re-evaluating unrelated rules. Recovery, inactive contributions, allowed explicit overrides
+and reset remove the affected cached error. Supplied overrideable values remain accepted by Node,
+which cannot infer client edit history. This is a correctness fix, not a new wire/API contract.
+
+Consumer build: UI **31,780**, builder-core **7,168**, enabled full **74,525**, matched no-logic
+**28,897**, opt-in increment **5,376**. Full +88 versus effects checkpoint 74,437 is attributable to
+persistent per-target errors/recovery, first exceeding the historical 74,500 by 25 within the owner's
+preapproved 75,700 remaining-runtime maximum. No-logic is unchanged; no new feature consumes its
+correctness-only margin. All enforced ceilings remain unchanged; marginal Brotli deltas are not additive.
+
+## Owner Button-event/correctness amendment — 2026-11-12
+
+Accept matched no-logic **28,897** (+45 from 28,852) for the regression fix preserving valid empty
+custom Button events. The new logic bridge must not throw before existing onAction/of-action
+callbacks. The public named-session-event API still rejects an empty name. Three-browser repro
+and correction evidence are retained, along with rejected compactions.
+
+Standing permission for the rest of M09c: correctness/regression fixes may raise the measured
+no-logic ceiling as needed up to **29,000** (immutable main 28,232 +768), without another question.
+Record every rise and its cause in progress.md. **New features may not use this margin.** Enforce
+28,897 now, not the unspent correctness maximum. Above 29,000, stop with measured options. UI
+32,600, builder-core 8,300, enabled full 75,700 for remaining runtime, opt-in increment 6,000,
+package/lazy/count/correctness and edit-ratio requirements remain unchanged.
+
+Final current effects/compatibility sample: UI **31,780**, builder-core **7,129**, enabled full
+**74,437**, no-logic **28,897**, opt-in increment **5,396**. The compatibility guard increases the
+actual full closure by **6** versus the prior 74,431 sample; no full growth beyond the preceding
+74,500 ceiling has yet been used. Marginal Brotli figures are not additive. Old measurements and
+failed/interrupted local proofs remain historical evidence, never overwritten as green.
+
+## Owner effects-budget amendment — 2026-11-12
+
+The owner accepts the measured matched no-logic form ceiling **28,852** (+620 over immutable
+main 28,232; +20 over the prior 28,832 ceiling). The effects draft measured exactly 28,852.
+The enabled builder closure may grow as needed for remaining M09c runtime (setProperty, async
+calls, Node timeout and effects) up to **75,700**, without another question. Enforce that maximum;
+above it, stop with measured options. Builder UI **32,600**, builder-core **8,300**, matched
+opt-in increment **6,000**, package/lazy limits and all correctness/count/edit-ratio requirements
+remain unchanged. No-logic must stay at or below 28,852; the ≤1.10 plain/legacy runtime edit ratios
+still apply. This is a scoped owner amendment, not an automatic allowance for later milestones.
+
+Current effects draft: UI/core/full **31,780 / 7,180 / 74,431**; matched no-logic **28,852**,
+opt-in increment **5,284**. Full growth from pushed replay checkpoint 73,221 is **+1,210** for
+immutable effect outboxes/context, trusted async dispatch, Node timeout/cancellation, English
+fallbacks and host delivery. It still fits the preceding 74,500 ceiling. Any subsequent actual
+rise and its cause must be recorded here and in progress.md before shipping. Keep all historical
+failed measurements; the owner's amendment resolves their gate failure without rewriting history.
+
 ## Context
+
+### Owner budget amendment — accepted 2026-11-11
+
+The owner approved **74,500** for the actual logic-enabled builder closure (=68,500+6,000),
+with UI **32,600** and builder-core **8,300** maximums. Also enforce **28,832** for the exact
+matched no-logic form consumer (immutable main **28,232**, at most **+600**) and **6,000** for
+its matched opt-in increment. No-logic full remains 68,500; runtime package/lazy limits unchanged.
+The earlier prototype's pending-budget statements below describe its historical review, now resolved.
+
+Wire/meta-schema validation and rule-only session state/provenance/diagnostics move out of the
+no-logic engine path. The full public `formDefinitionSchema`, `validateDefinition` and `migrate`
+keep their complete format validation; pure construction makes this metadata removable when unused.
+The engine and local composite template processing use bounded component-structure primitives
+`validateStructure`/`migrateStructure`; the registered core/logic compiler validates the entire
+root wire before reading any rule. A no-logic engine detects a declared logic key and fails
+missing-logic. Structural primitives are not a replacement for engine/full definition validation.
+No duplicate schema truth: compose the complete meta-schema from structural and rule definitions.
+
+Move rule-only store bridging into the opt-in entry; leave only optional capability dispatch and
+the legacy processors in the root. Keep every existing test's intent, safety checks and edit
+performance. If the matched target cannot be met without breaking those contracts, stop with
+measured options rather than increasing the target or hiding code outside accounting.
 
 The owner approved M09b+ at `a9899587bd9369589e2cc9729dbc73238c33e7df`.
 PR #16 merged as `cd6d0b679027da328da9f5e4f63480437d6c765b` after both Verify
@@ -96,22 +405,31 @@ cannot mutate the builder's answers or contact providers without explicit host c
   refreshOptions reaches an explicitly configured provider/control hook. Node skips focus/emit,
   and trusted call functions execute only when `availableInNode` permits. Add README/spec/changeset
   and all-host tests when the API is implemented. No function comes from JSON.
-- Customer Node runs the shared pipeline, including load and submit phases, canonicalizes values and
-  rejects forged non-overridable calculations/rule-set results. Test required/visibility/revert and
-  user-overridable edge assignments separately. Calculations and load/submit assignments are
-  authoritative; state actions are always enforced server-side. Change/event setValue/clear remain
-  user-editable and their submitted values are not rejected as forgery merely for differing from a
-  past edge result. Validation cannot infer a client's event history.
+- Customer Node runs the shared pipeline, derives load-rule state from final data and applies submit
+  assignments. It rejects forged non-overridable calculations/submit results. Load value assignments
+  are one-time editable initializers, never replayed in Node. All state actions remain enforced.
+  Change/event writes and allowOverride:true values are editable; validation cannot infer client history.
 - Rule creation/reorder/enable/delete/actions use commands. Check rule ids, target refs, type/property
   compatibility and locks before committing. Property metadata must explicitly permit logic writes;
   reject structural/key/type/slot/prototype writes. Existing definitions and answers are immutable.
 
 ### Accepted owner contract decisions — 2026-11-10
 
-1. **Replay:** calculations and load/submit-triggered assignments are authoritative. Always recompute
-   show/hide, enable/disable, required/optional, readOnly and permitted setProperty state in Node.
-   Change/event setValue/clear are user-editable and are not forgery; a later authoritative assignment
-   is still enforced. Use the shared registered runtime, not client state or claimed event history.
+1. **Replay, corrected by owner 2026-11-11:** non-overridable continuous calculations and submit
+   assignments are authoritative. Always recompute show/hide, enable/disable, required/optional,
+   readOnly and permitted setProperty state from final data in Node, including load-rule state.
+   Load setValue/clear are one-time editable initializers and MUST NOT be replayed/enforced in Node;
+   this explicitly supersedes the 2026-11-10 load-authority decision. Change/event writes remain
+   editable too. Browser submit already runs submit rules before payload capture: no additional
+   canonicalization or effect replay. Reject setValue/clear to a non-overridable calculated field
+   at compile with logic-calculation-conflict naming rule and field, exposed in Issues/Logic.
+   Omitted allowOverride means false; allowOverride:true accepts ordinary editable writes. Root
+   continuous calculate targets are protected unless the field explicitly allows overrides. validateSubmission selects the opt-in program's
+   replay() capability in a private session, preserving the original program and requiring no new
+   host option or environment probe. Replay policy stays in core/logic; no-logic legacy sessions
+   retain their existing behavior.
+   Regression evidence must cover retained A after source B, load state enforced on final data,
+   compile refusal of change-rule 99 into calculated 2, and validation of editable override values.
 2. **Effects:** typed StatePatch effects and `session.triggerLogicEvent` are accepted. Invoke each
    effect once after its transaction. Async call does not hold up that patch, cannot mutate its frozen
    snapshot and cannot silently write data on completion. Node awaits permitted calls during submit/
@@ -133,12 +451,13 @@ All numbers are **Brotli bytes** under the established production consumer metho
 chunks once. They are allowances, not measured implementation PASS results. Keep the original
 M09b+ measurement artifacts/failed probes and disclose any moved code on both sides.
 
-| Scope                                       | M09b+ baseline / prior gate                    | Accepted M09c ceiling or next gate                                                                                                                 |
-| ------------------------------------------- | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Builder UI initial (excludes builder-core)  | 31,769 / 31,800                                | **32,600 maximum**                                                                                                                                 |
-| Builder-core marginal consumer contribution | 7,120 / 7,300                                  | **8,300 maximum**                                                                                                                                  |
-| No-logic consumer full initial closure      | Historical full baseline 67,674 / prior 67,700 | **68,500**, at most **+826** against that historical full baseline                                                                                 |
-| Logic-enabled consumer full initial closure | New gate; no prototype measurement yet         | **Measure and propose a numeric ceiling; owner approval before shipping**. Expected opt-in increment **≤6,000 over the matched no-logic consumer** |
+| Scope                                       | M09b+ baseline / prior gate                      | Accepted M09c ceiling or next gate                                                                               |
+| ------------------------------------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| Builder UI initial (excludes builder-core)  | 31,769 / 31,800                                  | **32,600 maximum**                                                                                               |
+| Builder-core marginal consumer contribution | 7,120 / 7,300                                    | **8,300 maximum**                                                                                                |
+| No-logic consumer full initial closure      | Historical full baseline 67,674 / prior 67,700   | **68,500**, at most **+826** against that historical full baseline                                               |
+| Logic-enabled consumer full initial closure | Prototype 71,036; final review before completion | **76,400 retained checkpoint; 77,000 final M09c initial** (2026-11-16); matched form opt-in increment **≤7,000** |
+| Matched no-logic form                       | Immutable main 28,232                            | **29,200** (final remaining-runtime envelope)                                                                    |
 
 A no-logic consumer imports/registers **no root-rule runtime**; absence of root rules in its current
 JSON is insufficient if the runtime is still bundled. A builder always registers root logic, so its
@@ -289,3 +608,63 @@ measured logic-enabled budget review (expected ≤6,000 incremental), automatic 
 interactivity, authoritative versus editable-edge replay, typed effects/events, Node timeout 5 s
 and destroy cancellation, post-1.0 importer backlog, and unchanged lazy/runtime-package limits.
 Original proposal remains available in PR #18's earlier commit `c85e67a`; failed runs/baselines remain.
+
+### Owner expression correction — 2026-11-10
+
+The owner confirmed spec 11's literal `['US','CA']` list was a drafting error. Correct its example to
+OR-of-eq and compile the Logic editor's **is one of** picker to OR-of-eq for now. Expr format,
+evaluator and existing in semantics remain unchanged. Literal-list syntax (`list`, `literal` or
+another representation) requires a separate explicitly approved spec 03 decision; it is outside M09c.
+
+### Prototype measurement checkpoint — 2026-11-10, enabled gate proposed
+
+The unpublished prototype measures **31,780 builder UI / 7,212 builder-core / 71,036 actual
+logic-enabled builder full initial**. Matched real form consumers measure **29,395 no-logic /
+31,306 enabled**, an opt-in increment of **1,911**; immutable main's same no-logic form is 28,232.
+The root execution body is absent from no-logic consumers. The actual builder always registers it;
+no externalized or relabelled builder is presented as a complete no-logic build.
+
+**Request owner approval of a 74,500-byte enabled full closure**, retaining accepted 68,500
+no-logic, 32,600 UI, 8,300 builder-core and every package/lazy limit. This proposed ceiling leaves
+3,464 bytes above the partial prototype for unmeasured remaining runtime and integration. It is
+not accepted by this checkpoint, not a forecast that completion fits, and not permission to raise
+the gate automatically. Existing gate code still uses historical limits. Stop before shipping.
+
+[Prototype evidence](../reviews/m09c-runtime-prototype.md) records exact bytes, five alternating
+main/draft timing pairs (all six median ratios ≤1.10), actual indexed work, verification and API
+additions. Effects/property overlays, complete interleaved scheduling and submission annotations
+remain explicit gaps, alongside all authoring/map and final delivery work. No M09c completion or
+full pinned verification of the draft is claimed.
+
+## Owner amendment — calculation precedence, 2026-11-11
+
+Accept the existing field calculate as position zero; active root calculate actions fold over it in
+rule order, later active rule winning. When no root contribution is active, the field formula applies
+again. Revert never clears to null while a preceding writer exists. The owner's reported browser null
+and Node rejection are both bugs; do not reject the competing calculation at compile or add client
+canonicalization. The field's allowOverride governs the combined result: false is authoritative and
+forged results are rejected; true permits user override and Node validates that submitted value without
+enforcing the derived formula. With no own formula, otherwise/revert retains its existing behavior.
+
+Use the existing affected-node processor for combined derived expressions, with per-session opt-in
+calculation contributions and immutable provenance. Small typed calculate/finalize hooks reuse the
+existing LogicState lookup; they do not move rule execution into root core. Compiled graph traversal
+and writer grouping stay opt-in. Test active=3, inactive=2, allowed user override accepted in Node and
+non-overridable forgery rejected, including browser checks. Existing budgets, legacy no-logic behavior,
+canonical validation and all correctness thresholds remain unchanged.
+
+### Effects implementation checkpoint — 2026-11-12 (unreleased)
+
+Implement the accepted typed optional StatePatch.effects and session event bridge through the
+opt-in program. A session-local outbox publishes frozen requests first; host calls start in a
+microtask afterwards. Optional HostFunction.effect receives cancellable typed context; existing
+pure/legacy run arguments do not change. Node waits only availableInNode calls, with default
+5,000 ms/configured timeout and diagnostics. Reset/dispose cancels queued/running calls and prevents
+late publication; interrupted Node submission fails rather than reporting stale success.
+
+The shared renderer exposes onLogicEffect and applies focus after the state update. The Element
+adapter owns of-effect DOM events, React forwards the latest callback and Angular exposes a typed
+logicEffect output. Keeping DOM event construction in Element avoids charging every form host for
+that adapter. No root execution or rule meta-schema enters the no-logic consumer. Remaining property
+overlays, authoring/map, full host/performance/size/visual/author evidence are still open. Accepted
+ceilings remain unchanged; a failing draft measurement cannot be pushed or treated as delivery.
