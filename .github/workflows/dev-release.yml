@@ -44,14 +44,17 @@ jobs:
         env:
           SELECTED_SHA: ${{ steps.selected.outputs.sha }}
           SELECTED_RUN_URL: ${{ steps.selected.outputs.run_url }}
+          SELECTED_BUNDLE_SHA256: ${{ steps.selected.outputs.bundle_sha256 }}
         run: |
           {
-            echo "## Manual preview candidate"
-            echo "- Source SHA: `$SELECTED_SHA`"
-            echo "- First-attempt Verify: $SELECTED_RUN_URL"
-            echo "- Build from this exact SHA in the owner session. Compare the local static ZIP SHA-256 with the value in that Verify run summary."
-            echo "- Upload only through the protected Amplify manual flow, then run the authenticated/unauthenticated smoke and rollback drill in docs/release/RUNBOOK.md."
-            echo "- This workflow does not read deployment credentials and does not deploy."
+            printf '%s\n' \
+              '## Manual preview candidate' \
+              "- Source SHA: \`$SELECTED_SHA\`" \
+              "- First-attempt Verify: $SELECTED_RUN_URL" \
+              "- Verified ZIP SHA-256: \`$SELECTED_BUNDLE_SHA256\`" \
+              'Build this exact SHA in the owner session and compare the local static ZIP SHA-256 before upload.' \
+              'Upload only through the protected Amplify manual flow, then run the authenticated/unauthenticated smoke and rollback drill in docs/release/RUNBOOK.md.' \
+              'This workflow does not read deployment credentials and does not deploy.'
           } >> "$GITHUB_STEP_SUMMARY"
           if test -f "$RUNNER_TEMP/release-notes.md"; then cat "$RUNNER_TEMP/release-notes.md" >> "$GITHUB_STEP_SUMMARY"; fi
       - name: Report skipped candidate

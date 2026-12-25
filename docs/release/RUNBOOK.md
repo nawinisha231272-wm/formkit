@@ -10,10 +10,14 @@ credentials without a separate owner-reviewed security change.
 
 - Merge only reviewed, independently passing slices into protected `next`; do not use `next` to
   bypass a milestone PR or owner gate.
-- Only an exact `next` SHA with a successful first-attempt Verify is eligible. A failed first run
-  is skipped; a rerun does not make it eligible.
+- Only an exact `next` SHA with a successful first-attempt Verify and successful bundle packaging
+  evidence is eligible. The exact `verify` job must report successful
+  `Measure the reproducible manual preview bundle` and `Print bundle identity only` steps, and its
+  log must include a valid ZIP SHA-256. A failed first run, a run without those steps, a missing
+  digest, or a rerun is skipped.
 - `dev-release.yml` on `main` is a read-only candidate selector. It prints the newest eligible
-  SHA and Verify URL. It does not package, fetch, or deploy site files and does not use AWS.
+  SHA, Verify URL and digest obtained from that exact Verify job's text log. It does not package,
+  fetch, or deploy site files and does not use AWS.
 - The owner reproduces the bundle locally from a clean checkout of that exact SHA. Use the exact
   Verify run URL and the source commit's ISO timestamp. Compare the local ZIP digest to the value
   printed in the Verify run summary. If hashes differ, stop; do not upload.
@@ -67,11 +71,13 @@ credentials without a separate owner-reviewed security change.
 ## Select/skip and last-known-good
 
 Selection uses the Verify workflow API on branch `next`, event `push`, status `completed`,
-conclusion `success`, and `run_attempt == 1`. It picks the newest eligible run by creation time.
-It does not accept `workflow_dispatch`, another branch, or a successful rerun. The workflow can
-skip a SHA matching the manually maintained `OURFORM_DEPLOYED_SHA` repository variable. The
-deployed last-known-good SHA/version is still recorded by the owner and never inferred from an
-unauthenticated endpoint.
+conclusion `success`, and `run_attempt == 1`. It then inspects the exact successful `verify` job
+for completed packaging and identity steps and extracts a 64-character ZIP SHA-256 from its job
+log. A candidate missing any evidence is skipped, and selection can continue to an older eligible
+candidate. It does not accept `workflow_dispatch`, another branch, or a successful rerun. The
+workflow can skip a SHA matching the manually maintained `OURFORM_DEPLOYED_SHA` repository
+variable. The deployed last-known-good SHA/version is still recorded by the owner and never
+inferred from an unauthenticated endpoint.
 
 ## Rollback
 

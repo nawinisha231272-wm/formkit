@@ -1,4 +1,5 @@
 import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -92,7 +93,8 @@ test("release version is valid SemVer while preserving milestone, date and SHA",
   );
 });
 
-test("selects newest successful next Verify on attempt one and never selects a rerun", async () => {
+test("selects newest first-attempt next Verify only when its exact run has bundle evidence", async () => {
+  const digest = "c".repeat(64);
   const runs = [
     {
       id: 3,
@@ -127,9 +129,77 @@ test("selects newest successful next Verify on attempt one and never selects a r
       created_at: "2026-12-24T17:00:00Z",
       html_url: "https://github.test/run/4",
     },
+    {
+      id: 5,
+      head_branch: "next",
+      event: "push",
+      status: "completed",
+      conclusion: "success",
+      run_attempt: 1,
+      head_sha: sha2,
+      created_at: "2026-12-24T16:30:00Z",
+      html_url: "https://github.test/run/5",
+    },
   ];
-  const fetchImpl = async () =>
-    new Response(JSON.stringify({ workflow_runs: runs }), { status: 200 });
+  const fetchImpl = async (url) => {
+    const value = String(url);
+    if (value.includes("/workflows/"))
+      return new Response(JSON.stringify({ workflow_runs: runs }), {
+        status: 200,
+      });
+    if (value.endsWith("/runs/2/jobs?per_page=100"))
+      return new Response(
+        JSON.stringify({
+          jobs: [
+            {
+              id: 20,
+              name: "verify",
+              status: "completed",
+              conclusion: "success",
+              steps: [
+                {
+                  name: "Measure the reproducible manual preview bundle",
+                  status: "completed",
+                  conclusion: "success",
+                },
+                {
+                  name: "Print bundle identity only",
+                  status: "completed",
+                  conclusion: "success",
+                },
+              ],
+            },
+          ],
+        }),
+        { status: 200 },
+      );
+    if (value.endsWith("/runs/5/jobs?per_page=100"))
+      return new Response(
+        JSON.stringify({
+          jobs: [
+            {
+              id: 50,
+              name: "verify",
+              status: "completed",
+              conclusion: "success",
+              steps: [
+                {
+                  name: "Verify correctness, accessibility, size and deterministic work counts",
+                  status: "completed",
+                  conclusion: "success",
+                },
+              ],
+            },
+          ],
+        }),
+        { status: 200 },
+      );
+    if (value.endsWith("/jobs/20/logs"))
+      return new Response(`Bundle SHA-256: ${digest}\nFiles: 130\n`, {
+        status: 200,
+      });
+    throw new Error(`Unexpected GitHub API request: ${value}`);
+  };
   const picked = await selectRelease({
     owner: "ourform",
     repo: "formkit",
@@ -139,6 +209,7 @@ test("selects newest successful next Verify on attempt one and never selects a r
   assert.equal(picked.status, "selected");
   assert.equal(picked.sha, sha1);
   assert.equal(picked.runAttempt, 1);
+  assert.equal(picked.bundleSha256, digest);
   const skipped = await selectRelease({
     owner: "ourform",
     repo: "formkit",
@@ -148,6 +219,101 @@ test("selects newest successful next Verify on attempt one and never selects a r
   });
   assert.equal(skipped.status, "skip");
   assert.match(skipped.reason, /already deployed/);
+});
+
+test("skips green candidates without successful packaging and a digest", async () => {
+  const run = {
+    id: 7,
+    head_branch: "next",
+    event: "push",
+    status: "completed",
+    conclusion: "success",
+    run_attempt: 1,
+    head_sha: sha1,
+    created_at: "2026-12-24T18:00:00Z",
+    html_url: "https://github.test/run/7",
+  };
+  const fetchImpl = async (url) => {
+    const value = String(url);
+    if (value.includes("/workflows/"))
+      return new Response(JSON.stringify({ workflow_runs: [run] }), {
+        status: 200,
+      });
+    if (value.endsWith("/runs/7/jobs?per_page=100"))
+      return new Response(
+        JSON.stringify({
+          jobs: [
+            {
+              id: 70,
+              name: "verify",
+              status: "completed",
+              conclusion: "success",
+              steps: [
+                {
+                  name: "Measure the reproducible manual preview bundle",
+                  status: "completed",
+                  conclusion: "success",
+                },
+                {
+                  name: "Print bundle identity only",
+                  status: "completed",
+                  conclusion: "success",
+                },
+              ],
+            },
+          ],
+        }),
+        { status: 200 },
+      );
+    if (value.endsWith("/jobs/70/logs"))
+      return new Response("Bundle SHA-256: unavailable\n", { status: 200 });
+    throw new Error(`Unexpected GitHub API request: ${value}`);
+  };
+  const skipped = await selectRelease({
+    owner: "ourform",
+    repo: "formkit",
+    token: "mock",
+    fetchImpl,
+  });
+  assert.equal(skipped.status, "skip");
+  assert.match(skipped.reason, /packaging and a SHA-256 digest/);
+});
+
+test("manual candidate summary prints literal Markdown backticks without shell evaluation", async () => {
+  const dev = await readFile(
+    new URL("../../.github/workflows/dev-release.yml", import.meta.url),
+    "utf8",
+  );
+  const match = dev.match(
+    /- name: Report manual baseline steps \(no deployment\)[\s\S]*?\n {8}run: \|\n([\s\S]*?)(?=\n {6}- name:|$)/,
+  );
+  assert.ok(match, "manual summary run block exists");
+  const script = match[1]
+    .split("\n")
+    .map((line) => line.replace(/^ {10}/, ""))
+    .join("\n");
+  const temp = await mkdtemp(join(tmpdir(), "ourform-summary-test-"));
+  const summary = join(temp, "summary.md");
+  try {
+    const result = spawnSync("bash", ["-e", "-c", script], {
+      encoding: "utf8",
+      env: {
+        ...process.env,
+        GITHUB_STEP_SUMMARY: summary,
+        RUNNER_TEMP: temp,
+        SELECTED_SHA: sha1,
+        SELECTED_RUN_URL: "https://github.test/run/9",
+        SELECTED_BUNDLE_SHA256: "d".repeat(64),
+      },
+    });
+    assert.equal(result.status, 0, result.stderr);
+    const output = await readFile(summary, "utf8");
+    assert.match(output, new RegExp(`\\x60${sha1}\\x60`));
+    assert.match(output, new RegExp(`\\x60${"d".repeat(64)}\\x60`));
+    assert.match(output, /This workflow does not read deployment credentials/);
+  } finally {
+    await rm(temp, { recursive: true, force: true });
+  }
 });
 
 test("release notes resolve merged PR titles and retain unlinked commit subjects", async () => {
