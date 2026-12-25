@@ -92,6 +92,54 @@ test("bulk settings Cancel discards edits and retains the exact selection withou
       page.locator(`.of-builder-outline [data-drag-id="${id}"]`),
     ).toHaveAttribute("aria-selected", "true");
 });
+
+test("Bulk keeps its generic options editor without loading the structured choice editor", async ({
+  page,
+}) => {
+  await page.goto("/builder.html?empty&settingsPreload=none");
+  for (let index = 0; index < 2; index++) {
+    await page.getByRole("button", { name: "Add Select", exact: true }).click();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Save", exact: true })
+      .click();
+  }
+  const ids = await page.evaluate(() =>
+    window.miniBuilder.builder
+      .getState()
+      .definition.components.map((node) => node.id),
+  );
+  expect(ids).toHaveLength(2);
+  const outline = page.locator(".of-builder-outline");
+  const first = outline.locator(`[data-drag-id="${ids[0]}"]`);
+  await first.focus();
+  await page.keyboard.press("Shift+ArrowDown");
+  await expect(outline.locator(`[data-drag-id="${ids[0]}"]`)).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await expect(outline.locator(`[data-drag-id="${ids[1]}"]`)).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await page.keyboard.press("ControlOrMeta+k");
+  const commands = page.getByRole("dialog", { name: "Commands", exact: true });
+  await commands
+    .getByRole("searchbox", { name: "Search commands" })
+    .fill("Edit");
+  await commands
+    .getByRole("option", { name: "Edit 2 components", exact: true })
+    .click();
+  const bulk = page.getByRole("dialog", {
+    name: /^(Edit selected components|Edit \d+ components: .+)$/,
+    exact: true,
+  });
+  const options = bulk.locator('[data-property="properties.options"]');
+  await expect(options).toBeVisible();
+  await expect(options).toHaveJSProperty("tagName", "TEXTAREA");
+  await expect(bulk.locator('[data-choice-editor="choices"]')).toHaveCount(0);
+  await bulk.getByRole("button", { name: "Cancel", exact: true }).click();
+});
 test("bulk editor opens an immediate accessible frame while its lazy asset is slow", async ({
   page,
 }) => {

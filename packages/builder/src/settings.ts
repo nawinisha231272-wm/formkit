@@ -18,6 +18,7 @@ import type { FormController } from "@ourform/renderer-dom";
 import type { Theme, ThemeMode } from "@ourform/sdk";
 import type { FeatureLoader } from "./feature-loader";
 import { renderProperties } from "./editors";
+import { choiceEditor } from "./choice-editor";
 import type { BuilderOptions, UI } from "./types";
 
 function find(nodes: ComponentNode[], id: string): ComponentNode | undefined {
@@ -560,6 +561,22 @@ export class Settings {
       });
     } else {
       renderProperties(editors, draftUI, { actionButton, element, button });
+      if (original.type === "select" || original.type === "radio") {
+        const choiceProperty = draftUI.builder
+          .propertyPanel(id)
+          .groups.flatMap((group) => group.properties)
+          .find((property) => property.key === "properties.options");
+        const generic = editors.querySelector<HTMLElement>(
+          '[data-property="properties.options"]',
+        );
+        const genericLabel = generic?.closest<HTMLElement>(
+          ".of-builder-property",
+        );
+        if (choiceProperty && genericLabel)
+          genericLabel.replaceWith(
+            choiceEditor(draftUI, choiceProperty, id, { element, button }),
+          );
+      }
       const logicGroup = element(ui.document, "section");
       logicGroup.dataset.propertyGroup = "Logic";
       const openLogic = (request: import("./types").LogicRequest) => {

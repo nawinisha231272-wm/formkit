@@ -373,12 +373,13 @@ test("generated Select options populate the live Material preview and saved form
   await page.goto("/builder.html?empty&theme=material");
   await page.getByRole("button", { name: "Add Select", exact: true }).click();
   const dialog = page.getByRole("dialog");
-  await dialog.getByLabel("Label", { exact: true }).fill("Industry");
-  await expect(dialog.getByLabel("Options", { exact: true })).toHaveValue(
-    JSON.stringify([
-      { value: "option1", label: "Option 1" },
-      { value: "option2", label: "Option 2" },
-    ]),
+  await dialog.locator('[data-property="label"]').fill("Industry");
+  const choices = dialog.locator('[data-choice-editor="choices"]');
+  await expect(choices.locator('[data-choice-label="0"]')).toHaveValue(
+    "Option 1",
+  );
+  await expect(choices.locator('[data-choice-label="1"]')).toHaveValue(
+    "Option 2",
   );
   await dialog.getByRole("button", { name: "Save", exact: true }).click();
   const before = await page.evaluate(() =>
@@ -387,12 +388,14 @@ test("generated Select options populate the live Material preview and saved form
   await page
     .getByRole("button", { name: "Edit settings", exact: true })
     .click();
-  await dialog.getByLabel("Options", { exact: true }).fill(
-    JSON.stringify([
-      { value: "software", label: "Software" },
-      { value: "services", label: "Services" },
-    ]),
-  );
+  const editor = dialog.locator('[data-choice-editor="choices"]');
+  await editor.locator('[data-choice-label="0"]').fill("Software");
+  await editor.locator('[data-choice-label="0"]').press("Tab");
+  await editor.locator('[data-choice-label="1"]').fill("Services");
+  await editor.locator('[data-choice-label="1"]').press("Tab");
+  await editor
+    .getByRole("combobox", { name: "Default choice" })
+    .selectOption("software");
   const live = dialog.locator('[data-builder-part="editor-preview"]');
   await expect(
     live.getByRole("option", { name: "Software", exact: true }),
@@ -417,3 +420,113 @@ test("generated Select options populate the live Material preview and saved form
     ),
   ).toBe(before);
 });
+
+test("Radio structured choices preserve starters and store a typed default", async ({
+  page,
+}) => {
+  await page.goto("/builder.html?empty&settingsPreload=none");
+  await page.getByRole("button", { name: "Add Radio", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  const choices = dialog.locator('[data-choice-editor="choices"]');
+  await expect(choices.locator('[data-choice-label="0"]')).toHaveValue(
+    "Option 1",
+  );
+  await expect(choices.locator('[data-choice-label="1"]')).toHaveValue(
+    "Option 2",
+  );
+  await choices.locator('[data-choice-label="0"]').fill("Business");
+  await choices.locator('[data-choice-label="0"]').press("Tab");
+  await choices.locator('[data-choice-label="1"]').fill("Individual");
+  await choices.locator('[data-choice-label="1"]').press("Tab");
+  await choices
+    .getByRole("combobox", { name: "Default choice" })
+    .selectOption("business");
+  await dialog.getByRole("button", { name: "Save", exact: true }).click();
+  const saved = await page.evaluate(
+    () => window.miniBuilder.builder.getState().definition.components[0],
+  );
+  expect(saved).toMatchObject({
+    type: "radio",
+    defaultValue: "business",
+    properties: {
+      options: [
+        { value: "business", label: "Business" },
+        { value: "individual", label: "Individual" },
+      ],
+    },
+  });
+  await page
+    .getByRole("button", { name: "Edit settings", exact: true })
+    .click();
+  const edited = page
+    .getByRole("dialog")
+    .locator('[data-choice-editor="choices"]');
+  await edited.getByRole("button", { name: "Remove Business" }).click();
+  await expect(
+    edited.getByRole("combobox", { name: "Default choice" }),
+  ).toHaveValue("");
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Save", exact: true })
+    .click();
+  const withoutDefault = await page.evaluate(
+    () => window.miniBuilder.builder.getState().definition.components[0],
+  );
+  expect(withoutDefault?.defaultValue).toBeUndefined();
+});
+
+test("choice paste imports labels and values and rejects duplicate values", async ({
+  page,
+}) => {
+  await page.goto("/builder.html?empty&settingsPreload=none");
+  await page.getByRole("button", { name: "Add Select", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  const choices = dialog.locator('[data-choice-editor="choices"]');
+  await choices
+    .locator("[data-choice-paste]")
+    .fill("North | north\nSouth | south");
+  await choices.getByRole("button", { name: "Import choices" }).click();
+  await expect(choices.locator('[data-choice-label="0"]')).toHaveValue("North");
+  await expect(choices.locator('[data-choice-value="0"]')).toHaveValue("north");
+  await choices.locator(".ofb-choice-value summary").nth(1).click();
+  await choices.locator('[data-choice-value="1"]').fill("north");
+  await choices.locator('[data-choice-value="1"]').press("Tab");
+  await expect(choices.getByRole("alert")).toHaveText(
+    "Choice values must be unique.",
+  );
+  await expect(
+    dialog.getByRole("button", { name: "Save", exact: true }),
+  ).toBeDisabled();
+});
+
+for (const theme of [
+  "base",
+  "bootstrap4",
+  "bootstrap5",
+  "tailwind",
+  "material",
+])
+  test(`${theme}: structured choice editor supports keyboard and pointer with axe clean`, async ({
+    page,
+  }) => {
+    await page.goto(`/builder.html?empty&theme=${theme}&settingsPreload=none`);
+    await page.getByRole("button", { name: "Add Select", exact: true }).click();
+    const dialog = page.getByRole("dialog");
+    const choices = dialog.locator('[data-choice-editor="choices"]');
+    const up = choices.getByRole("button", { name: "Move Option 2 up" });
+    await up.focus();
+    await page.keyboard.press("Enter");
+    await expect(choices.locator('[data-choice-label="0"]')).toHaveValue(
+      "Option 2",
+    );
+    await choices.getByRole("button", { name: "Add choice" }).click();
+    await expect(choices.locator('[data-choice-label="2"]')).toHaveValue(
+      "Option 3",
+    );
+    const axe = await new AxeBuilder({ page }).analyze();
+    expect(
+      axe.violations.filter((violation) =>
+        ["serious", "critical"].includes(violation.impact ?? ""),
+      ),
+    ).toEqual([]);
+  });

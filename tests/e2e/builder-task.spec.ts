@@ -59,7 +59,7 @@ for (const input of ["mouse", "keyboard"] as const)
       }
       const dialog = page.getByRole("dialog");
       await expect(dialog).toBeVisible();
-      const name = dialog.getByLabel("Label", { exact: true });
+      const name = dialog.locator('[data-property="label"]');
       if (input === "mouse") await name.fill(label);
       else {
         await expect(name).toBeFocused();
