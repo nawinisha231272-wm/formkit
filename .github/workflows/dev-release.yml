@@ -1,0 +1,62 @@
+name: Select dev preview candidate
+on:
+  workflow_dispatch:
+# The schedule stays disabled until the owner completes the manual smoke and rollback drill.
+# schedule:
+#   - cron: "0 22 * * *" # 5 pm America/New_York; re-check DST before enabling.
+permissions:
+  contents: read
+concurrency:
+  group: dev-release
+  cancel-in-progress: false
+jobs:
+  select:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, Node 24
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0, Node 24
+        with:
+          node-version: 22.22.3
+      - name: Select newest first-attempt green next SHA
+        id: selected
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          OURFORM_DEPLOYED_SHA: ${{ vars.OURFORM_DEPLOYED_SHA }}
+        run: node scripts/release/select-release.mjs
+      - name: Prepare notes for the owner
+        if: steps.selected.outputs.status == 'selected' && vars.OURFORM_PREVIOUS_SHA != ''
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          PREVIOUS_SHA: ${{ vars.OURFORM_PREVIOUS_SHA }}
+          SELECTED_SHA: ${{ steps.selected.outputs.sha }}
+        run: node scripts/release/release-notes.mjs "$PREVIOUS_SHA" "$SELECTED_SHA" > "$RUNNER_TEMP/release-notes.md"
+      - name: Report manual baseline steps (no deployment)
+        if: steps.selected.outputs.status == 'selected'
+        env:
+          SELECTED_SHA: ${{ steps.selected.outputs.sha }}
+          SELECTED_RUN_URL: ${{ steps.selected.outputs.run_url }}
+        run: |
+          {
+            echo "## Manual preview candidate"
+            echo "- Source SHA: `$SELECTED_SHA`"
+            echo "- First-attempt Verify: $SELECTED_RUN_URL"
+            echo "- Build from this exact SHA in the owner session. Compare the local static ZIP SHA-256 with the value in that Verify run summary."
+            echo "- Upload only through the protected Amplify manual flow, then run the authenticated/unauthenticated smoke and rollback drill in docs/release/RUNBOOK.md."
+            echo "- This workflow does not read deployment credentials and does not deploy."
+          } >> "$GITHUB_STEP_SUMMARY"
+          if test -f "$RUNNER_TEMP/release-notes.md"; then cat "$RUNNER_TEMP/release-notes.md" >> "$GITHUB_STEP_SUMMARY"; fi
+      - name: Report skipped candidate
+        if: steps.selected.outputs.status != 'selected'
+        env:
+          SKIP_REASON: ${{ steps.selected.outputs.reason }}
+        run: |
+          echo "No deployment performed: ${SKIP_REASON:-no first-attempt green candidate was selected}." >> "$GITHUB_STEP_SUMMARY"
