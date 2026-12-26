@@ -4008,3 +4008,43 @@ The same browser assertions passed with the shorter per-stage deadlines before c
 split stages to the existing default 30-second deadline; no browser assertion or action changed.
 After that deadline-only change, the targeted pointer/keyboard cases passed 15/15 across the
 three browsers on the native pinned toolchain.
+
+### Owner-scoped M09e allowances — 2026-12-26
+
+The owner approved the `semver` 7.8.6 security patch with scoped ceilings of 78,150 bytes for the
+full enabled initial consumer closure and 30,000 bytes for the matched no-logic consumer. The
+single canonical measurement before changing the gate was 78,138 full and 29,972 no-logic; the
+builder UI (32,454/32,600), builder-core (7,655/8,300) and Logic increment (6,400/7,000) remain
+under their unchanged gates. This allowance is for the security patch only. Existing deep imports
+for `valid`, `validRange`, and `satisfies` were confirmed before this update, so no import-path
+code change is needed.
+
+The owner separately approved Settings and Settings Retry at 12,500 Brotli bytes for the S5b
+Tabs/Columns slice only, measured at 12,459 each. This security patch does not apply that Settings
+allowance. Bulk and Bulk Retry remain 4,800, and no other ceiling changed. These approvals are
+recorded in [ADR-0023](adr/0023-field-aware-editors-and-lazy-retry.md); gate tests assert equality
+passes and a one-byte overage fails.
+
+The newly authorized Delete diagnostic stopped at its first instrumented pinned Linux WebKit
+failure. A trusted pointerdown targeted the Delete button, while pointerup/click targeted the
+enclosing canvas panel; the drag click-suppression flag was false, no RemoveComponent dispatch
+occurred, and the lookup remained. The failure does not establish why the event target changed.
+The captured error snapshot and diagnostic record, including its output-capture limitation, are
+in [the M09e Delete diagnostic](reviews/m09e-delete-diagnostic/linux-webkit-first-run.md). The
+temporary hook was removed and no product change or test assertion change is claimed. Cause
+remains unproven and requires reviewer/owner disposition before M09e-1 READY.
+
+The first full verify on the security candidate stopped in lint because Prettier attempted to
+rewrite the retained Playwright error snapshot. The evidence file is now explicitly excluded
+from formatting so it remains byte-identical; no product code, test assertions or thresholds were
+changed by this correction.
+
+Final pinned verification passed on 2026-12-26 with Node 22.22.3 and pnpm 10.10.0, exit 0:
+lint, build, typecheck, 80 unit files / 483 tests, 1,995 browser checks across Chromium,
+Firefox and WebKit, all size gates, and 16/16 deterministic work-count checks. The exact log is
+`/tmp/ourform-npm-semver-786/m09e-semver-security-full-verify.log` (SHA-256
+`9fa470d87339d7f0f80ba3d37c05355054da31487c91a599cb11338e7661a4c8`). Measured values:
+builder UI 32,454/32,600; builder-core 7,655/8,300; full initial closure 78,138/78,150;
+matched no-logic consumer 29,972/30,000; Logic increment 6,400/7,000; Settings and Retry
+9,684/11,050 each; Bulk 4,786/4,800 and Retry 4,766/4,800. No other ceiling changed. The
+verification used isolated E2E ports 43273–43280 and left the owner demo untouched.

@@ -3,7 +3,7 @@ import { brotliCompressSync } from "node:zlib";
 
 export const logicConsumerLimits = Object.freeze({
   mainNoLogic: 28_232,
-  noLogic: 29_200,
+  noLogic: 30_000,
   increment: 7_000,
   noLogicFull: 68_500,
 });

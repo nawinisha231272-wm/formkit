@@ -1,0 +1,198 @@
+# Page snapshot
+
+```yaml
+- main [ref=e2]:
+  - generic [ref=e4]:
+    - generic [ref=e5]:
+      - generic [ref=e6]:
+        - generic [ref=e7]: O
+        - strong [ref=e8]: OurForm
+      - navigation "Form location" [ref=e9]:
+        - generic [ref=e10]: Forms
+        - generic [ref=e11]: /
+        - strong [ref=e12]: feedback
+      - generic [ref=e13]: Unsaved changes
+      - tablist "Builder mode" [ref=e14]:
+        - tab "Build" [selected] [ref=e15] [cursor=pointer]
+        - tab "Logic" [ref=e16] [cursor=pointer]
+        - tab "Data" [ref=e17] [cursor=pointer]
+        - tab "Preview" [ref=e18] [cursor=pointer]
+        - tab "JSON" [ref=e19] [cursor=pointer]
+      - generic [ref=e20]:
+        - text: Theme
+        - combobox "Theme" [ref=e21]:
+          - option "Base" [selected]
+          - option "Bootstrap 4"
+          - option "Bootstrap 5"
+          - option "Tailwind"
+          - option "Material"
+      - group [ref=e22]:
+        - generic "More" [ref=e23] [cursor=pointer]:
+          - img
+        - option "Match form" [selected]
+        - option "Neutral"
+        - option "Light" [selected]
+        - option "Dark"
+        - option "High contrast"
+      - generic [ref=e24]:
+        - button "Undo" [ref=e25] [cursor=pointer]:
+          - img
+        - button "Redo" [disabled] [ref=e26]:
+          - img
+        - button "Issues (0)" [ref=e27] [cursor=pointer]
+        - button "Save" [ref=e28] [cursor=pointer]:
+          - img
+          - text: Save
+    - status [ref=e29]: Saved settings for Employee lookup
+    - tabpanel "Build" [ref=e30]:
+      - generic [ref=e32]:
+        - region "Add a field" [ref=e33]:
+          - heading "Add a field" [level=2] [ref=e34]
+          - generic [ref=e35]:
+            - text: Search components
+            - searchbox "Search components" [ref=e36]
+          - generic [ref=e37]:
+            - heading "Basic" [level=3] [ref=e38]
+            - button "Add Text" [ref=e39] [cursor=pointer]:
+              - img
+              - text: Text
+            - button "Add Email" [ref=e40] [cursor=pointer]:
+              - img
+              - text: Email
+            - button "Add Number" [ref=e41] [cursor=pointer]:
+              - img
+              - text: Number
+            - button "Add Select" [ref=e42] [cursor=pointer]:
+              - img
+              - text: Select
+            - button "Add Checkbox" [ref=e43] [cursor=pointer]:
+              - img
+              - text: Checkbox
+            - button "Add Radio" [ref=e44] [cursor=pointer]:
+              - img
+              - text: Radio
+            - button "Add Textarea" [ref=e45] [cursor=pointer]:
+              - img
+              - text: Textarea
+            - button "Add Button" [ref=e46] [cursor=pointer]:
+              - img
+              - text: Button
+            - button "Add Content" [ref=e47] [cursor=pointer]:
+              - img
+              - text: Content
+            - button "Add Employee lookup" [ref=e48] [cursor=pointer]:
+              - img
+              - text: Employee lookup
+            - button "Add Hidden" [ref=e49] [cursor=pointer]:
+              - img
+              - text: Hidden
+            - button "Add Password" [ref=e50] [cursor=pointer]:
+              - img
+              - text: Password
+            - button "Add Rating" [ref=e51] [cursor=pointer]:
+              - img
+              - text: Rating
+            - heading "Layout" [level=3] [ref=e52]
+            - button "Add Columns" [ref=e53] [cursor=pointer]:
+              - img
+              - text: Columns
+            - button "Add Fieldset" [ref=e54] [cursor=pointer]:
+              - img
+              - text: Fieldset
+            - button "Add Panel" [ref=e55] [cursor=pointer]:
+              - img
+              - text: Panel
+            - button "Add Tabs" [ref=e56] [cursor=pointer]:
+              - img
+              - text: Tabs
+            - heading "Data" [level=3] [ref=e57]
+            - button "Add Container" [ref=e58] [cursor=pointer]:
+              - img
+              - text: Container
+            - heading "Acme components" [level=3] [ref=e59]
+            - button "Add Customer reference" [ref=e60] [cursor=pointer]:
+              - img
+              - text: Customer reference
+        - region "Form › Employee lookup" [ref=e61]:
+          - heading "Form › Employee lookup" [level=2] [ref=e62]
+          - paragraph [ref=e63]: Drag into a slot, or select a slot and add from the palette. Cut/paste with Ctrl or Cmd + X/V; Alt + arrows moves a component. Enter edits properties; Delete removes it.
+          - application "Form canvas" [ref=e64]:
+            - tree "Form canvas" [ref=e66]:
+              - treeitem "Select Name" [ref=e67]:
+                - generic [ref=e68]:
+                  - generic [ref=e69]: Design Name
+                  - text: Name (required)
+                - textbox [ref=e71]
+              - treeitem "Select Customer rating" [ref=e72]:
+                - generic [ref=e73]:
+                  - generic [ref=e74]: Design Customer rating
+                  - text: Customer rating
+                - group [ref=e76]:
+                  - button [ref=e77] [cursor=pointer]: ★
+                  - button [ref=e78] [cursor=pointer]: ★
+                  - button [ref=e79] [cursor=pointer]: ★
+                  - button [ref=e80] [cursor=pointer]: ★
+                  - button [ref=e81] [cursor=pointer]: ★
+                  - button [ref=e82] [cursor=pointer]: ★
+                  - button [pressed] [ref=e83] [cursor=pointer]: ★
+                - generic:
+                  - generic: Controls 1 fields
+              - treeitem "Select Employee lookup" [selected] [ref=e84]:
+                - button "Insert in Form root at position 3" [ref=e85] [cursor=pointer]: +
+                - group "Component actions" [ref=e86]:
+                  - button "Edit" [ref=e87] [cursor=pointer]:
+                    - img
+                  - button "Move" [ref=e88] [cursor=pointer]:
+                    - img
+                  - button "Duplicate" [ref=e89] [cursor=pointer]:
+                    - img
+                  - button "Copy" [ref=e90] [cursor=pointer]:
+                    - img
+                  - button "Paste" [ref=e91] [cursor=pointer]:
+                    - img
+                  - button "Edit JSON" [ref=e92] [cursor=pointer]:
+                    - img
+                  - button "Delete" [active] [ref=e93] [cursor=pointer]:
+                    - img
+                  - button "More" [ref=e94] [cursor=pointer]:
+                    - img
+                - button "Select Employee lookup · employeeLookup" [pressed] [ref=e95] [cursor=pointer]:
+                  - text: Employee lookup
+                  - generic [ref=e96]: · employeeLookup
+                - generic [ref=e97]:
+                  - generic [ref=e98]: Design Employee lookup
+                  - text: Employee lookup
+                - generic [ref=e100]: Employee lookup
+            - button "Insert in Form root at position 4" [pressed] [ref=e101] [cursor=pointer]: Drag a component here, or press +
+        - region [ref=e102]:
+          - tablist "Form inspector" [ref=e103]:
+            - tab "Outline" [selected] [ref=e104] [cursor=pointer]
+            - tab "Issues (0)" [ref=e105] [cursor=pointer]
+            - tab "History" [ref=e106] [cursor=pointer]
+          - tabpanel "Outline" [ref=e107]:
+            - tree "Outline" [ref=e109]:
+              - treeitem "Name" [level=1] [ref=e110] [cursor=pointer]:
+                - generic [ref=e111]: Name
+              - treeitem "Customer rating" [level=1] [ref=e112] [cursor=pointer]:
+                - generic [ref=e113]: Customer rating
+              - treeitem "Employee lookup" [level=1] [selected] [ref=e114] [cursor=pointer]:
+                - generic [ref=e115]: Employee lookup
+          - generic [ref=e116]:
+            - heading "Employee lookup" [level=3] [ref=e117]
+            - generic [ref=e118]: Employee lookup · key employeeLookup
+            - generic [ref=e119]:
+              - term [ref=e120]: Required
+              - definition [ref=e121]: "No"
+              - term [ref=e122]: Visible
+              - definition [ref=e123]: Always
+              - term [ref=e124]: Data path
+              - definition [ref=e125]: employeeLookup
+            - generic [ref=e126]:
+              - button "Edit settings" [ref=e127] [cursor=pointer]
+              - button "Edit JSON" [ref=e128] [cursor=pointer]:
+                - img
+                - text: Edit JSON
+            - generic [ref=e129]: Enter to edit · Space to pick up · Shift+F10 for actions
+  - group [ref=e130]:
+    - generic "Host schema-change event" [ref=e131]
+```

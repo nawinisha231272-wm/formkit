@@ -1,8 +1,10 @@
 # ADR-0023 — Field-aware generated editors and lazy feature retry isolation
 
-Status: **accepted by the owner for M09e-1 implementation on 2026-12-24**, amended by the owner
-to allow Settings and Settings Retry at 11,050 Brotli bytes each for the combined S5 + S3 + S4
-work. Bulk and Bulk Retry stay at 4,800; all other ceilings remain unchanged.
+Status: **accepted by the owner for M09e-1 implementation on 2026-12-24**, with amendments on
+2026-12-26. Settings and Settings Retry are 11,050 Brotli bytes for combined S5 + S3 + S4 work,
+and 12,500 for the S5b Tabs/Columns slice only. A separate security-patch-only allowance sets the
+full initial consumer closure to 78,150 and the matched no-logic consumer to 30,000. Other gates
+remain unchanged.
 
 ## Context
 
@@ -67,3 +69,20 @@ The owner approved the Settings and Settings Retry ceiling of **11,050 Brotli by
 the combined M09e S5 + S3 + S4 delivery. The canonical gate enforces both entries separately.
 Bulk and Bulk Retry remain **4,800**. No other ceiling, accounting boundary or test threshold
 changes.
+
+## Owner amendment — security patch and S5b layout editors — 2026-12-26
+
+The owner approved two scoped allowances, each applying only to the stated work:
+
+- **Semver security patch only:** the exact consumer measurement was 78,138 bytes full enabled
+  closure and 29,972 bytes matched no-logic closure. Allow full closure up to **78,150** and
+  matched no-logic closure up to **30,000** to ship the `semver` 7.8.6 security update. These
+  allowances do not fund unrelated features; builder UI, builder-core, Logic increment and all
+  lazy ceilings remain unchanged.
+- **S5b Tabs/Columns only:** Settings and Settings Retry may each reach **12,500** Brotli bytes
+  for the re-based Tabs/Columns slice, measured at 12,459 each. Bulk and Bulk Retry stay at
+  **4,800**. This does not raise any initial-closure, core, no-logic or other lazy allowance.
+
+For this security-only patch, the canonical full-closure and matched no-logic checks enforce
+78,150 and 30,000 respectively. The S5b-specific Settings value is a separate future amendment
+and must not be applied as a general Settings limit in the security patch.
