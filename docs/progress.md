@@ -3931,3 +3931,38 @@ still open.
 ### M09e-1 S1 — Retry isolation
 
 S1 is committed as `357ac4c20a16bb31b1acdbbf303cfa3f3da78af4` and PR #20 was merged into `next` as `b5e178d3cd232708e0b398e127f264165be603bf`. The push Verify and PR Verify both passed on attempt 1: [push run 51682242049](https://github.com/nawinisha231272-wm/formkit/actions/runs/51682242049) and [PR run 51682282028](https://github.com/nawinisha231272-wm/formkit/actions/runs/51682282028). The merge-to-next Verify run [51688905431](https://github.com/nawinisha231272-wm/formkit/actions/runs/51688905431) is still in progress at the time of this note; its result is not claimed. S1's targeted checks passed 150/150 across Chromium, Firefox, and WebKit. Full pinned verify passed 80 unit files / 482 tests, 1,953 browser checks, all size/count gates; log `/tmp/ourform-m09e-s1-final-verify-357ac4.log`.
+
+### PR #26 WebKit follow-up — keyboard task split and Delete investigation
+
+PR #26 head `1922899071a875f0c7821a8e429e7565aee12d66` had a first-attempt PR Verify failure in
+WebKit: the 12-field keyboard route exceeded its existing 30-second deadline, and
+`tests/e2e/builder.spec.ts:116` timed out after 5 seconds because the Employee lookup search input
+remained after clicking Delete. The downloaded GitHub artifact contains the error snapshots but
+not the Playwright trace. The Delete snapshot shows the Delete button focused, the Employee lookup
+still selected, and the prior “Saved settings for Employee lookup” status. The assertion already
+uses Playwright's retrying `toHaveCount(0)`; it was not changed.
+
+The keyboard route is split into four serial stages that share one worker page, so the authoring
+flow remains continuous. The original keyboard actions and final assertions are preserved. In the
+pinned Playwright 1.56.1 Linux/amd64 image with Node 22.22.3 and pnpm 10.10.0, the four stages
+measured 11.8 s, 6.7 s, 5.0 s, and 6.5 s at their slowest browser. Each stage uses the existing
+default 30-second Playwright test deadline. The targeted pointer and keyboard task checks passed
+15/15 across Chromium, Firefox and WebKit. The pointer-only WebKit task took 28.3 s within its
+existing 30-second test deadline.
+
+Delete event diagnosis is not resolved. An earlier uninstrumented pinned WebKit repeat passed
+19/20; the one failure again left the search input present through the 5-second assertion. A later
+event-instrumented repeat passed 20/20. Its passing cases delivered pointerdown, pointerup and
+click, dispatched `RemoveComponent`, and removed the input with no diagnostics. A further
+uninstrumented repeat with `trace: "retain-on-failure"` passed 20/20; the test already uses the
+auto-waiting `toHaveCount(0)` assertion, and no trace was produced because no case failed. The new
+pass is consistent with an intermittent failure, but does not identify its cause; the original CI
+failure and earlier 19/20 run remain unexplained. No product fix or assertion change is claimed.
+
+The full pinned native `pnpm verify` then passed on this split worktree: lint, build, typecheck,
+80 unit files / 483 tests, 1,992 browser checks across Chromium, Firefox and WebKit, size gates,
+and all 16 deterministic work-count checks (exit 0). Log: `/tmp/ourform-pr26-test-split-native-full-verify.log`.
+The same browser assertions passed with the shorter per-stage deadlines before changing the
+split stages to the existing default 30-second deadline; no browser assertion or action changed.
+After that deadline-only change, the targeted pointer/keyboard cases passed 15/15 across the
+three browsers on the native pinned toolchain.
