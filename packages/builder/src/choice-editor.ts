@@ -6,6 +6,9 @@ import type { ComponentNode } from "@ourform/schema";
 import type { UI } from "./types";
 
 type Choice = { value: string; label: string };
+type FocusTarget =
+  | { row: number; control: "label" | "value" | "up" | "down" }
+  | { control: "add" };
 type ChoiceTools = {
   element: typeof import("./types").element;
   button: typeof import("./types").button;
@@ -16,11 +19,14 @@ const english: Readonly<Record<string, string>> = {
   "ofb.choiceLabel": "Label",
   "ofb.choiceValue": "Value",
   "ofb.choiceAdvanced": "Advanced value",
+  "ofb.choiceGroup": "Choice {index}",
+  "ofb.choiceLabelAccessible": "Choice {index} label",
+  "ofb.choiceValueAccessible": "Choice {index} value",
   "ofb.choiceEmpty": "Each choice needs a label and value.",
   "ofb.choiceDuplicate": "Choice values must be unique.",
-  "ofb.moveChoiceUp": "Move {label} up",
-  "ofb.moveChoiceDown": "Move {label} down",
-  "ofb.removeChoice": "Remove {label}",
+  "ofb.moveChoiceUp": "Move choice {index} up",
+  "ofb.moveChoiceDown": "Move choice {index} down",
+  "ofb.removeChoice": "Remove choice {index}",
   "ofb.defaultChoice": "Default choice",
   "ofb.noDefault": "No default",
   "ofb.addChoice": "Add choice",
@@ -92,7 +98,17 @@ export function choiceEditor(
     ui.propertyIssue?.(property.key, message);
     ui.announce(message);
   };
-  const commit = (next: unknown[]) => {
+  const focusTarget = (target?: FocusTarget) => {
+    if (!target) return;
+    const control =
+      "row" in target
+        ? host.querySelector<HTMLElement>(
+            `[data-choice-${target.control}="${target.row}"]`,
+          )
+        : host.querySelector<HTMLElement>("[data-choice-add]");
+    control?.focus();
+  };
+  const commit = (next: unknown[], focus?: FocusTarget) => {
     const choices: Choice[] = [];
     for (const choice of next) {
       if (!choice || typeof choice !== "object" || Array.isArray(choice)) {
@@ -137,6 +153,7 @@ export function choiceEditor(
     problem.textContent = "";
     ui.propertyIssue?.(property.key, undefined);
     draw();
+    focusTarget(focus);
   };
   const importChoices = (text: string) => {
     const parsed = text
@@ -155,12 +172,20 @@ export function choiceEditor(
           value: (columns[1] ?? choiceValue(label, index)).trim(),
         };
       });
-    commit(parsed);
+    commit(
+      parsed,
+      parsed.length ? { row: 0, control: "label" } : { control: "add" },
+    );
   };
   const draw = () => {
     rows.replaceChildren();
     data.forEach((choice, index) => {
       const row = element(ui.document, "div", "", "ofb-choice-row");
+      row.setAttribute("role", "group");
+      row.setAttribute(
+        "aria-label",
+        ui.t("ofb.choiceGroup", { index: index + 1 }),
+      );
       const label = element(
         ui.document,
         "label",
@@ -173,6 +198,10 @@ export function choiceEditor(
       caption.dataset.ofbPrimitive = "Input";
       caption.className = "ofb-primitive";
       caption.dataset.choiceLabel = String(index);
+      caption.setAttribute(
+        "aria-label",
+        ui.t("ofb.choiceLabelAccessible", { index: index + 1 }),
+      );
       caption.addEventListener(
         "change",
         () => {
@@ -210,6 +239,10 @@ export function choiceEditor(
       value.dataset.ofbPrimitive = "Input";
       value.className = "ofb-primitive";
       value.dataset.choiceValue = String(index);
+      value.setAttribute(
+        "aria-label",
+        ui.t("ofb.choiceValueAccessible", { index: index + 1 }),
+      );
       value.addEventListener(
         "change",
         () => {
@@ -229,28 +262,38 @@ export function choiceEditor(
         if (target < 0 || target >= data.length) return;
         const next = [...data];
         [next[index], next[target]] = [next[target]!, next[index]!];
-        commit(next);
+        commit(next, { row: target, control: delta < 0 ? "up" : "down" });
       };
       const up = button(
         ui,
-        ui.t("ofb.moveChoiceUp", { label: choice.label }),
+        ui.t("ofb.moveChoiceUp", { index: index + 1 }),
         () => move(-1),
       );
-      up.disabled = index === 0;
+      up.setAttribute("aria-disabled", String(index === 0));
       up.dataset.choiceMove = "up";
+      up.dataset.choiceUp = String(index);
       row.append(up);
       const down = button(
         ui,
-        ui.t("ofb.moveChoiceDown", { label: choice.label }),
+        ui.t("ofb.moveChoiceDown", { index: index + 1 }),
         () => move(1),
       );
-      down.disabled = index === data.length - 1;
+      down.setAttribute("aria-disabled", String(index === data.length - 1));
       down.dataset.choiceMove = "down";
+      down.dataset.choiceDown = String(index);
       row.append(down);
       const remove = button(
         ui,
-        ui.t("ofb.removeChoice", { label: choice.label }),
-        () => commit(data.filter((_, at) => at !== index)),
+        ui.t("ofb.removeChoice", { index: index + 1 }),
+        () => {
+          const next = data.filter((_, at) => at !== index);
+          commit(
+            next,
+            next.length
+              ? { row: Math.min(index, next.length - 1), control: "label" }
+              : { control: "add" },
+          );
+        },
       );
       remove.dataset.choiceRemove = String(index);
       row.append(remove);
@@ -301,8 +344,12 @@ export function choiceEditor(
   const add = button(ui, ui.t("ofb.addChoice"), () => {
     const index = data.length;
     const label = `${ui.t("ofb.newChoice")} ${index + 1}`;
-    commit([...data, { value: choiceValue(label, index), label }]);
+    commit([...data, { value: choiceValue(label, index), label }], {
+      row: index,
+      control: "label",
+    });
   });
+  add.dataset.choiceAdd = "";
   const pasteLabel = element(
     ui.document,
     "label",

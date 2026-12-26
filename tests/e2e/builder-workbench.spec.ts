@@ -461,7 +461,7 @@ test("Radio structured choices preserve starters and store a typed default", asy
   const edited = page
     .getByRole("dialog")
     .locator('[data-choice-editor="choices"]');
-  await edited.getByRole("button", { name: "Remove Business" }).click();
+  await edited.getByRole("button", { name: "Remove choice 1" }).click();
   await expect(
     edited.getByRole("combobox", { name: "Default choice" }),
   ).toHaveValue("");
@@ -513,7 +513,50 @@ for (const theme of [
     await page.getByRole("button", { name: "Add Select", exact: true }).click();
     const dialog = page.getByRole("dialog");
     const choices = dialog.locator('[data-choice-editor="choices"]');
-    const up = choices.getByRole("button", { name: "Move Option 2 up" });
+    const first = choices.getByRole("group", { name: "Choice 1" });
+    await expect(
+      first.getByRole("textbox", { name: "Choice 1 label" }),
+    ).toHaveValue("Option 1");
+    await first.getByText("Advanced value", { exact: true }).click();
+    await expect(
+      first.getByRole("textbox", { name: "Choice 1 value" }),
+    ).toHaveValue("option1");
+    const unavailableUp = first.getByRole("button", {
+      name: "Move choice 1 up",
+    });
+    await expect(unavailableUp).toHaveAttribute("aria-disabled", "true");
+    await expect(unavailableUp).toBeDisabled();
+    expect(await unavailableUp.ariaSnapshot()).toContain("[disabled]");
+    const tokenStyles = await unavailableUp.evaluate((button) => {
+      const root = button.closest<HTMLElement>(".of-builder");
+      if (!root) throw new Error("Choice editor is outside the builder root.");
+      const probe = document.createElement("span");
+      probe.style.color = "var(--ofb-text-muted)";
+      probe.style.backgroundColor = "var(--ofb-surface-raised)";
+      root.append(probe);
+      const disabled = getComputedStyle(button);
+      const tokens = getComputedStyle(probe);
+      const result = {
+        color: disabled.color,
+        tokenColor: tokens.color,
+        background: disabled.backgroundColor,
+        tokenBackground: tokens.backgroundColor,
+      };
+      probe.remove();
+      return result;
+    });
+    expect(tokenStyles.color).toBe(tokenStyles.tokenColor);
+    expect(tokenStyles.background).toBe(tokenStyles.tokenBackground);
+    await expect(
+      first.getByRole("button", { name: "Move choice 1 down" }),
+    ).toHaveAttribute("aria-disabled", "false");
+    await expect(
+      first.getByRole("button", { name: "Remove choice 1" }),
+    ).toBeVisible();
+    await expect(
+      choices.getByRole("combobox", { name: "Default choice" }),
+    ).toBeVisible();
+    const up = choices.getByRole("button", { name: "Move choice 2 up" });
     await up.focus();
     await page.keyboard.press("Enter");
     await expect(choices.locator('[data-choice-label="0"]')).toHaveValue(
@@ -530,3 +573,97 @@ for (const theme of [
       ),
     ).toEqual([]);
   });
+
+test("choice row focus is restored after add, remove, reorder and paste", async ({
+  page,
+}) => {
+  await page.goto("/builder.html?empty&settingsPreload=none");
+  await page.getByRole("button", { name: "Add Select", exact: true }).click();
+  const choices = page
+    .getByRole("dialog")
+    .locator('[data-choice-editor="choices"]');
+
+  await choices.getByRole("button", { name: "Add choice" }).click();
+  await expect(
+    choices.getByRole("textbox", { name: "Choice 3 label" }),
+  ).toBeFocused();
+
+  const moveThirdUp = choices.getByRole("button", {
+    name: "Move choice 3 up",
+  });
+  await moveThirdUp.focus();
+  await page.keyboard.press("Enter");
+  const moveSecondUp = choices.getByRole("button", {
+    name: "Move choice 2 up",
+  });
+  await expect(moveSecondUp).toBeFocused();
+  await page.keyboard.press("Enter");
+  const moveFirstUp = choices.getByRole("button", {
+    name: "Move choice 1 up",
+  });
+  await expect(moveFirstUp).toBeFocused();
+  await expect(moveFirstUp).toHaveAttribute("aria-disabled", "true");
+  const boundaryOrder = await choices
+    .locator("[data-choice-label]")
+    .evaluateAll((controls) =>
+      controls.map((control) => (control as HTMLInputElement).value),
+    );
+  for (const key of ["Enter", "Space"]) {
+    await page.keyboard.press(key);
+    await expect(moveFirstUp).toBeFocused();
+    expect(
+      await choices
+        .locator("[data-choice-label]")
+        .evaluateAll((controls) =>
+          controls.map((control) => (control as HTMLInputElement).value),
+        ),
+    ).toEqual(boundaryOrder);
+  }
+  const moveFirstUpBox = await moveFirstUp.boundingBox();
+  if (!moveFirstUpBox) throw new Error("Move control is not visible.");
+  await page.mouse.click(
+    moveFirstUpBox.x + moveFirstUpBox.width / 2,
+    moveFirstUpBox.y + moveFirstUpBox.height / 2,
+  );
+  expect(
+    await page
+      .getByRole("dialog")
+      .evaluate(
+        (dialog) =>
+          document.activeElement === dialog ||
+          dialog.contains(document.activeElement),
+      ),
+  ).toBe(true);
+  expect(
+    await choices
+      .locator("[data-choice-label]")
+      .evaluateAll((controls) =>
+        controls.map((control) => (control as HTMLInputElement).value),
+      ),
+  ).toEqual(boundaryOrder);
+
+  await choices.getByRole("button", { name: "Remove choice 1" }).click();
+  await expect(
+    choices.getByRole("textbox", { name: "Choice 1 label" }),
+  ).toBeFocused();
+  await choices.getByRole("button", { name: "Remove choice 1" }).click();
+  await expect(
+    choices.getByRole("textbox", { name: "Choice 1 label" }),
+  ).toBeFocused();
+  await choices.getByRole("button", { name: "Remove choice 1" }).click();
+  await expect(
+    choices.getByRole("button", { name: "Add choice" }),
+  ).toBeFocused();
+
+  await choices
+    .locator("[data-choice-paste]")
+    .fill("North | north\nSouth | south");
+  await choices.getByRole("button", { name: "Import choices" }).click();
+  await expect(
+    choices.getByRole("textbox", { name: "Choice 1 label" }),
+  ).toBeFocused();
+  await choices.getByRole("button", { name: "Remove choice 2" }).click();
+  await expect(
+    choices.getByRole("textbox", { name: "Choice 1 label" }),
+  ).toBeFocused();
+});
