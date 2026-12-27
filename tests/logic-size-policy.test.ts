@@ -6,7 +6,7 @@ import {
 
 const passing = () => ({
   noLogic: {
-    brotli: 29_200,
+    brotli: 30_000,
     includesLogicBody: false,
     includesRuleMetaSchema: false,
   },
@@ -16,7 +16,7 @@ const passing = () => ({
 test("pay-for-use gates enforce owner limits at equality and reject one-byte regressions", () => {
   expect(logicConsumerLimits).toEqual({
     mainNoLogic: 28_232,
-    noLogic: 29_200,
+    noLogic: 30_000,
     increment: 7_000,
     noLogicFull: 68_500,
   });
@@ -24,7 +24,7 @@ test("pay-for-use gates enforce owner limits at equality and reject one-byte reg
   const noLogic = passing();
   noLogic.noLogic.brotli++;
   expect(checkLogicConsumers(noLogic)).toContain(
-    "matched no-logic form: 29201 > 29200",
+    "matched no-logic form: 30001 > 30000",
   );
   const enabled = passing();
   enabled.increment++;

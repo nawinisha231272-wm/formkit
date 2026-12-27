@@ -19,3 +19,6 @@ docs/rehearsals/m09c-logic/attempt-2/TRIAL-REPORT.md
 docs/rehearsals/m09c-logic/attempt-3/PROMPT.md
 # Isolated trial folders preserve exact prompts, exports, screenshots, logs, and reports.
 docs/rehearsals/m09c-logic/attempt-*/
+
+# Playwright accessibility snapshots are retained verbatim as diagnostic evidence.
+docs/reviews/m09e-delete-diagnostic/linux-webkit-first-failure-error-context.md
