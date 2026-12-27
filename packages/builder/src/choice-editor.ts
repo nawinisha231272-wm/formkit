@@ -46,9 +46,19 @@ const english: Readonly<Record<string, string>> = {
   "ofb.tabsMinimum": "Keep at least one tab.",
   "ofb.tabsInvalid": "Each tab needs a unique slot name and a label.",
   "ofb.tabOccupied": "This tab has components. Move them before removing it.",
+  "ofb.group.Layout": "Layout",
+  "ofb.columns": "Columns",
+  "ofb.columnWidth": "Column {index} width (out of 12)",
+  "ofb.columnsTotal": "Column widths must add up to 12.",
+  "ofb.columnsWidth": "Column widths must be whole numbers from 1 to 12.",
+  "ofb.columnsMinimum": "A layout must keep at least one column.",
+  "ofb.columnOccupied":
+    "Column {index} contains components. Move them before removing it.",
+  "ofb.removeColumn": "Remove column {index}",
+  "ofb.addColumn": "Add column",
 };
 
-function choiceMessage(base: UI["t"]): UI["t"] {
+export function choiceMessage(base: UI["t"]): UI["t"] {
   return (key, params) => {
     const translated = base(key, params);
     const template = translated === key ? english[key] : translated;
@@ -240,9 +250,14 @@ export function choiceEditor(
       caption.dataset.choiceLabel = String(index);
       caption.setAttribute(
         "aria-label",
-        ui.t(mode === "tabs" ? "ofb.tabLabelAccessible" : "ofb.choiceLabelAccessible", {
-          index: index + 1,
-        }),
+        ui.t(
+          mode === "tabs"
+            ? "ofb.tabLabelAccessible"
+            : "ofb.choiceLabelAccessible",
+          {
+            index: index + 1,
+          },
+        ),
       );
       if (mode === "tabs") caption.dataset.tabLabel = String(index);
       caption.addEventListener(
@@ -361,6 +376,7 @@ export function choiceEditor(
             )
           ) {
             fail(ui.t("ofb.tabOccupied"));
+            remove.focus();
             return;
           }
           if (mode === "tabs" && data.length <= 1) {
@@ -377,6 +393,12 @@ export function choiceEditor(
         },
       );
       remove.dataset.choiceRemove = String(index);
+      if (mode === "tabs")
+        remove.addEventListener(
+          "mousedown",
+          (event) => event.preventDefault(),
+          { signal: ui.signal },
+        );
       row.append(remove);
       rows.append(row);
     });
@@ -432,16 +454,16 @@ export function choiceEditor(
         while (data.some((choice) => choice.value === `tab_${suffix}`))
           suffix++;
         const label = ui.t("ofb.newTab", { index: index + 1 });
-        commit(
-          [...data, { value: `tab_${suffix}`, label }],
-          { row: index, control: "label" },
-        );
+        commit([...data, { value: `tab_${suffix}`, label }], {
+          row: index,
+          control: "label",
+        });
       } else {
         const label = `${ui.t("ofb.newChoice")} ${index + 1}`;
-        commit(
-          [...data, { value: choiceValue(label, index), label }],
-          { row: index, control: "label" },
-        );
+        commit([...data, { value: choiceValue(label, index), label }], {
+          row: index,
+          control: "label",
+        });
       }
     },
   );

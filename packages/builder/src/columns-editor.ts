@@ -1,36 +1,9 @@
 import { UpdateComponent } from "@ourform/builder-core";
 import { componentChildren } from "@ourform/schema";
 import type { ComponentColumn, ComponentNode } from "@ourform/schema";
-import { defaultMessage } from "@ourform/sdk";
+import { choiceMessage } from "./choice-editor";
 import { button, element } from "./types";
 import type { UI } from "./types";
-
-const english: Readonly<Record<string, string>> = {
-  "ofb.group.Layout": "Layout",
-  "ofb.columns": "Columns",
-  "ofb.columnWidth": "Column {index} width (out of 12)",
-  "ofb.columnsTotal": "Column widths must add up to 12.",
-  "ofb.columnsWidth": "Column widths must be whole numbers from 1 to 12.",
-  "ofb.columnsMinimum": "A layout must keep at least one column.",
-  "ofb.columnOccupied":
-    "Column {index} contains components. Move them before removing it.",
-  "ofb.removeColumn": "Remove column {index}",
-  "ofb.addColumn": "Add column",
-};
-
-function message(
-  ui: UI,
-  key: string,
-  params?: Record<string, unknown>,
-): string {
-  const translated = ui.t(key, params);
-  const template = translated === key ? english[key] : translated;
-  return template
-    ? template.replace(/\{([A-Za-z0-9_]+)\}/g, (match, name: string) =>
-        params?.[name] === undefined ? match : String(params[name]),
-      )
-    : defaultMessage(key, params);
-}
 
 function all(nodes: ComponentNode[]): ComponentNode[] {
   return nodes.flatMap((node) => [node, ...all(componentChildren(node))]);
@@ -48,20 +21,19 @@ export function renderColumnsEditor(
   ui: UI,
   selected: string,
 ): void {
+  const message = choiceMessage(ui.t);
   const node = find(ui, selected);
   if (node?.type !== "columns" || !node.columns) return;
   let group = host.querySelector<HTMLElement>('[data-property-group="Layout"]');
   if (!group) {
     group = element(ui.document, "fieldset");
     group.dataset.propertyGroup = "Layout";
-    group.append(
-      element(ui.document, "legend", message(ui, "ofb.group.Layout")),
-    );
+    group.append(element(ui.document, "legend", message("ofb.group.Layout")));
     host.append(group);
   }
   const editor = element(ui.document, "section", "", "ofb-choice-editor");
   editor.dataset.columnsEditor = "";
-  const heading = element(ui.document, "h3", message(ui, "ofb.columns"));
+  const heading = element(ui.document, "h3", message("ofb.columns"));
   const rows = element(ui.document, "div", "", "ofb-choice-rows");
   const alert = element(ui.document, "p", "", "ofb-choice-problem");
   alert.setAttribute("role", "alert");
@@ -71,13 +43,16 @@ export function renderColumnsEditor(
     ui.propertyIssue?.("JSON", reason);
     ui.announce(reason);
   };
-  const update = (columns: NonNullable<ComponentNode["columns"]>) => {
+  const update = (
+    columns: NonNullable<ComponentNode["columns"]>,
+    focus?: { control: "width" | "remove"; index: number },
+  ) => {
     if (
       columns.length < 1 ||
       columns.length > 12 ||
       columns.reduce((sum, column) => sum + column.width, 0) !== 12
     ) {
-      fail(message(ui, "ofb.columnsTotal"));
+      fail(message("ofb.columnsTotal"));
       return;
     }
     const current = find(ui, selected);
@@ -95,6 +70,13 @@ export function renderColumnsEditor(
     alert.textContent = "";
     ui.propertyIssue?.("JSON", undefined);
     draw();
+    if (focus) {
+      const attribute =
+        focus.control === "width" ? "data-column-width" : "data-column-remove";
+      rows
+        .querySelector<HTMLElement>(`[${attribute}="${focus.index}"]`)
+        ?.focus();
+    }
   };
   const draw = () => {
     rows.replaceChildren();
@@ -103,7 +85,7 @@ export function renderColumnsEditor(
       const caption = element(
         ui.document,
         "label",
-        message(ui, "ofb.columnWidth", { index: index + 1 }),
+        message("ofb.columnWidth", { index: index + 1 }),
         "of-builder-property",
       );
       const field = element(ui.document, "input");
@@ -120,7 +102,7 @@ export function renderColumnsEditor(
         () => {
           const width = Number(field.value);
           if (!Number.isInteger(width) || width < 1 || width > 12) {
-            fail(message(ui, "ofb.columnsWidth"));
+            fail(message("ofb.columnsWidth"));
             return;
           }
           const delta = width - column.width;
@@ -131,7 +113,7 @@ export function renderColumnsEditor(
               entry.width - delta <= 12,
           );
           if (balance < 0) {
-            fail(message(ui, "ofb.columnsTotal"));
+            fail(message("ofb.columnsTotal"));
             return;
           }
           const next = columns.map((entry) => ({
@@ -146,7 +128,7 @@ export function renderColumnsEditor(
             ...next[balance]!,
             width: (next[balance]!.width - delta) as ComponentColumn["width"],
           };
-          update(next);
+          update(next, { control: "width", index });
         },
         { signal: ui.signal },
       );
@@ -154,14 +136,14 @@ export function renderColumnsEditor(
       row.append(caption);
       const remove = button(
         ui,
-        message(ui, "ofb.removeColumn", { index: index + 1 }),
+        message("ofb.removeColumn", { index: index + 1 }),
         () => {
           if (column.components.length) {
-            fail(message(ui, "ofb.columnOccupied", { index: index + 1 }));
+            fail(message("ofb.columnOccupied", { index: index + 1 }));
             return;
           }
           if (columns.length <= 1) {
-            fail(message(ui, "ofb.columnsMinimum"));
+            fail(message("ofb.columnsMinimum"));
             return;
           }
           const target = index === 0 ? 1 : index - 1;
@@ -174,14 +156,18 @@ export function renderColumnsEditor(
             width: (next[targetAfterRemoval]!.width +
               column.width) as ComponentColumn["width"],
           };
-          update(next);
+          update(next, {
+            control: "remove",
+            index: targetAfterRemoval,
+          });
         },
       );
+      remove.dataset.columnRemove = String(index);
       row.append(remove);
       rows.append(row);
     });
   };
-  const add = button(ui, message(ui, "ofb.addColumn"), () => {
+  const add = button(ui, message("ofb.addColumn"), () => {
     const columns = currentColumns();
     const source = columns.reduce(
       (largest, column, index) =>
@@ -189,7 +175,7 @@ export function renderColumnsEditor(
       0,
     );
     if (columns[source]!.width <= 1) {
-      fail(message(ui, "ofb.columnsTotal"));
+      fail(message("ofb.columnsTotal"));
       return;
     }
     const next = columns.map((column) => ({
