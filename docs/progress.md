@@ -4094,3 +4094,19 @@ PR #27's first push Verify failed on the unsplit 12-field WebKit keyboard task; 
 passed. PR #28 merged the four-stage test split as 68a3c1277df3e86474cf86a30924fe581acfe5f2,
 and PR #26 S5a.1 merged as 90fc783728c8f5f6365f59de098ed8dac4507c1d with first-attempt
 Verify green. The security patch then merged as b8474b2b9a5601f98f4a87fc34bff072eec6c6b0.
+
+### Owner disposition — M09e intermittent Delete interaction deferred to M11 (2026-12-27)
+
+The owner accepted deferring the unresolved intermittent WebKit Delete miss to M11. Three
+distinct failures were observed in emulated Linux WebKit: the original 50-repeat diagnostic had
+49 passes and one failure; a separate pinpointed first-run failed after 16.7 seconds; and a
+separate toolbar-observer run failed at repetition 49 after 48 passes (repetitions 50–100 did not
+run). Native macOS WebKit passed 50/50, a deeper Linux repeat passed 50/50, and a later Linux
+confirmation passed 100/100. These results do not establish an emulation-only cause. The two
+later instrumented failures recorded pointerdown on Delete and pointerup/click retargeted to the
+canvas panel; no Delete dispatch or data-loss event was observed, and the field remained selected
+and present. The mechanism remains unproven. The proposed focusin-placement reproducer was
+unsupported by the retained 100-run evidence (189 focusin placements, zero placement/geometry
+changes; zero reproduction tests launched). Assertions and timeouts are unchanged. Any CI
+recurrence stays red and stops for triage; no rerun-to-green or extra sweep. See [the M11 follow-up
+and evidence hashes](reviews/m09e-delete-m11-deferral.md).
