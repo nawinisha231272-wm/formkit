@@ -56,20 +56,20 @@ The initial tracked summary is [the first instrumented Linux WebKit run](./m09e-
 Raw logs and traces remain outside the repository; this draft does not add the large diagnostic
 archive. Hashes below identify the retained local files.
 
-| Evidence | Result / SHA-256 |
-| --- | --- |
-| Original 49/50 diagnostic: report, `/private/tmp/ourform-delete-diagnostic-90fc/DELETE-DIAGNOSTIC-REPORT.md` | `1f1a60b9ff4664a150c1a8c685b8cbea6006a7dbe475103009204d5afef26cad` |
-| Original 49/50 diagnostic: run log | `1313c2dcbc803549332d4e85e3ad1fd3f1867419d20e3f00055520987c96f3a8` |
+| Evidence                                                                                                                                                            | Result / SHA-256                                                   |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Original 49/50 diagnostic: report, `/private/tmp/ourform-delete-diagnostic-90fc/DELETE-DIAGNOSTIC-REPORT.md`                                                        | `1f1a60b9ff4664a150c1a8c685b8cbea6006a7dbe475103009204d5afef26cad` |
+| Original 49/50 diagnostic: run log                                                                                                                                  | `1313c2dcbc803549332d4e85e3ad1fd3f1867419d20e3f00055520987c96f3a8` |
 | Original 49/50 diagnostic: failing trace, `.../diagnostic/linux/test-results/builder-registry-palette-a-42cfb-preview-patches-and-history-webkit-repeat2/trace.zip` | `065c187ea45a3d48dc4f182d6abfcc5965d2f84f9ce4011a475b930137be0071` |
-| Separate 16.7-second first-run failure: tracked summary, `docs/reviews/m09e-delete-diagnostic/linux-webkit-first-run.md` | `c3d96c90d95a468d26e12c2c20eaf1328d8633132c5d7517b9342d96d49f3ce7` |
-| Separate 16.7-second first-run failure: accessibility/error context, `docs/reviews/m09e-delete-diagnostic/linux-webkit-first-failure-error-context.md` | `2fffee0742a6d81961189ca7f359bd1e6c3b5f21dff4275350594c5cbfc77193` |
-| Separate observer run, failure #49: `RESULT.md` | `ee621696451dcad483a1674509d6c1cbb0c2641bceee870fe2e73f684ed960a2` |
-| Separate observer run, failure #49: event record `observer-webkit-49.json` | `a35ba95af70b9bf274894f68a1bb0c946fd31f42e7f06ef5d244f62e458b2f8b` |
-| Separate observer run, failure #49: trace | `5bf563f6127de067ec479e230afa537b6fc396d715e11469acfc7837dc1dedb2` |
-| Separate observer run, failure #49: run log `linux-webkit-delete-observation.log` (not the 100/100 confirmation log) | `49989a46c5a73a352a6bbabf532655b138eee1b6e69799e03dd514d961e2d7fa` |
-| Later 100/100 confirmation: `RUN.md` | `860786507b17576155f91fdc84948cac46f331080797ade9a605ce59b1f5fb2f` |
-| Later 100/100 confirmation: observer archive (kept local, not added to Git) | `76492a8b856e7e7f3ebe0ed231ce3aa151be0aa4f557eecf6ee1949a5ae64d57` |
-| Later 100/100 confirmation: per-file observer hash manifest | `7d22755f015c04693dfc68cd73c72ee34249f2e6973731769ee9e839aba6fb0b` |
+| Separate 16.7-second first-run failure: tracked summary, `docs/reviews/m09e-delete-diagnostic/linux-webkit-first-run.md`                                            | `c3d96c90d95a468d26e12c2c20eaf1328d8633132c5d7517b9342d96d49f3ce7` |
+| Separate 16.7-second first-run failure: accessibility/error context, `docs/reviews/m09e-delete-diagnostic/linux-webkit-first-failure-error-context.md`              | `2fffee0742a6d81961189ca7f359bd1e6c3b5f21dff4275350594c5cbfc77193` |
+| Separate observer run, failure #49: `RESULT.md`                                                                                                                     | `ee621696451dcad483a1674509d6c1cbb0c2641bceee870fe2e73f684ed960a2` |
+| Separate observer run, failure #49: event record `observer-webkit-49.json`                                                                                          | `a35ba95af70b9bf274894f68a1bb0c946fd31f42e7f06ef5d244f62e458b2f8b` |
+| Separate observer run, failure #49: trace                                                                                                                           | `5bf563f6127de067ec479e230afa537b6fc396d715e11469acfc7837dc1dedb2` |
+| Separate observer run, failure #49: run log `linux-webkit-delete-observation.log` (not the 100/100 confirmation log)                                                | `49989a46c5a73a352a6bbabf532655b138eee1b6e69799e03dd514d961e2d7fa` |
+| Later 100/100 confirmation: `RUN.md`                                                                                                                                | `860786507b17576155f91fdc84948cac46f331080797ade9a605ce59b1f5fb2f` |
+| Later 100/100 confirmation: observer archive (kept local, not added to Git)                                                                                         | `76492a8b856e7e7f3ebe0ed231ce3aa151be0aa4f557eecf6ee1949a5ae64d57` |
+| Later 100/100 confirmation: per-file observer hash manifest                                                                                                         | `7d22755f015c04693dfc68cd73c72ee34249f2e6973731769ee9e839aba6fb0b` |
 
 The first failure and 100-run confirmation use source baseline
 `90fc783728c8f5f6365f59de098ed8dac4507c1d`. The temporary diagnostic hooks were kept outside
