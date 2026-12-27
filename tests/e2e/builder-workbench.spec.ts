@@ -505,6 +505,226 @@ for (const theme of [
   "bootstrap5",
   "tailwind",
   "material",
+]) {
+  test(`${theme}: Tabs settings preserve stable slots and occupied children`, async ({
+    page,
+  }) => {
+    await page.goto(
+      `/builder.html?fixture&theme=${theme}&settingsPreload=none`,
+    );
+    const before = await page.evaluate(() =>
+      JSON.stringify(window.miniBuilder.builder.getState().definition),
+    );
+    const item = page.getByRole("treeitem", {
+      name: "Customer details",
+      exact: true,
+    });
+    await item.locator(":scope > .of-builder-tree-name").click();
+    await page
+      .locator('[data-builder-part="inspector"]')
+      .getByRole("button", { name: "Edit settings", exact: true })
+      .click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByRole("tab", { name: "Layout", exact: true }).click();
+    const tabs = dialog.locator("[data-tabs-editor]");
+    await expect(tabs.locator("[data-tab-label]")).toHaveCount(2);
+    await expect(tabs.locator('[data-tab-occupied="first"]')).toBeVisible();
+    const profile = tabs.getByRole("group", { name: "Tab 1", exact: true });
+    await expect(
+      profile.getByRole("textbox", { name: "Tab 1 label", exact: true }),
+    ).toHaveValue("Profile");
+    const occupiedRemove = tabs.getByRole("button", {
+      name: "Remove Profile",
+      exact: true,
+    });
+    await occupiedRemove.focus();
+    await occupiedRemove.press("Enter");
+    await expect(tabs.getByRole("alert")).toHaveText(
+      "This tab has components. Move them before removing it.",
+    );
+    await expect(occupiedRemove).toBeFocused();
+    await tabs.locator('[data-tab-label="0"]').focus();
+    await occupiedRemove.click();
+    await expect(occupiedRemove).toBeFocused();
+    await tabs.locator('[data-tab-label="0"]').fill("Overview");
+    await tabs.locator('[data-tab-label="0"]').press("Tab");
+    await tabs
+      .getByRole("button", { name: "Move Contact up", exact: true })
+      .click();
+    await expect(
+      tabs.getByRole("button", { name: "Move Contact up", exact: true }),
+    ).toBeFocused();
+    await tabs.getByRole("button", { name: "Add tab", exact: true }).click();
+    await expect(
+      tabs.getByRole("textbox", { name: "Tab 3 label", exact: true }),
+    ).toBeFocused();
+    const axe = await new AxeBuilder({ page }).analyze();
+    expect(
+      axe.violations.filter((violation) =>
+        ["serious", "critical"].includes(violation.impact ?? ""),
+      ),
+    ).toEqual([]);
+    await dialog.getByRole("button", { name: "Save", exact: true }).click();
+    expect(
+      await page.evaluate(() =>
+        window.miniBuilder.builder
+          .getState()
+          .history.past.map((command) => command.type),
+      ),
+    ).toEqual(["UpdateComponent"]);
+    const saved = await page.evaluate(() =>
+      JSON.stringify(window.miniBuilder.builder.getState().definition),
+    );
+    const definition = JSON.parse(saved) as {
+      components: Array<{
+        properties?: { tabs?: unknown };
+        components?: Array<{ id: string; slot?: string }>;
+      }>;
+    };
+    expect(definition.components[0]?.properties?.tabs).toEqual([
+      { value: "second", label: "Contact" },
+      { value: "first", label: "Overview" },
+      { value: "tab_1", label: "Tab 3" },
+    ]);
+    expect(
+      definition.components[0]?.components?.map((child) => [
+        child.id,
+        child.slot,
+      ]),
+    ).toEqual([
+      ["panel", "first"],
+      ["contact", "second"],
+    ]);
+    await page.getByRole("button", { name: "Undo", exact: true }).click();
+    expect(
+      await page.evaluate(() =>
+        JSON.stringify(window.miniBuilder.builder.getState().definition),
+      ),
+    ).toBe(before);
+    await page.getByRole("button", { name: "Redo", exact: true }).click();
+    expect(
+      await page.evaluate(() =>
+        JSON.stringify(window.miniBuilder.builder.getState().definition),
+      ),
+    ).toBe(saved);
+    await page.getByRole("tab", { name: "JSON", exact: true }).click();
+    await page.locator("#builder-json").fill(saved);
+    await page.getByRole("button", { name: "Apply JSON", exact: true }).click();
+    expect(
+      await page.evaluate(() =>
+        JSON.stringify(window.miniBuilder.builder.getState().definition),
+      ),
+    ).toBe(saved);
+  });
+
+  test(`${theme}: Columns settings rebalance widths without dropping children`, async ({
+    page,
+  }) => {
+    await page.goto(
+      `/builder.html?fixture&theme=${theme}&settingsPreload=none`,
+    );
+    const before = await page.evaluate(() =>
+      JSON.stringify(window.miniBuilder.builder.getState().definition),
+    );
+    const item = page.getByRole("treeitem", {
+      name: "Name and rating",
+      exact: true,
+    });
+    await item.locator(":scope > .of-builder-tree-name").click();
+    await page
+      .locator('[data-builder-part="inspector"]')
+      .getByRole("button", { name: "Edit settings", exact: true })
+      .click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByRole("tab", { name: "Layout", exact: true }).click();
+    const columns = dialog.locator("[data-columns-editor]");
+    await expect(columns.locator("[data-column-width]")).toHaveCount(2);
+    await columns.locator('[data-column-width="0"]').fill("4");
+    await columns.locator('[data-column-width="0"]').press("Enter");
+    await expect(columns.locator('[data-column-width="0"]')).toBeFocused();
+    await columns
+      .getByRole("button", { name: "Add column", exact: true })
+      .click();
+    await expect(columns.locator("[data-column-width]")).toHaveCount(3);
+    const occupiedRemove = columns.getByRole("button", {
+      name: "Remove column 2",
+      exact: true,
+    });
+    await occupiedRemove.focus();
+    await occupiedRemove.press("Enter");
+    await expect(columns.getByRole("alert")).toHaveText(
+      "Column 2 contains components. Move them before removing it.",
+    );
+    await expect(columns.locator("[data-column-width]")).toHaveCount(3);
+    await expect(occupiedRemove).toBeFocused();
+    await columns.locator('[data-column-width="0"]').fill("5");
+    await columns.locator('[data-column-width="0"]').press("Tab");
+    await expect(columns.getByRole("alert")).toBeEmpty();
+    await columns
+      .getByRole("button", { name: "Remove column 3", exact: true })
+      .click();
+    await expect(columns.locator("[data-column-width]")).toHaveCount(2);
+    await expect(
+      columns.getByRole("button", { name: "Remove column 2", exact: true }),
+    ).toBeFocused();
+    const axe = await new AxeBuilder({ page }).analyze();
+    expect(
+      axe.violations.filter((violation) =>
+        ["serious", "critical"].includes(violation.impact ?? ""),
+      ),
+    ).toEqual([]);
+    await dialog.getByRole("button", { name: "Save", exact: true }).click();
+    expect(
+      await page.evaluate(() =>
+        window.miniBuilder.builder
+          .getState()
+          .history.past.map((command) => command.type),
+      ),
+    ).toEqual(["UpdateComponent"]);
+    const savedJson = await page.evaluate(() =>
+      JSON.stringify(window.miniBuilder.builder.getState().definition),
+    );
+    const saved = await page.evaluate(
+      () =>
+        window.miniBuilder.builder.getState().definition.components[0]!
+          .components?.[0]?.components?.[0],
+    );
+    if (!saved) throw new Error("Columns layout was not saved.");
+    expect(saved.columns?.map((column) => column.width)).toEqual([5, 7]);
+    expect(
+      saved.columns?.map((column) =>
+        column.components.map((child) => child.id),
+      ),
+    ).toEqual([["name"], ["rating"]]);
+    await page.getByRole("button", { name: "Undo", exact: true }).click();
+    expect(
+      await page.evaluate(() =>
+        JSON.stringify(window.miniBuilder.builder.getState().definition),
+      ),
+    ).toBe(before);
+    await page.getByRole("button", { name: "Redo", exact: true }).click();
+    expect(
+      await page.evaluate(() =>
+        JSON.stringify(window.miniBuilder.builder.getState().definition),
+      ),
+    ).toBe(savedJson);
+    await page.getByRole("tab", { name: "JSON", exact: true }).click();
+    await page.locator("#builder-json").fill(savedJson);
+    await page.getByRole("button", { name: "Apply JSON", exact: true }).click();
+    expect(
+      await page.evaluate(() =>
+        JSON.stringify(window.miniBuilder.builder.getState().definition),
+      ),
+    ).toBe(savedJson);
+  });
+}
+
+for (const theme of [
+  "base",
+  "bootstrap4",
+  "bootstrap5",
+  "tailwind",
+  "material",
 ])
   test(`${theme}: structured choice editor supports keyboard and pointer with axe clean`, async ({
     page,

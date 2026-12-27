@@ -4025,6 +4025,34 @@ allowance. Bulk and Bulk Retry remain 4,800, and no other ceiling changed. These
 recorded in [ADR-0023](adr/0023-field-aware-editors-and-lazy-retry.md); gate tests assert equality
 passes and a one-byte overage fails.
 
+**Owner amendment — S5b full closure (2026-12-27 08:48:34 AM ET):** the owner approved a
+78,200-byte full initial closure ceiling for S5b only, based on the measured 78,151 bytes. The
+canonical gate and its equality/one-byte-over policy test now use 78,200. All other budgets
+remain unchanged, including matched no-logic 30,000, builder UI 32,600, builder-core 8,300,
+Settings/Retry 12,500 for S5b only, and Bulk/Retry 4,800. This allowance does not apply to other
+work.
+
+**S5b final local verification (2026-12-27):** after applying the S5b-only full-closure ceiling,
+pinned `CI=true pnpm verify` passed (exit 0) with Node 22.22.3 and pnpm 10.10.0: lint, build,
+typecheck, 81 unit files / 484 tests, 2,025 browser checks across Chromium, Firefox and WebKit,
+all size gates, and 16/16 deterministic work-count checks. The exact log is
+`/tmp/ourform-m09e-s5b-final-verify-3.log` (SHA-256
+`3909d624bd24f867365c0843e2dba9d2123767e526d30caef1a1909952d69a52`). Measurements: builder
+UI 32,472/32,600; builder-core 7,675/8,300; full initial closure 78,151/78,200; matched
+no-logic 29,954/30,000; logic-enabled form 36,328; opt-in increment 6,374/7,000; Settings and
+Retry 12,459/12,500 each; Logic 11,809/11,900; JSON 671/8,000; map 4,132/10,000; Logic/JSON/map
+16,612/28,000; Logic/JSON/map/Settings 29,071/36,000; command bar 3,586/4,500; quick-add
+1,869/3,750; Bulk and Retry 4,789/4,800 and 4,779/4,800; planning and Retry 1,547/1,750 each;
+Data and Retry 269/300 each. The policy test verifies equality passes and one byte over fails.
+Two earlier full-verify attempts stopped at formatting and a missing `.mjs` declaration; both
+were corrected before this successful run without changing assertions or ceilings. Push and
+first-attempt CI are pending.
+
+Post-verification `pnpm lint` passed after recording the result. `pnpm audit --prod` reported
+“No known vulnerabilities found” (log: `/tmp/ourform-m09e-s5b-production-audit.log`). The prior
+one-byte STOP and its disposition are preserved in
+[the S5b size review](reviews/m09e-s5b-size-stop.md).
+
 The newly authorized Delete diagnostic stopped at its first instrumented pinned Linux WebKit
 failure. A trusted pointerdown targeted the Delete button, while pointerup/click targeted the
 enclosing canvas panel; the drag click-suppression flag was false, no RemoveComponent dispatch
@@ -4048,3 +4076,21 @@ builder UI 32,454/32,600; builder-core 7,655/8,300; full initial closure 78,138/
 matched no-logic consumer 29,972/30,000; Logic increment 6,400/7,000; Settings and Retry
 9,684/11,050 each; Bulk 4,786/4,800 and Retry 4,766/4,800. No other ceiling changed. The
 verification used isolated E2E ports 43273–43280 and left the owner demo untouched.
+
+### M09e S5b pre-rebase verification (historical)
+
+At commit 43ba2926ecbf850ce098f15c1ab988936a52f298, a full pinned verify passed with 80 unit
+files / 483 tests, 2,013 browser checks, all size gates, and 16/16 count checks. Historical
+measurements were builder UI 32,466/32,600; builder-core 7,669/8,300; full closure
+77,319/77,500; no-logic 29,133/29,200; Logic increment 6,358/7,000; Settings/Retry
+12,226/12,300; Bulk 4,789/4,800; Bulk Retry 4,779/4,800; Logic 11,809/11,900; map
+4,132/10,000. Indexing counted 500 visits in 12.687667 ms; bulk Delete, Move and Required
+each counted 500 child commands, one publication and one history entry. These are historical
+pre-rebase values and are not current gate evidence. The owner later approved 12,500 bytes for
+S5b Settings and Settings Retry only, based on the 12,459 measurement; the merged security
+patch separately set full/no-logic ceilings to 78,150/30,000. Rebased measurements are pending.
+
+PR #27's first push Verify failed on the unsplit 12-field WebKit keyboard task; its PR Verify
+passed. PR #28 merged the four-stage test split as 68a3c1277df3e86474cf86a30924fe581acfe5f2,
+and PR #26 S5a.1 merged as 90fc783728c8f5f6365f59de098ed8dac4507c1d with first-attempt
+Verify green. The security patch then merged as b8474b2b9a5601f98f4a87fc34bff072eec6c6b0.
