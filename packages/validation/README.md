@@ -68,3 +68,8 @@ Combined calculations use the field formula at position zero, with active root f
 rule order. If no root formula is active, the field formula returns. Its allowOverride governs the
 combined result: allowed user overrides are accepted and validated in Node; protected results reject
 forgery. With no own formula, existing otherwise/revert clearing and later user edits are preserved.
+
+`validateSubmission` uses the same resolved custom validation messages as a browser session. A
+configured translation key is used when the host resolves it; otherwise an author literal wins,
+then the host's library-default translation and English default. See spec 01 for message fields,
+recognized codes and the 512-code-point limit.

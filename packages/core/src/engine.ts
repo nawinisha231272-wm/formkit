@@ -45,7 +45,15 @@ export class Registry {
           ? { slots: snapshot(model.slots) }
           : {}),
         ...(model.validators
-          ? { validators: Object.freeze([...model.validators]) }
+          ? {
+              validators: Object.freeze(
+                model.validators.map((validator) =>
+                  typeof validator === "string"
+                    ? validator
+                    : Object.freeze({ ...validator }),
+                ),
+              ),
+            }
           : {}),
       }) as ComponentModel,
     );
@@ -394,13 +402,20 @@ export class Engine {
     for (const entry of nodes) {
       const compiledValidators: CompiledValidator[] = [];
       const rules = [
-        ...(entry.model.validators ?? []).map((validator) => ({ validator })),
+        ...(entry.model.validators ?? []).map((validator) =>
+          typeof validator === "string"
+            ? { validator }
+            : { validator: validator.name, implementation: validator },
+        ),
         ...(entry.node.validation?.custom ?? []),
       ];
       for (const rule of rules) {
-        const validator = Object.hasOwn(this.validators, rule.validator)
-          ? this.validators[rule.validator]
-          : undefined;
+        const validator =
+          "implementation" in rule
+            ? rule.implementation
+            : Object.hasOwn(this.validators, rule.validator)
+              ? this.validators[rule.validator]
+              : undefined;
         if (!validator) {
           error(
             "unsupported-validator",

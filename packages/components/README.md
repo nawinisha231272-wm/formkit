@@ -5,6 +5,11 @@ Exports: textField, numberField, checkboxField and ratingField. Register each .m
 put .views in the renderer's per-form view map.
 
 Text is a string input, Number is number|null (zero is valid), Checkbox is boolean and Rating is number|null.
+Number accepts optional `validation.step` (> 0) and `validation.decimals` (integer 0–15). Values off
+the step grid or with too many decimal places fail the same registered Number model validator in
+browser and Node validation; values are never rounded. A configured minimum anchors the grid, otherwise
+the grid is anchored at zero. Generated builder Settings use numeric inputs for Number defaults, step
+and decimal-place rules.
 An unset Rating is null and fails required validation. Rating's properties are typed `{ max: number,
 allowHalf: boolean }`, defaulting to 5 and false. max is constrained to 1–10; half-star mode adds half-step
 buttons. Metadata generates the same property editors used by the playground; no Rating editor is handwritten.

@@ -47,6 +47,7 @@ export const englishMessages: Readonly<Record<string, string>> = Object.freeze({
   "of.builder.suffix": "Suffix",
   "of.builder.disabled": "Disabled",
   "of.builder.readOnly": "Read-only",
+  "of.builder.advanced": "Advanced",
   "of.builder.op.add": "plus",
   "of.builder.op.sub": "minus",
   "of.builder.op.mul": "multiplied by",
@@ -109,8 +110,32 @@ export const englishMessages: Readonly<Record<string, string>> = Object.freeze({
   "of.builder.validation.pattern": "Pattern",
   "of.builder.validation.min": "Minimum",
   "of.builder.validation.max": "Maximum",
+  "of.builder.validation.step": "Step",
+  "of.builder.validation.decimals": "Decimal places",
   "of.builder.validation.minItems": "Minimum items",
   "of.builder.validation.maxItems": "Maximum items",
+  "of.builder.validation.message.required": "Required error message",
+  "of.builder.validation.message.minLength": "Minimum length error message",
+  "of.builder.validation.message.maxLength": "Maximum length error message",
+  "of.builder.validation.message.min": "Minimum value error message",
+  "of.builder.validation.message.max": "Maximum value error message",
+  "of.builder.validation.message.pattern": "Format error message",
+  "of.builder.validation.message.minItems": "Minimum items error message",
+  "of.builder.validation.message.maxItems": "Maximum items error message",
+  "of.builder.validation.message.email": "Email error message",
+  "of.builder.validation.message.option": "Option error message",
+  "of.builder.validation.messageKey.required": "Required translation key",
+  "of.builder.validation.messageKey.minLength":
+    "Minimum length translation key",
+  "of.builder.validation.messageKey.maxLength":
+    "Maximum length translation key",
+  "of.builder.validation.messageKey.min": "Minimum value translation key",
+  "of.builder.validation.messageKey.max": "Maximum value translation key",
+  "of.builder.validation.messageKey.pattern": "Format translation key",
+  "of.builder.validation.messageKey.minItems": "Minimum items translation key",
+  "of.builder.validation.messageKey.maxItems": "Maximum items translation key",
+  "of.builder.validation.messageKey.email": "Email translation key",
+  "of.builder.validation.messageKey.option": "Option translation key",
   "of.builder.visibleWhen": "Visible when",
   "of.builder.disabledWhen": "Disabled when",
   "of.builder.layout.width": "Width",
@@ -121,6 +146,9 @@ export const englishMessages: Readonly<Record<string, string>> = Object.freeze({
   "of.validation.maxLength": "{label} must contain at most {max} characters",
   "of.validation.min": "{label} must be at least {min}",
   "of.validation.max": "{label} must be at most {max}",
+  "of.validation.step": "{label} must use increments of {step}",
+  "of.validation.decimals":
+    "{label} must use no more than {decimals} decimal places",
   "of.validation.pattern": "{label} has an invalid format",
   "of.validation.minItems": "{label} must contain at least {min} items",
   "of.validation.maxItems": "{label} allows at most {max} items",
@@ -155,5 +183,15 @@ export function englishMessage(
     Object.hasOwn(englishMessages, key) ? englishMessages[key]! : key
   ).replace(/\{(\w+)\}/g, (token, name: string) =>
     Object.hasOwn(values, name) ? String(values[name]) : token,
+  );
+}
+
+/** Interpolate safe message parameters without translating author-provided text. */
+export function formatMessage(
+  template: string,
+  params: Record<string, unknown> = {},
+): string {
+  return template.replace(/\{(\w+)\}/g, (token, name: string) =>
+    Object.hasOwn(params, name) ? String(params[name]) : token,
   );
 }

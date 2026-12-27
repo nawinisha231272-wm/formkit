@@ -1,4 +1,5 @@
 import type { ComponentNode, Expr } from "@ourform/schema";
+import type { Validator } from "./validators";
 export type PropertyKind =
   | "string"
   | "number"
@@ -41,6 +42,10 @@ export type LogicPropertyPath =
   | "ariaLabel"
   | `validation.${"min" | "max" | "minLength" | "maxLength" | "minItems" | "maxItems" | "pattern"}`;
 export type PropertyMap = Record<string, PropertyDefinition>;
+/** Trusted component-code validator; form JSON can only refer to registered names. */
+export interface ModelValidator extends Validator {
+  readonly name: string;
+}
 export type ConfigOf<P extends PropertyMap> = {
   [K in keyof P]: P[K] extends PropertyDefinition<infer T> ? T : never;
 };
@@ -64,7 +69,7 @@ export interface ComponentModel<T = unknown> {
     | ((node: Readonly<ComponentNode>) => readonly ComponentSlot[]);
   expand?: (node: ComponentNode) => ComponentNode[];
   value?: ValueAdapter<T>;
-  validators?: readonly string[];
+  validators?: readonly (string | ModelValidator)[];
   properties?: PropertyMap;
   builder?: {
     title: string;

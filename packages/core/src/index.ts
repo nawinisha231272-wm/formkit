@@ -16,6 +16,7 @@ export type {
   PropertyGroup,
   PropertyKind,
   PropertyMap,
+  ModelValidator,
   ValueAdapter,
 } from "./model";
 export type {

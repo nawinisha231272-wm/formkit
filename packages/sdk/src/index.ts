@@ -4,6 +4,7 @@ export type {
   ComponentSlot,
   PropertyDefinition,
   PropertyMap,
+  ModelValidator,
   PropertyKind,
   PropertyGroup,
   ValueAdapter,

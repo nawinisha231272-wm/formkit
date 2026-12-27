@@ -338,3 +338,53 @@ test("base placeholder, required validation and hidden editors affect the shared
   await page.getByRole("button", { name: "Submit preview" }).click();
   await expect(page.locator("#builder-result")).toContainText('"ok": true');
 });
+
+for (const theme of [
+  "base",
+  "bootstrap4",
+  "bootstrap5",
+  "tailwind",
+  "material",
+])
+  test(`${theme}: static validation messages are editable in Settings and render as literal text`, async ({
+    page,
+  }) => {
+    await page.goto(`/builder.html?theme=${theme}`);
+    await page.locator('#canvas [data-field-id="cmp_name"]').click();
+    const dialog = await edit(page, "Validation");
+    const message = dialog.getByLabel("Required error message", {
+      exact: true,
+    });
+    await expect(message).toBeVisible();
+    await message.fill("Please provide {label}.");
+    const advanced = dialog.locator("details.ofb-advanced-properties");
+    await advanced.getByText("Advanced", { exact: true }).click();
+    await dialog
+      .getByLabel("Required translation key", { exact: true })
+      .fill("form.name.required");
+    await save(page);
+    await mode(page, "Preview");
+    await page.getByRole("button", { name: "Submit preview" }).click();
+    await expect(
+      page.locator('#preview [data-field-id="cmp_name"]'),
+    ).toContainText("Please provide Name.");
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () => window.miniBuilder.builder.getState().definition.components[0],
+        ),
+      )
+      .toMatchObject({
+        validation: {
+          required: true,
+          messages: { required: "Please provide {label}." },
+          messageKeys: { required: "form.name.required" },
+        },
+      });
+    const result = await new AxeBuilder({ page }).analyze();
+    expect(
+      result.violations.filter((v) =>
+        ["serious", "critical"].includes(v.impact ?? ""),
+      ),
+    ).toEqual([]);
+  });

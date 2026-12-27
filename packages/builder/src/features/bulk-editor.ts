@@ -35,6 +35,7 @@ export function sharedPropertyPanel(
         .filter(
           (property) =>
             property.visible &&
+            !property.key.startsWith("validation.message") &&
             !hidden.has(property.key) &&
             others.every((panel) => {
               const other = panel.get(property.key);

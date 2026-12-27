@@ -71,11 +71,16 @@ are available through @ourform/sdk.
 ## M06 custom and async validation
 
 createEngine({ validators, providers, functions }) owns frozen per-engine registries. Model validators
-apply by name; node.validation.custom adds { validator, args? } with expression arguments. Unknown names
+apply by name; trusted component models may also supply a `ModelValidator` descriptor with a stable
+name and `validate` implementation. Node `validation.custom` adds { validator, args? } with expression arguments. Unknown names
 return unsupported-validator. The built-in email/options names are reserved. A Validator has
 validate(value, context) returning null, FieldError, FieldError[] or a Promise. Context includes frozen
 data/config/args, path/componentId, AbortSignal and providers. Empty values skip custom rules; required
 handles emptiness. Host failures/malformed results become unavailable errors.
+
+For model validators, `context.config.validation` is a readonly snapshot of the component's wire
+validation rules. These trusted implementations are part of the registered model, so sessions and
+Node `validateSubmission` use the same code; form JSON cannot contain executable validators.
 
 New runs, value/dependency changes, hiding, reset and dispose cancel older async work. pending is true
 while waiting; late results cannot write state. Canceled validate/submit waiters settle with aborted
@@ -264,3 +269,8 @@ every visual relationship as a data cycle. The standard compiled program's summa
 dependant records/arrays are deeply frozen and shared safely across sessions and Node replay.
 No graph layout or authoring UI ships in the runtime, no rule scans are added to ordinary edits,
 and no field or form JSON changes.
+
+When `ComponentNode.validation` configures a custom `messages[rule]` or `messageKeys[rule]`,
+validation resolves `FieldError.message` once using the shared browser/Node precedence. The literal
+is never sent through localization; without an override, errors retain the existing key/parameter
+shape. See spec 01 for recognized codes and the Unicode length limit.

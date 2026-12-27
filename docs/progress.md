@@ -4110,3 +4110,55 @@ unsupported by the retained 100-run evidence (189 focusin placements, zero place
 changes; zero reproduction tests launched). Assertions and timeouts are unchanged. Any CI
 recurrence stays red and stops for triage; no rerun-to-green or extra sweep. See [the M11 follow-up
 and evidence hashes](reviews/m09e-delete-m11-deferral.md).
+
+### M09e S3a + S3b — owner-approved size ceilings (2026-12-27)
+
+The owner approved S3a + S3b-only ceilings at 05:45:12 PM ET, based on the one canonical
+post-S5b consumer measurement on exact `next` base
+`653bfd504eba3c8568bb305230d5b3d7f6f95928`. No other budget is changed. The measurement used
+esbuild 0.25.12 production consumer builds and Node Brotli, counting shared outputs once. The log
+is `/tmp/ourform-s3-final-composite-size.log` (SHA-256
+`e22f2a0ca55a2fec8cb2a2de18bc82bff32db964b8c9816c6d5f68a37f96fb17`).
+
+| Gate                                | Measured | Approved S3 ceiling | Status at approval |
+| ----------------------------------- | -------: | ------------------: | ------------------ |
+| Builder UI initial                  |   32,481 |  32,600 (unchanged) | Pass               |
+| Builder-core contribution           |    7,851 |   8,300 (unchanged) | Pass               |
+| Full initial closure                |   79,270 |              79,300 | Owner-approved     |
+| Matched no-logic form consumer      |   31,253 |              31,300 | Owner-approved     |
+| Opt-in Logic increment              |    6,321 |   7,000 (unchanged) | Pass               |
+| Settings                            |   12,653 |              12,700 | Owner-approved     |
+| Settings Retry                      |   12,653 |              12,700 | Owner-approved     |
+| Bulk editor                         |    4,811 |               4,850 | Owner-approved     |
+| Bulk editor Retry                   |    4,798 |   4,800 (unchanged) | Pass               |
+| Logic / JSON / map union            |   16,612 |  28,000 (unchanged) | Pass               |
+| Logic / JSON / map / Settings union |   29,265 |  36,000 (unchanged) | Pass               |
+
+The Bulk attribution compared baseline `d2f88e2` with S3a + S3b. The only input module in each
+feature closure was `packages/builder/dist/features/bulk-editor.js` (13,867 → 13,908 input bytes)
+and its Retry counterpart (13,866 → 13,907). The corresponding Brotli output grew 4,789 → 4,811
+and 4,779 → 4,798. This is the required per-field-only custom-message exclusion in the existing
+generic Bulk editor, not a Settings editor import. Bulk Retry remains under its unchanged ceiling.
+
+The S3a + S3b source was rebased without conflicts onto the docs-only PR #30 merge. Prior focused
+evidence on the unchanged S3 source: lint, build (27 tasks), typecheck (45 tasks), 50/50 targeted
+unit tests, and 18/18 Chromium/Firefox/WebKit browser checks across five themes. `git diff --check`
+passes after rebase. The post-merge base Verify passed on attempt 1 (run 52169194017). The final
+pinned `pnpm verify` with the newly approved gates then passed (exit 0): 82 unit files / 491 tests,
+2,043 browser checks in Chromium, Firefox and WebKit, all canonical size gates, and 16/16
+deterministic work-count checks. Full log: `/tmp/ourform-s3-approved-full-verify-final.log`,
+SHA-256 `a27b55bac5d38c66f6479013fed7b408964ba5733edc720d88ee0aba663ded8b`.
+
+The final canonical consumer measurement in that verify is: builder UI 32,481/32,600;
+builder-core 7,851/8,300; full enabled closure 79,270/79,300; matched no-logic consumer
+31,253/31,300; opt-in Logic increment 6,321/7,000; Settings and Settings Retry 12,653/12,700
+each; Bulk 4,811/4,850; Bulk Retry 4,798/4,800; Logic/JSON/map union 16,612/28,000; and
+Logic/JSON/map/Settings union 29,265/36,000. Per-feature Logic, JSON, map, command bar, quick-add,
+planning and Data gates also passed. Standalone builder package was 30.93/31.6 kB Brotli.
+
+The final 500-field work-count test measured 500 index-node visits (11.498 ms on darwin-arm64);
+the cached index retained the same 500 visits. Bulk Delete, Move and Required each ran 500 child
+commands, published once and created one history entry. Their advisory local times were 57.365,
+302.054 and 152.825 ms respectively. These timings are environment-specific; deterministic counts
+are the acceptance gate. No assertion or deadline changed. S3a + S3b remains local and unpushed
+pending the exact commit, first-attempt push/PR CI, and Claude's final review.

@@ -36,10 +36,16 @@ export interface ValidationRules {
   maxLength?: number;
   min?: number;
   max?: number;
+  step?: number;
+  decimals?: number;
   pattern?: string;
   minItems?: number;
   maxItems?: number;
   custom?: { validator: string; args?: Record<string, Expr> }[];
+  /** Author text is literal and only interpolates the existing rule parameters. */
+  messages?: Record<string, string>;
+  /** Optional host-localized override; unresolved keys fall back to messages. */
+  messageKeys?: Record<string, string>;
 }
 export type ColumnWidth = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
 export interface ComponentColumn {

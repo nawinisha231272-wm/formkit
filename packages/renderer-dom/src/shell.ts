@@ -25,8 +25,9 @@ export function fieldErrors(
 ): string[] {
   const state = session.getFieldState(entry.node.id);
   const node = state.resolvedNode ?? entry.node;
-  return state.errors.map((error) =>
-    t(
+  return state.errors.map((error) => {
+    if (error.message !== undefined) return error.message;
+    return t(
       error.code === "required" && error.messageKey === "of.validation.required"
         ? "of.required"
         : error.messageKey,
@@ -34,8 +35,8 @@ export function fieldErrors(
         ...error.params,
         label: label ?? node.label ?? node.key ?? node.id,
       },
-    ),
-  );
+    );
+  });
 }
 export function shellVNode(
   session: FormSession,
@@ -151,6 +152,7 @@ export function shellVNode(
           if (entry.model.value) session.touch(state.path);
         })),
     config: config.config,
+    validation: entry.node.validation ?? {},
     ...(actions && !design ? { actions } : {}),
     ...(entry.node.placeholder === undefined || design
       ? {}

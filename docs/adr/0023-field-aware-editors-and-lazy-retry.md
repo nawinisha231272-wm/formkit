@@ -94,3 +94,24 @@ ceiling of **78,200 Brotli bytes**, based on the measured 78,151 bytes. All othe
 unchanged, including the 30,000 matched no-logic ceiling and S5b-only 12,500 Settings/Retry
 ceilings. The allowance does not fund other features. The canonical gate and its policy test
 allow equality and reject a one-byte overage.
+
+## Owner amendment — combined S3a + S3b ceilings — 2026-12-27
+
+At 2026-12-27 05:45:12 PM ET, the owner approved these **S3a + S3b-only** ceilings for the
+combined Number step/decimals and per-rule validation-message work, based on the canonical
+post-S5b measurement on `653bfd504eba3c8568bb305230d5b3d7f6f95928`:
+
+| Gate                           | Measured Brotli bytes | S3a + S3b ceiling |
+| ------------------------------ | --------------------: | ----------------: |
+| Full initial closure           |                79,270 |            79,300 |
+| Matched no-logic form consumer |                31,253 |            31,300 |
+| Settings                       |                12,653 |            12,700 |
+| Settings Retry                 |                12,653 |            12,700 |
+| Bulk editor                    |                 4,811 |             4,850 |
+| Bulk editor Retry              |                 4,798 | 4,800 (unchanged) |
+
+The measurement log is `/tmp/ourform-s3-final-composite-size.log`, SHA-256
+`e22f2a0ca55a2fec8cb2a2de18bc82bff32db964b8c9816c6d5f68a37f96fb17`. Builder UI, builder-core,
+opt-in Logic increment, all other lazy-feature and aggregate ceilings remain unchanged. The Bulk
+editor increase covers the measured per-field-only validation-message exclusion; Bulk Retry gets
+no increase. The canonical gate and equality/one-byte-over tests enforce each changed ceiling.

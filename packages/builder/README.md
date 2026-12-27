@@ -358,3 +358,7 @@ Current M09c consumer ceilings (Brotli, ADR-0022; supersede historical checkpoin
 UI32,600 / builder-core8,300 / enabled full77,200 / no-logic form29,200 / opt-in increment7,000;
 Logic11,750 / map10,000 / Settings8,000 (planned Logic-tab allowance up to8,400 if measured) /
 bulk4,750; aggregate Logic/JSON/map28,000 and with Settings36,000. Other limits remain unchanged.
+
+M09e validation Settings show a literal Error message for each active rule and put its optional
+Translation key under Advanced. These controls edit the existing `validation.messages` and
+`validation.messageKeys` wire maps; the bulk editor intentionally omits them.

@@ -78,6 +78,7 @@ export interface FieldError {
   code: string;
   messageKey: string;
   params?: Record<string, unknown>;
+  message?: string; // resolved custom text when the form defines an override
 }
 export interface StatePatch {
   changedPaths: Path[];
@@ -119,7 +120,18 @@ can assert that unrelated fields were not reprocessed.
 Built-in: `required` (uses `ValueAdapter.isEmpty`), `minLength`, `maxLength`, `min`, `max`, `pattern`,
 `minItems`, `maxItems`, plus `custom` validators from the registry. Hidden fields are not validated.
 Async validators receive an `AbortSignal`; a newer run aborts an older one; `pending` is true meanwhile.
-Error messages are keys (`of.validation.required`, …) with params; text comes from the localization provider.
+Error messages use stable keys (`of.validation.required`, …) with params. When a form defines a
+literal or translation-key override for that rule, the session resolves it once and exposes the
+result as `FieldError.message`; browser rendering and `validateSubmission` use that same result.
+Unconfigured rules retain the existing key/parameter contract. Resolution order and the 512-code-point
+literal limit are specified in `01-form-definition.md`.
+
+Registered model validators are trusted component-code validators and receive the frozen resolved
+config plus the component's `validation` rules in `ValidatorContext.config.validation`. Form JSON
+still refers only to named host validators in `validation.custom`; it cannot provide executable
+validators. The Number model owns its `step`/`decimals` rule so browser sessions and Node
+`validateSubmission` call the same registered model validator. Decimal values are compared with
+scaled integers; invalid precision or off-grid values are rejected without rounding.
 
 ## Processors
 
