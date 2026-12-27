@@ -5,18 +5,19 @@ import {
   measureLogicConsumers,
   checkLogicConsumers,
 } from "./logic-consumer-size.mjs";
+import { exceedsLimit, fullInitialLimit } from "./builder-size-policy.mjs";
 
 const entrySource =
   'import { createBuilder } from "@ourform/builder"; import { bootstrap5Theme } from "@ourform/themes/bootstrap5"; import { bootstrap5BuilderTheme } from "@ourform/builder/themes/bootstrap5"; globalThis.mountOurFormBuilder = [createBuilder, bootstrap5Theme, bootstrap5BuilderTheme];';
 const limits = {
   builderUiInitial: 32_600,
   builderCoreInitial: 8_300,
-  fullInitial: 78_150,
+  fullInitial: fullInitialLimit,
   logic: 11_900,
   json: 8_000,
   map: 10_000,
   logicJsonMap: 28_000,
-  settings: 12_300,
+  settings: 12_500,
   quickAdd: 3_750,
   commands: 4_500,
   bulkEditor: 4_800,
@@ -275,7 +276,9 @@ for (const [name, limit] of [
   ["data-retry", limits.data],
 ])
   checks.push([name, ownedReport.features[name].brotli, limit]);
-const failures = checks.filter(([, actual, limit]) => actual > limit);
+const failures = checks.filter(([, actual, limit]) =>
+  exceedsLimit(actual, limit),
+);
 const logicFailures = checkLogicConsumers(report.matchedFormConsumers);
 if (failures.length || logicFailures.length) {
   for (const [name, actual, limit] of failures)

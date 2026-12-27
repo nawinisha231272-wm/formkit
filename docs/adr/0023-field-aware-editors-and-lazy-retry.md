@@ -86,3 +86,11 @@ The owner approved two scoped allowances, each applying only to the stated work:
 For this security-only patch, the canonical full-closure and matched no-logic checks enforce
 78,150 and 30,000 respectively. The S5b-specific Settings value is a separate future amendment
 and must not be applied as a general Settings limit in the security patch.
+
+## Owner amendment — S5b full-closure allowance — 2026-12-27
+
+At 2026-12-27 08:48:34 AM ET, the owner approved a **S5b-only** full initial consumer closure
+ceiling of **78,200 Brotli bytes**, based on the measured 78,151 bytes. All other ceilings remain
+unchanged, including the 30,000 matched no-logic ceiling and S5b-only 12,500 Settings/Retry
+ceilings. The allowance does not fund other features. The canonical gate and its policy test
+allow equality and reject a one-byte overage.
