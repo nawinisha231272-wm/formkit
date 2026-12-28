@@ -382,6 +382,34 @@ for (const field of fieldCases) {
       .click();
     const dialog = page.getByRole("dialog");
     await dialog.locator('[data-property="label"]').fill(field.label);
+    const expectedChoices =
+      field.control === "select" || field.control === "radio"
+        ? [
+            { label: "Renamed option", value: "renamed_option" },
+            { label: "Option 2", value: "option2" },
+            { label: "Added option", value: "added_option" },
+          ]
+        : undefined;
+    if (expectedChoices) {
+      const choices = dialog.locator('[data-choice-editor="choices"]');
+      await choices.locator('[data-choice-label="0"]').fill("Renamed option");
+      await choices.locator('[data-choice-label="0"]').press("Tab");
+      await choices.getByRole("button", { name: "Add choice" }).click();
+      await choices.locator('[data-choice-label="2"]').fill("Added option");
+      await choices.locator('[data-choice-label="2"]').press("Tab");
+      await expect(choices.locator('[data-choice-label="0"]')).toHaveValue(
+        "Renamed option",
+      );
+      await expect(choices.locator('[data-choice-value="0"]')).toHaveValue(
+        "renamed_option",
+      );
+      await expect(choices.locator('[data-choice-label="2"]')).toHaveValue(
+        "Added option",
+      );
+      await expect(choices.locator('[data-choice-value="2"]')).toHaveValue(
+        "added_option",
+      );
+    }
     await dialog.getByRole("tab", { name: "Validation", exact: true }).click();
     await dialog.getByLabel("Required", { exact: true }).check();
     await dialog
@@ -407,16 +435,26 @@ for (const field of fieldCases) {
       await page.evaluate((key) => {
         window.miniBuilder.preview!.setData({ [key]: null });
       }, node.key);
+    } else if (field.control === "select") {
+      const choices = preview.locator(`[data-field-id="${id}"] select option`);
+      const labels = await choices.allTextContents();
+      expect(labels).toContain("Renamed option");
+      expect(labels).toContain("Added option");
+      await preview.locator(`[data-field-id="${id}"] select`).selectOption("");
+    } else if (field.control === "radio") {
+      const choices = preview.locator(`[data-field-id="${id}"]`);
+      await expect(
+        choices.getByRole("radio", { name: "Renamed option", exact: true }),
+      ).toBeVisible();
+      await expect(
+        choices.getByRole("radio", { name: "Added option", exact: true }),
+      ).toBeVisible();
     } else if (field.control === "checkbox") {
       await preview
         .locator(`[data-field-id="${id}"] input[type=checkbox]`)
         .uncheck();
     } else if (field.control === "rating") {
       // An untouched rating is the required/empty submission.
-    } else if (field.control === "select") {
-      await preview.locator(`[data-field-id="${id}"] select`).selectOption("");
-    } else if (field.control === "radio") {
-      // The radio group starts without a selection.
     } else {
       const input = preview.locator(
         `[data-field-id="${id}"] input, [data-field-id="${id}"] textarea`,
@@ -518,6 +556,10 @@ for (const field of fieldCases) {
     await download.saveAs(exportPath);
     const exportedText = await readFile(exportPath, "utf8");
     const exported = JSON.parse(exportedText) as FormDefinition;
+    if (expectedChoices)
+      expect(exported.components[0]?.properties?.options).toEqual(
+        expectedChoices,
+      );
 
     await page.getByRole("tab", { name: "JSON", exact: true }).click();
     await page.locator("#builder-json").fill(exportedText);
@@ -547,22 +589,36 @@ for (const field of fieldCases) {
         .click();
     } else if (field.control === "select") {
       const choice = (
-        importedNode.properties?.options as Array<{ value: string }>
-      )[0];
+        importedNode.properties?.options as Array<{
+          value: string;
+          label: string;
+        }>
+      ).find(({ label }) => label === "Added option");
       if (!choice) throw new Error("Select export has no starter choice.");
       await preview
         .locator(`[data-field-id="${importedId}"] select`)
         .selectOption(choice.value);
+      await expect(
+        preview.locator(`[data-field-id="${importedId}"] select`),
+      ).toHaveValue("added_option");
     } else if (field.control === "radio") {
       const choice = (
-        importedNode.properties?.options as Array<{ value: string }>
-      )[0];
+        importedNode.properties?.options as Array<{
+          value: string;
+          label: string;
+        }>
+      ).find(({ label }) => label === "Added option");
       if (!choice) throw new Error("Radio export has no starter choice.");
       await preview
         .locator(
           `[data-field-id="${importedId}"] input[type=radio][value="${choice.value}"]`,
         )
         .check();
+      await expect(
+        preview.locator(
+          `[data-field-id="${importedId}"] input[type=radio][value="added_option"]`,
+        ),
+      ).toBeChecked();
     } else {
       await preview
         .locator(
