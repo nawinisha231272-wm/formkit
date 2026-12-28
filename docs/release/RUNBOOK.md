@@ -68,6 +68,29 @@ credentials without a separate owner-reviewed security change.
    switch. Do not enable the schedule until the owner reviews the evidence.
 8. Report at 7 pm ET using the template below.
 
+### Amplify manual ZIP upload path
+
+The manual ZIP path uses Amplify Hosting `CreateDeployment`, then uploads the ZIP to the
+`zipUploadUrl` returned by that call, then calls `StartDeployment` with the associated `jobId`.
+When `CreateDeployment` is called without `fileMap`, Amplify returns one `zipUploadUrl`; with a
+`fileMap`, it returns per-file `fileUploadUrls` instead. Do not mix these response shapes.
+
+Treat every returned upload URL as a short-lived bearer credential: use the exact URL returned for
+that deployment, keep it out of shell history, logs, tickets and chat, and never reconstruct or
+copy only part of it. Upload the already verified ZIP to `zipUploadUrl` using HTTPS PUT. Call
+`StartDeployment` only with the `jobId` from the same `CreateDeployment` response for this ZIP
+upload path. The local `scripts/release/deploy.mjs` prototype uses a separate S3 bucket-prefix
+`StartDeployment` path; its `--source-url` is not the `zipUploadUrl` returned by
+`CreateDeployment`.
+
+If the URL cannot be used or the upload fails, stop and record only the deployment job ID, HTTP
+status and sanitized error class. Do not print or persist the URL, create another deployment job,
+or retry the upload until the exact failure and current job state have been reviewed.
+
+References: [Amplify CreateDeployment](https://docs.aws.amazon.com/amplify/hosting/APIReference/API_CreateDeployment.html),
+[Amplify StartDeployment](https://docs.aws.amazon.com/amplify/hosting/APIReference/API_StartDeployment.html),
+and [Amplify ZipUpload](https://docs.aws.amazon.com/amplify/latest/APIReference/API_ZipUpload.html).
+
 ## Select/skip and last-known-good
 
 Selection uses the Verify workflow API on branch `next`, event `push`, status `completed`,
