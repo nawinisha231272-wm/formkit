@@ -156,6 +156,164 @@ test("custom validation messages use the same key, literal, host-default and Eng
   expect(await session.validate()).toEqual(literal);
   session.dispose();
 });
+test("validateSubmission resolves required messages for omitted JSON keys and keeps error order", async () => {
+  const e = engine();
+  const cases = [
+    {
+      name: "no override",
+      rules: {},
+      provider: (key: string) => key,
+      expected: undefined,
+    },
+    {
+      name: "literal only",
+      rules: { messages: { required: "Please enter {label}." } },
+      provider: (key: string) => key,
+      expected: "Please enter Amount.",
+    },
+    {
+      name: "resolved key only",
+      rules: { messageKeys: { required: "amount.required" } },
+      provider: (key: string, params: Record<string, unknown>) =>
+        key === "amount.required" ? `Translated ${String(params.label)}.` : key,
+      expected: "Translated Amount.",
+    },
+    {
+      name: "unresolved key only",
+      rules: { messageKeys: { required: "amount.required" } },
+      provider: (key: string) => key,
+      expected: "Amount is required",
+    },
+    {
+      name: "resolved key beats literal",
+      rules: {
+        messages: { required: "Please enter {label}." },
+        messageKeys: { required: "amount.required" },
+      },
+      provider: (key: string, params: Record<string, unknown>) =>
+        key === "amount.required" ? `Translated ${String(params.label)}.` : key,
+      expected: "Translated Amount.",
+    },
+    {
+      name: "unresolved key falls back to literal",
+      rules: {
+        messages: { required: "Please enter {label}." },
+        messageKeys: { required: "amount.required" },
+      },
+      provider: (key: string) => key,
+      expected: "Please enter Amount.",
+    },
+  ] as const;
+
+  for (const current of cases) {
+    const compiled = compileForm(
+      e,
+      def([
+        {
+          id: "amount",
+          key: "amount",
+          type: "number",
+          label: "Amount",
+          validation: { required: true, ...current.rules },
+        },
+      ]),
+    );
+    expect(compiled.ok, current.name).toBe(true);
+    if (!compiled.ok) continue;
+    for (const [name, submission] of [
+      ["omitted", {}],
+      ["null", { amount: null }],
+    ] as const) {
+      const result = await validateSubmission(compiled.form, submission, {
+        providers: { localization: current.provider },
+      });
+      expect(result.valid, `${current.name}: ${name}`).toBe(false);
+      expect(
+        result.errors.map(({ error }) => error.code),
+        `${current.name}: ${name}`,
+      ).toEqual(["required"]);
+      expect(result.errors[0]?.error.message, `${current.name}: ${name}`).toBe(
+        current.expected,
+      );
+    }
+    const undefinedProperty = await validateSubmission(
+      compiled.form,
+      { amount: undefined },
+      { providers: { localization: current.provider } },
+    );
+    expect(undefinedProperty.valid, `${current.name}: undefined property`).toBe(
+      false,
+    );
+    expect(
+      undefinedProperty.errors.map(({ error }) => error.code),
+      `${current.name}: undefined property`,
+    ).toEqual(["submission"]);
+  }
+
+  const ordered = compileForm(
+    e,
+    def([
+      {
+        id: "first",
+        key: "first",
+        type: "text",
+        label: "First",
+        validation: {
+          required: true,
+          messages: { required: "First {label}." },
+        },
+      },
+      {
+        id: "second",
+        key: "second",
+        type: "text",
+        label: "Second",
+        validation: {
+          required: true,
+          messages: { required: "Second {label}." },
+        },
+      },
+    ]),
+  );
+  expect(ordered.ok).toBe(true);
+  if (!ordered.ok) return;
+  const orderedResult = await validateSubmission(
+    ordered.form,
+    {},
+    {
+      providers: { localization: (key) => key },
+    },
+  );
+  expect(
+    orderedResult.errors.map(({ componentId, error }) => [
+      componentId,
+      error.message,
+    ]),
+  ).toEqual([
+    ["first", "First First."],
+    ["second", "Second Second."],
+  ]);
+
+  const omittedOptionalAndHidden = compileForm(
+    e,
+    def([
+      { id: "optional", key: "optional", type: "text", label: "Optional" },
+      {
+        id: "hidden",
+        key: "hidden",
+        type: "text",
+        label: "Hidden",
+        visibleWhen: false,
+        validation: { required: true },
+      },
+    ]),
+  );
+  expect(omittedOptionalAndHidden.ok).toBe(true);
+  if (!omittedOptionalAndHidden.ok) return;
+  expect(
+    (await validateSubmission(omittedOptionalAndHidden.form, {})).valid,
+  ).toBe(true);
+});
 test("Tier 1 generated schema accepts all good samples and rejects every bad sample in Ajv and runtime", async () => {
   const e = engine();
   const compiled = compileForm(e, load("tier1/registration.json"));

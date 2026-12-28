@@ -146,15 +146,19 @@ export async function validateSubmission(
         add(entry.node.id, entry.path, "calculated");
     }
     const result = rootResult ?? (await session.validate());
-    for (const entry of result.errors)
-      if (
-        !errors.some(
-          (e) =>
-            e.componentId === entry.componentId &&
-            e.error.code === entry.error.code,
-        )
+    for (const entry of result.errors) {
+      const existingIndex = errors.findIndex(
+        (error) =>
+          error.componentId === entry.componentId &&
+          error.error.code === entry.error.code,
+      );
+      if (existingIndex < 0) errors.push(entry);
+      else if (
+        errors[existingIndex]!.error.message === undefined &&
+        entry.error.message !== undefined
       )
-        errors.push(entry);
+        errors[existingIndex] = entry;
+    }
     return { valid: !errors.length, errors };
   } finally {
     session.dispose();

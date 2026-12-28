@@ -4162,3 +4162,48 @@ the cached index retained the same 500 visits. Bulk Delete, Move and Required ea
 commands, published once and created one history entry. Their advisory local times were 57.365,
 302.054 and 152.825 ms respectively. These timings are environment-specific; deterministic counts
 are the acceptance gate. No assertion or deadline changed. S3a + S3b merged into `next` through PR #31 as `b5da958bafd6d7a6eea002da65f0e072b30c5a5e`. Post-merge Verify [52197600226](https://github.com/nawinisha231272-wm/formkit/actions/runs/52197600226) passed on attempt 1 for that exact SHA; it printed bundle SHA-256 `7b93cdfd6e64285fd55c6f64a8e50e05ab14148e0a65b57f8924f8fd8653e229` (113 files). The clean native release ZIP matched that digest. Rolling preview job 7 then completed DEPLOY and VERIFY successfully; its five anonymous route checks returned 401. The pinned M09c review preview was unchanged. No authenticated remote smoke or rollback drill is claimed.
+
+### M09e required-message omission fix — in progress (2026-12-28)
+
+Plan: reproduce omitted required-field message loss on exact current `next`; preserve the existing
+custom-message resolution order and error order; keep `null` and invalid `undefined` submission
+semantics; add Node and three-browser regressions; run full pinned verification and the canonical
+size gate before pushing a separate product-fix PR. No API, form JSON, size gate or test deadline
+changes are authorized.
+
+On baseline `ac54049b83f3b94c50ae08f1f388ec60d21eb35c`, public Node `validateSubmission` returned a
+resolved literal/translation for `{amount: null}` but omitted the configured message for `{}`.
+Focused baseline evidence: the Node validation file had 16 passing tests and the new omission
+regression failed; the focused browser regression suite had 3 passing and 18 failing cases across
+Chromium, Firefox and WebKit. `FieldError.message` remains optional for default step/decimal errors;
+those are formatted from the public message key, parameters and label, not treated as this bug.
+
+The candidate fix replaces an existing pre-added diagnostic in place only when shared session
+validation supplies a resolved message, preserving error order. The Node matrix and the browser
+bundle matrix pass for omitted keys, `null`, invalid JSON `undefined`, neither/literal/key/both
+message settings, resolved-key precedence, literal fallback, hidden/nonrequired omission and
+multiple-field ordering. The browser regression exercises the public validation entry in Chromium,
+Firefox and WebKit. Targeted results: 17/17 validation tests and 21/21 browser checks.
+
+Full pinned verification passed on the candidate worktree: 492 unit tests, 2,064 browser checks
+across Chromium/Firefox/WebKit, and 16 deterministic work-count checks. The full browser run took
+29.4 minutes. No test intent, deadline or gate changed. Canonical esbuild 0.25.12 + Node Brotli
+measurements from that run:
+
+| Gate                               |            Measured |             Ceiling |
+| ---------------------------------- | ------------------: | ------------------: |
+| Builder UI initial                 |            32,481 B |            32,600 B |
+| Builder-core contribution          |             7,851 B |             8,300 B |
+| Full initial closure               |            79,270 B |            79,300 B |
+| Matched no-logic form consumer     |            31,253 B |            31,300 B |
+| Opt-in logic increment             |             6,321 B |             7,000 B |
+| Settings / Settings Retry          | 12,653 B / 12,653 B |       12,700 B each |
+| Bulk / Bulk Retry                  |   4,811 B / 4,798 B |   4,850 B / 4,800 B |
+| Logic / map                        |  11,809 B / 4,132 B | 11,900 B / 10,000 B |
+| Logic + JSON + map / plus Settings | 16,612 B / 29,265 B | 28,000 B / 36,000 B |
+| Standalone builder package         |            30,930 B |            31,600 B |
+
+The candidate is within every measured ceiling. The broader 17-built-in
+Settings→Preview→download→re-import→public Node chain remains separate and pending; no code has
+been pushed yet. The full verify log is `/tmp/ourform-m09e-required-message-full-verify.log` in
+the local work environment.
