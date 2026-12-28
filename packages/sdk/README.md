@@ -33,7 +33,8 @@ infers both the value type and `ConfigOf<typeof properties>`. `model` contains o
 contracts, kind, and builder metadata. Default shell is field; default builder group is Fields.
 A heterogeneous view registry erases value/config types after author-side checking and runtime config validation.
 
-`FieldControlProps<V,C>` contains value/setValue, onBlur, typed readonly config, state (disabled, readOnly,
+`FieldControlProps<V,C>` contains value/setValue, onBlur, typed readonly config, optional readonly wire
+validation rules, state (disabled, readOnly,
 invalid, pending, required), a11y ids, focusRef, theme.classFor and t. `controlAttributes` returns shared
 input ARIA/state/ref props; pass the optional 'group' role for grouped buttons to omit aria-required,
 which that role does not support. Required is still available in state and enforced by core validation.
@@ -82,6 +83,12 @@ M06 adds defineField.validators (registered model rule names), defineDisplay for
 optional FieldControlProps.actions (submit/reset/emit) and the shared englishMessages catalog. defineDisplay
 uses the same metadata/view composition but omits the model value adapter, so no data key is required.
 Readonly actions are disabled by the supplied controls; renderer callbacks own session operations.
+
+`ModelValidator` is an additive trusted component-code descriptor (`name` + `validate`) for a rule
+owned by that registered model. A form may contain only registered validator names under
+`validation.custom`; it cannot supply callbacks. `ValidatorContext.config.validation` passes the
+node's readonly rules to model validation. `FieldControlProps.validation` exposes the same rules to a
+portable control for native input hints; core remains the enforcement source.
 
 M07: `defineLayout({ type: 'acme.section', title: 'Section', tag: 'section', dataScope: 'none' })`
 returns frozen model/layout-view metadata. The renderer independently owns child mounts. tag supports

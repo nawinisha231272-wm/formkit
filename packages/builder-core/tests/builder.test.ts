@@ -303,6 +303,29 @@ test("hidden, accessibility, clearing properties and selection use schema-compat
   b.dispatch(new UpdateProperty(id, "label", "New"));
   expect(b.getState().history.future).toHaveLength(0);
 });
+test("Number Settings expose numeric defaults, step and bounded decimals", () => {
+  const b = createBuilder(engine(), empty());
+  b.dispatch(new AddComponent("number"));
+  const id = b.getState().selection!;
+  const props = b.propertyPanel(id).groups.flatMap((group) => group.properties);
+  expect(
+    props.find((property) => property.key === "defaultValue"),
+  ).toMatchObject({
+    kind: "number",
+  });
+  expect(
+    props.find((property) => property.key === "validation.step"),
+  ).toMatchObject({
+    kind: "number",
+  });
+  expect(
+    props.find((property) => property.key === "validation.decimals"),
+  ).toMatchObject({
+    kind: "number",
+    min: 0,
+    max: 15,
+  });
+});
 test("seeded random command sequences replay patches and undo/redo byte-identical JSON at every step", () => {
   for (let seed = 1; seed <= 25; seed++) {
     let random = seed;

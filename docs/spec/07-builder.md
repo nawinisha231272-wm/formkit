@@ -139,11 +139,22 @@ Settings-only structured editor for built-in Select/Radio option rows, paste imp
 Bulk retains the generic metadata editor. Layout width is stored for later layout support. The original
 starter property helpers remain compatible.
 
+For Number, Data's `defaultValue` uses a numeric editor that preserves zero. Validation exposes `min`,
+`max`, `step` and `decimals` as numeric editors (`decimals` is bounded to 0–15). A non-positive step
+or a step requiring more places than the selected decimal precision produces an Issues warning. The
+Number control's native step hint and the shared Node/browser validator use the same rule data.
+
 An options property with `[]` is valid saved draft state so authors can add choices later. The
 builder reports the empty list as an Issues warning and permits Save. Every populated choice needs a
 nonempty value and label; duplicate values and incomplete choices block Save with a plain-language
 diagnostic. Built-in choice controls start from the registered model defaults (Radio has two starter
 choices in the authoring demo); runtime and form JSON continue to use `{value,label}[]`.
+
+M09e Settings exposes one literal **Error message** field for each active built-in validation rule.
+The optional **Translation key** for that rule is grouped under Advanced. Literal values remain
+literal text, use the runtime rule placeholders and are capped at 512 Unicode code points; the
+shared core resolver applies identical precedence in a browser session and Node submission
+validation. These per-field overrides are not offered in the bulk editor.
 
 The playground builder is a list canvas with generated panels, read-only JSON/patch views and native
 preview. Schema edits retain data but recreate the preview session, resetting transient state. Theme

@@ -18,6 +18,8 @@ export interface FieldError {
   code: string;
   messageKey: string;
   params?: Record<string, unknown>;
+  /** Resolved only when the definition configures a custom message for this rule. */
+  message?: string;
 }
 export interface FieldState {
   /** Immutable runtime presentation/config overlay; the wire definition stays unchanged. */

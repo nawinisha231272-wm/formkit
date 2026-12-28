@@ -48,6 +48,12 @@ They are exported to let core preserve identical safety checks without an import
 Types: `FormDefinition`, `ComponentNode` (`FormField` alias), `ValidationRules`, `Expr`, `ExprOp`,
 `Diagnostic`, `DefinitionRegistry`. Submission JSON Schema generation is scheduled for M06.
 
+`ValidationRules.step` and `decimals` are optional Number rules. `step` must be positive to apply;
+`decimals` is an integer from 0 through 15. Invalid step configuration is a definition warning,
+while an out-of-range decimal count is a definition shape error. Number uses `min` as the grid anchor
+when present and otherwise anchors at zero; runtime rejects off-grid or over-precision values without
+rounding.
+
 M02 adds `PropertyDescriptor` and `validateProperties(metadata, overrides)`, shared by engine compilation
 and the SDK config resolver. It validates all seven metadata kinds and number bounds/select membership.
 The internal shape walker is shared by definition and expression-property validation without importing core.
@@ -107,3 +113,7 @@ Static fields keep their existing schema constraints. Extensions are data and do
 use `validateSubmission` with the registered runtime for complete validation. Output annotations are
 cloned and cannot mutate the definition. `SubmissionSchemaSource` accepts an optional trusted schema
 capability and per-node dynamic-validation flag; neither is a form-JSON property.
+
+Validation rules accept optional `messages` and `messageKeys` maps keyed by the built-in rule code.
+Literal values are capped at 512 Unicode code points; unknown codes produce a warning and are ignored.
+See spec 01 for the shared resolution precedence.

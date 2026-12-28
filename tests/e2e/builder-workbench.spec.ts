@@ -421,6 +421,45 @@ test("generated Select options populate the live Material preview and saved form
   ).toBe(before);
 });
 
+test("Number Settings configure numeric defaults and decimal-safe step validation", async ({
+  page,
+}) => {
+  await page.goto("/builder.html?empty&settingsPreload=none");
+  await page.getByRole("button", { name: "Add Number", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Label", { exact: true }).fill("Amount");
+  await dialog.getByRole("tab", { name: "Data", exact: true }).click();
+  await dialog.getByLabel("Default value", { exact: true }).fill("0");
+  await dialog.getByRole("tab", { name: "Validation", exact: true }).click();
+  await dialog.getByLabel("Minimum", { exact: true }).fill("-1");
+  await dialog.getByLabel("Step", { exact: true }).fill("0.1");
+  await dialog.getByLabel("Decimal places", { exact: true }).fill("1");
+  await dialog.getByRole("button", { name: "Save", exact: true }).click();
+
+  const saved = await page.evaluate(
+    () => window.miniBuilder.builder.getState().definition.components[0],
+  );
+  expect(saved).toMatchObject({
+    type: "number",
+    defaultValue: 0,
+    validation: { min: -1, step: 0.1, decimals: 1 },
+  });
+  await page.getByRole("tab", { name: "Preview", exact: true }).click();
+  const amount = page.locator('#preview input[type="number"]');
+  const errors = page.locator("#preview .of-error");
+  await expect(amount).toHaveAttribute("step", "0.1");
+  await amount.fill("0.31");
+  await amount.blur();
+  await expect(errors).toHaveCount(2);
+  await expect(errors.nth(0)).toHaveText(
+    "Amount must use no more than 1 decimal places",
+  );
+  await expect(errors.nth(1)).toHaveText("Amount must use increments of 0.1");
+  await amount.fill("0.3");
+  await amount.blur();
+  await expect(errors).toHaveCount(0);
+});
+
 test("Radio structured choices preserve starters and store a typed default", async ({
   page,
 }) => {

@@ -30,6 +30,45 @@ function find(nodes: ComponentNode[], id: string): ComponentNode | undefined {
   }
   return undefined;
 }
+function groupAdvancedProperties(
+  host: HTMLElement,
+  ui: UI,
+  selected: string,
+  element: typeof import("./types").element,
+): void {
+  const fields = [
+    ...host.querySelectorAll<HTMLElement>("[data-property-group]"),
+  ];
+  for (const group of ui.builder.propertyPanel(selected).groups) {
+    const advanced = group.properties.filter((property) => property.advanced);
+    if (!advanced.some((property) => property.visible)) continue;
+    const fieldset = fields.find(
+      (field) => field.dataset.propertyGroup === group.name,
+    );
+    if (!fieldset) continue;
+    const details = element(
+      ui.document,
+      "details",
+      "",
+      "ofb-advanced-properties",
+    );
+    details.append(
+      element(ui.document, "summary", ui.t("of.builder.advanced")),
+    );
+    const labels = [
+      ...fieldset.querySelectorAll<HTMLElement>(".of-builder-property"),
+    ];
+    for (const property of advanced) {
+      const label = labels.find(
+        (field) =>
+          field.querySelector<HTMLElement>("[data-property]")?.dataset
+            .property === property.key,
+      );
+      if (label) details.append(label);
+    }
+    fieldset.append(details);
+  }
+}
 const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 const baseTabs = [
   "Display",
@@ -562,6 +601,7 @@ export class Settings {
       });
     } else {
       renderProperties(editors, draftUI, { actionButton, element, button });
+      groupAdvancedProperties(editors, draftUI, id, element);
       if (original.type === "tabs") {
         const tabsProperty = draftUI.builder
           .propertyPanel(id)

@@ -3,6 +3,7 @@ import type {
   ConfigOf,
   PropertyMap,
   ValueAdapter,
+  ModelValidator,
 } from "@ourform/core";
 import type { FieldControlProps, ShellVariant } from "./contracts";
 import type { VNode, VNodeProps } from "./vnode";
@@ -39,7 +40,7 @@ export function defineField<
   caption?: string | false;
   logicSettable?: ComponentModel["logicSettable"];
   value: ValueAdapter<V>;
-  validators?: readonly string[];
+  validators?: readonly (string | ModelValidator)[];
   properties?: P;
   shell?: ShellVariant;
   control: PortableControl<V, ConfigOf<P>>;
@@ -68,7 +69,15 @@ export function defineField<
     kind: "field" as const,
     value: Object.freeze({ ...spec.value }),
     ...(spec.validators
-      ? { validators: Object.freeze([...spec.validators]) }
+      ? {
+          validators: Object.freeze(
+            spec.validators.map((validator) =>
+              typeof validator === "string"
+                ? validator
+                : Object.freeze({ ...validator }),
+            ),
+          ),
+        }
       : {}),
     properties: copy,
     ...(spec.logicSettable

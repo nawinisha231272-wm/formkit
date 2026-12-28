@@ -165,6 +165,14 @@
             "max": {
               "type": "number"
             },
+            "step": {
+              "type": "number"
+            },
+            "decimals": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 15
+            },
             "pattern": {
               "type": "string"
             },
@@ -193,6 +201,20 @@
                 },
                 "required": ["validator"],
                 "additionalProperties": false
+              }
+            },
+            "messages": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string",
+                "maxLength": 512
+              }
+            },
+            "messageKeys": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string",
+                "minLength": 1
               }
             }
           },

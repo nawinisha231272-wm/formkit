@@ -56,14 +56,33 @@ export interface ValidationRules {
   maxLength?: number;
   min?: number;
   max?: number;
+  step?: number; // Number-only increment; > 0. Grid is anchored at min, or 0.
+  decimals?: number; // Number-only maximum decimal places, integer 0–15.
   pattern?: string; // ECMAScript regex source, compiled once, no flags except 'u'
   minItems?: number;
   maxItems?: number;
   custom?: { validator: string; args?: Record<string, Expr> }[]; // registered names only
+  messages?: Record<string, string>; // literal author text, up to 512 Unicode code points
+  messageKeys?: Record<string, string>; // optional host localization keys
 }
 ```
 
 `Expr` is defined in `03-expressions.md`.
+
+For Number fields, `step` and `decimals` are optional and additive. Runtime validation rejects
+values off the decimal-safe step grid and values with excess decimal precision; it never rounds
+stored data. A defined `min` anchors the step grid at that minimum, otherwise the grid starts at
+zero. Non-positive steps and steps needing more fractional places than the configured `decimals`
+produce definition warnings. The browser input uses `step`, or `10^-decimals`, or `any`.
+
+`validation.messages` and `validation.messageKeys` are optional per-rule maps. The recognized rule
+codes are `required`, `minLength`, `maxLength`, `min`, `max`, `pattern`, `minItems`, `maxItems`,
+`email` and `option`. Unknown entries produce a warning and are ignored. Literal messages are data,
+not translation keys, and may use only the existing rule placeholders; each literal is limited to
+512 Unicode code points. Resolution order is: a `messageKeys[rule]` translation that the host
+resolves, `messages[rule]`, a host translation of the library default, then the English default.
+The literal is never passed to the translator. The fields do not change rule evaluation or
+submission data.
 
 Captions are literal by default. When `labelKey` is present, renderers ask the host translator for
 that key and use `label` as the fallback when the translator returns the key unchanged. The resolved

@@ -13,6 +13,7 @@ export interface PanelProperty {
   min?: number;
   max?: number;
   editor?: string;
+  advanced?: boolean;
 }
 export interface PropertyPanelModel {
   componentId: string;
@@ -86,6 +87,12 @@ export function createPropertyPanel(
         : Array.isArray(value)
           ? ["minItems", "maxItems"]
           : [];
+  const messageRules = [
+    ...(model.value ? ["required"] : []),
+    ...rules,
+    ...(model.validators?.includes("email") ? ["email"] : []),
+    ...(model.validators?.includes("options") ? ["option"] : []),
+  ];
   for (const [key, kind, group] of base) {
     if (
       (!model.value &&
@@ -102,7 +109,7 @@ export function createPropertyPanel(
       continue;
     append({
       key,
-      kind,
+      kind: key === "defaultValue" && model.type === "number" ? "number" : kind,
       label: `of.builder.${key}`,
       group,
       value: propertyValue(node, key),
@@ -111,7 +118,10 @@ export function createPropertyPanel(
       ...(key === "layout.width" ? { min: 1, max: 12 } : {}),
     });
     if (key === "validation.required")
-      for (const rule of rules)
+      for (const rule of [
+        ...rules,
+        ...(model.type === "number" ? (["step", "decimals"] as const) : []),
+      ])
         append({
           key: `validation.${rule}`,
           kind: rule === "pattern" ? "string" : "number",
@@ -119,10 +129,38 @@ export function createPropertyPanel(
           group,
           value: propertyValue(node, `validation.${rule}`),
           visible: true,
-          ...(rule.endsWith("Length") || rule.endsWith("Items")
+          ...(rule.endsWith("Length") ||
+          rule.endsWith("Items") ||
+          rule === "decimals"
             ? { min: 0 }
             : {}),
+          ...(rule === "decimals" ? { max: 15 } : {}),
         });
+  }
+  for (const rule of messageRules) {
+    const active =
+      rule === "required"
+        ? node.validation?.required === true
+        : rule === "email" || rule === "option"
+          ? true
+          : propertyValue(node, `validation.${rule}`) !== undefined;
+    append({
+      key: `validation.messages.${rule}`,
+      kind: "string",
+      label: `of.builder.validation.message.${rule}`,
+      group: "Validation",
+      value: propertyValue(node, `validation.messages.${rule}`),
+      visible: active,
+    });
+    append({
+      key: `validation.messageKeys.${rule}`,
+      kind: "string",
+      label: `of.builder.validation.messageKey.${rule}`,
+      group: "Validation",
+      value: propertyValue(node, `validation.messageKeys.${rule}`),
+      visible: active,
+      advanced: true,
+    });
   }
   for (const [key, p] of Object.entries(model.properties ?? {})) {
     const visible =

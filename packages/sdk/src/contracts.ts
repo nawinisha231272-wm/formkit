@@ -1,3 +1,5 @@
+import type { ValidationRules } from "@ourform/schema";
+
 export type ShellVariant = "field" | "group" | "inline" | "cell" | "none";
 export interface FocusTarget {
   focus(options?: FocusOptions): void;
@@ -7,6 +9,7 @@ export interface FieldControlProps<V, C> {
   setValue(next: V): void;
   onBlur(): void;
   config: Readonly<C>;
+  validation?: Readonly<ValidationRules>;
   placeholder?: string;
   actions?: { submit(): void; reset(): void; emit(name: string): void };
   state: {

@@ -23,7 +23,7 @@ import {
   snapshot,
   writePath,
 } from "./paths";
-import { validateValue } from "./validation";
+import { resolveValidationMessage, validateValue } from "./validation";
 export class FormSession {
   readonly debug: {
     processorRuns: Record<string, number>;
@@ -429,7 +429,10 @@ export class FormSession {
     this.#runs.delete(id);
     const logic = this.#logic?.state(id);
     entry = logic?.entry ?? entry;
-    const errors = validateValue(entry, value, logic?.required);
+    const errors = this.resolveErrors(
+      entry,
+      validateValue(entry, value, logic?.required),
+    );
     if (
       !entry.model.value ||
       entry.model.value.isEmpty(value) ||
@@ -448,6 +451,10 @@ export class FormSession {
         ]),
       ),
     );
+    const validatorConfig = Object.freeze({
+      ...config,
+      validation: Object.freeze({ ...(entry.node.validation ?? {}) }),
+    });
     const custom = runCustomValidators(
       entry.validators,
       value,
@@ -455,7 +462,7 @@ export class FormSession {
         componentId: id,
         path: entry.path,
         data,
-        config,
+        config: validatorConfig,
         signal: controller.signal,
         providers: this.providers,
       },
@@ -466,10 +473,16 @@ export class FormSession {
       },
     );
     if (!custom.pending)
-      return { errors: [...errors, ...custom.errors], pending: false };
+      return {
+        errors: [...errors, ...this.resolveErrors(entry, custom.errors)],
+        pending: false,
+      };
     this.#runs.set(id, controller);
     const wait = custom.pending.then((customErrors) => {
-      const result = freeze([...errors, ...customErrors]);
+      const result = freeze([
+        ...errors,
+        ...this.resolveErrors(entry, customErrors),
+      ]);
       if (
         !this.#disposed &&
         this.#runs.get(id) === controller &&
@@ -485,7 +498,33 @@ export class FormSession {
       }
       return result;
     });
-    return { errors: [...errors, ...custom.errors], pending: true, wait };
+    return {
+      errors: [...errors, ...this.resolveErrors(entry, custom.errors)],
+      pending: true,
+      wait,
+    };
+  }
+  private resolveErrors(
+    entry: CompiledNode,
+    errors: readonly FieldError[],
+  ): FieldError[] {
+    const rules = entry.node.validation;
+    if (!rules?.messages && !rules?.messageKeys) return [...errors];
+    const locale = this.schema.settings?.locale ?? "en";
+    const translate = (key: string, params: Record<string, unknown>) =>
+      this.providers.localization?.(key, params, locale);
+    const labelKey = entry.node.labelKey;
+    const translatedLabel = labelKey ? translate(labelKey, {}) : undefined;
+    const label =
+      (translatedLabel && translatedLabel !== labelKey
+        ? translatedLabel
+        : undefined) ??
+      entry.node.label ??
+      entry.node.key ??
+      entry.node.id;
+    return errors.map((error) =>
+      resolveValidationMessage(error, rules, label, translate),
+    );
   }
   private cancelAll(): void {
     this.#logic?.dispose();

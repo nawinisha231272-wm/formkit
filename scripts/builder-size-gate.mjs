@@ -5,7 +5,13 @@ import {
   measureLogicConsumers,
   checkLogicConsumers,
 } from "./logic-consumer-size.mjs";
-import { exceedsLimit, fullInitialLimit } from "./builder-size-policy.mjs";
+import {
+  bulkEditorLimit,
+  exceedsLimit,
+  fullInitialLimit,
+  settingsLimit,
+  settingsRetryLimit,
+} from "./builder-size-policy.mjs";
 
 const entrySource =
   'import { createBuilder } from "@ourform/builder"; import { bootstrap5Theme } from "@ourform/themes/bootstrap5"; import { bootstrap5BuilderTheme } from "@ourform/builder/themes/bootstrap5"; globalThis.mountOurFormBuilder = [createBuilder, bootstrap5Theme, bootstrap5BuilderTheme];';
@@ -17,10 +23,12 @@ const limits = {
   json: 8_000,
   map: 10_000,
   logicJsonMap: 28_000,
-  settings: 12_500,
+  settings: settingsLimit,
+  settingsRetry: settingsRetryLimit,
   quickAdd: 3_750,
   commands: 4_500,
-  bulkEditor: 4_800,
+  bulkEditor: bulkEditorLimit,
+  bulkEditorRetry: 4_800,
   planning: 1_750,
   data: 300,
   logicJsonMapSettings: 36_000,
@@ -234,7 +242,7 @@ const checks = [
   [
     "Settings Retry",
     ownedReport.features["settings-retry"].brotli,
-    limits.settings,
+    limits.settingsRetry,
   ],
   ["Command bar", ownedReport.features.commands.brotli, limits.commands],
   [
@@ -250,7 +258,7 @@ const checks = [
   [
     "Bulk editor retry",
     ownedReport.features["bulk-editor-retry"].brotli,
-    limits.bulkEditor,
+    limits.bulkEditorRetry,
   ],
   ["Quick-add", ownedReport.features["quick-add"].brotli, limits.quickAdd],
   [

@@ -156,6 +156,49 @@ test("definition semantic diagnostics include stable component ids", () => {
     ).some((d) => d.code === "duplicate-key"),
   ).toBe(true);
 });
+test("validation message maps are bounded, typed data and warn on unknown rules", () => {
+  const accepted = validateDefinition({
+    ...form,
+    components: [
+      {
+        ...field,
+        validation: {
+          required: true,
+          messages: { required: "😀".repeat(512) },
+          messageKeys: { required: "form.name.required" },
+        },
+      },
+    ],
+  });
+  expect(accepted).toEqual([]);
+  expect(
+    validateDefinition({
+      ...form,
+      components: [
+        { ...field, validation: { messages: { required: "😀".repeat(513) } } },
+      ],
+    }),
+  ).toMatchObject([{ severity: "error", code: "invalid-definition" }]);
+  expect(
+    validateDefinition({
+      ...form,
+      components: [
+        {
+          ...field,
+          validation: {
+            messages: { required: "Required", mystery: "Ignored" },
+          },
+        },
+      ],
+    }),
+  ).toContainEqual(
+    expect.objectContaining({
+      severity: "warning",
+      code: "unknown-validation-message-rule",
+      componentId: "name",
+    }),
+  );
+});
 test("choice options allow an empty draft and explain malformed or duplicate entries", () => {
   const choice = (options: unknown) => ({
     ...form,
@@ -184,6 +227,40 @@ test("choice options allow an empty draft and explain malformed or duplicate ent
   ).toMatchObject([
     { code: "invalid-property", message: "Choice values must be unique." },
   ]);
+});
+test("number step warnings and decimal precision definition bounds are explicit", () => {
+  expect(
+    validateDefinition({
+      ...form,
+      components: [{ ...field, type: "number", validation: { step: 0 } }],
+    }),
+  ).toMatchObject([
+    {
+      severity: "warning",
+      code: "invalid-step",
+      componentId: "name",
+    },
+  ]);
+  expect(
+    validateDefinition({
+      ...form,
+      components: [
+        { ...field, type: "number", validation: { step: 0.001, decimals: 2 } },
+      ],
+    }),
+  ).toMatchObject([
+    {
+      severity: "warning",
+      code: "step-precision",
+      componentId: "name",
+    },
+  ]);
+  expect(
+    validateDefinition({
+      ...form,
+      components: [{ ...field, type: "number", validation: { decimals: 16 } }],
+    })[0]?.code,
+  ).toBe("invalid-definition");
 });
 test("JSON safety and migration harness reject unsupported data without mutation", () => {
   expect(isRecord(null)).toBe(false);

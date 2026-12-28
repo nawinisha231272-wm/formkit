@@ -72,8 +72,10 @@ export function shape(
     return false;
   if (
     typeof value === "string" &&
-    typeof rule.minLength === "number" &&
-    value.length < rule.minLength
+    ((typeof rule.minLength === "number" &&
+      Array.from(value).length < rule.minLength) ||
+      (typeof rule.maxLength === "number" &&
+        Array.from(value).length > rule.maxLength))
   )
     return false;
   if (Array.isArray(value)) {

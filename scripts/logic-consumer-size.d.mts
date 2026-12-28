@@ -8,8 +8,8 @@ export interface FormConsumerSize {
 }
 export const logicConsumerLimits: Readonly<{
   mainNoLogic: 28232;
-  noLogic: 28832;
-  increment: 6000;
+  noLogic: 31300;
+  increment: 7000;
   noLogicFull: 68500;
 }>;
 export function measureLogicConsumers(resolveDir?: string): Promise<{

@@ -69,6 +69,93 @@ test("every legacy fixture compiles/diagnoses consistently; canonical data yield
     s.dispose();
   }
 });
+test("custom validation messages use the same key, literal, host-default and English precedence in Node", async () => {
+  const e = engine();
+  const definition = def([
+    {
+      id: "name",
+      key: "name",
+      type: "text",
+      label: "Name",
+      validation: {
+        required: true,
+        messages: { required: "Please provide {label}." },
+        messageKeys: { required: "form.name.required" },
+      },
+    },
+  ]);
+  const compiled = compileForm(e, definition);
+  expect(compiled.ok).toBe(true);
+  if (!compiled.ok) return;
+  const unresolved = {
+    localization: (key: string) => key,
+  };
+  const literal = await validateSubmission(
+    compiled.form,
+    { name: "" },
+    {
+      providers: unresolved,
+    },
+  );
+  expect(literal.errors[0]?.error).toMatchObject({
+    code: "required",
+    message: "Please provide Name.",
+  });
+  const english = await validateSubmission(
+    compiled.form,
+    { name: "" },
+    { providers: { localization: () => undefined } },
+  );
+  expect(english.errors[0]?.error.message).toBe("Please provide Name.");
+  const translated = await validateSubmission(
+    compiled.form,
+    { name: "" },
+    {
+      providers: {
+        localization: (key, params) =>
+          key === "form.name.required"
+            ? `Translated ${String(params.label)}.`
+            : key,
+      },
+    },
+  );
+  expect(translated.errors[0]?.error.message).toBe("Translated Name.");
+  const hostDefaultDefinition = {
+    ...definition,
+    components: [
+      {
+        ...definition.components[0]!,
+        validation: {
+          required: true,
+          messageKeys: { required: "form.name.required" },
+        },
+      },
+    ],
+  };
+  const hostDefaultCompiled = compileForm(e, hostDefaultDefinition);
+  expect(hostDefaultCompiled.ok).toBe(true);
+  if (!hostDefaultCompiled.ok) return;
+  const hostDefault = await validateSubmission(
+    hostDefaultCompiled.form,
+    { name: "" },
+    {
+      providers: {
+        localization: (key, params) =>
+          key === "of.required" ? `Host ${String(params.label)}.` : key,
+      },
+    },
+  );
+  expect(hostDefault.errors[0]?.error.message).toBe("Host Name.");
+  const englishDefault = await validateSubmission(
+    hostDefaultCompiled.form,
+    { name: "" },
+    { providers: { localization: () => undefined } },
+  );
+  expect(englishDefault.errors[0]?.error.message).toBe("Name is required");
+  const session = e.createSession(compiled.form, { providers: unresolved });
+  expect(await session.validate()).toEqual(literal);
+  session.dispose();
+});
 test("Tier 1 generated schema accepts all good samples and rejects every bad sample in Ajv and runtime", async () => {
   const e = engine();
   const compiled = compileForm(e, load("tier1/registration.json"));

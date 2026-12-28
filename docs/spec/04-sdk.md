@@ -36,7 +36,7 @@ export interface ComponentModel<V = unknown, C = Record<string, unknown>> {
     | readonly ComponentSlot[]
     | ((node: Readonly<ComponentNode>) => readonly ComponentSlot[]);
   expand?: (node: ComponentNode) => ComponentNode[]; // composites
-  validators?: string[]; // names of registered validators always applied
+  validators?: readonly (string | ModelValidator)[]; // trusted model validators plus named engine rules
   builder?: {
     title: string;
     group: string;
@@ -44,6 +44,14 @@ export interface ComponentModel<V = unknown, C = Record<string, unknown>> {
     order?: number;
     rootOnly?: boolean;
   };
+}
+
+export interface ModelValidator {
+  readonly name: string;
+  validate(
+    value: unknown,
+    context: ValidatorContext,
+  ): ValidatorResult | Promise<ValidatorResult>;
 }
 
 export interface ComponentSlot {
@@ -127,6 +135,7 @@ export interface FieldControlProps<V, C> {
   setValue(next: V): void;
   onBlur(): void;
   config: Readonly<C>;
+  validation?: Readonly<ValidationRules>; // readonly node validation rules for native controls
   state: {
     disabled: boolean;
     readOnly: boolean;
@@ -251,7 +260,11 @@ commits, while controls remain responsible for forwarding their supplied state a
 
 ## M06 implemented controls and display composition
 
-ComponentModel/defineField support validators?: readonly string[] referring to engine rules.
+ComponentModel/defineField support named engine validators and trusted `ModelValidator` descriptors
+owned by a component registration. Form JSON can name registered host validators but cannot provide
+executable validator code. `ValidatorContext.config` includes a readonly `validation` snapshot, so
+component-owned rules can share the same headless browser/Node execution path. `FieldControlProps`
+also receives readonly validation rules for native input hints; core remains the enforcement source.
 defineDisplay({type,title,properties,control}) composes a non-value field model and none-shell view without
 a submitted key. Portable FieldControlProps.actions optionally supplies submit/reset/emit(name). The host
 renderer owns these operations; no session is recreated by controls. englishMessages is the shared frozen

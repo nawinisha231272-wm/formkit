@@ -44,6 +44,12 @@ for (const theme of [
     await expect(
       editor.locator('[data-property="properties.options"]'),
     ).toHaveCount(0);
+    await expect(
+      editor.getByLabel("Email error message", { exact: true }),
+    ).toHaveCount(0);
+    await expect(
+      editor.getByLabel("Required translation key", { exact: true }),
+    ).toHaveCount(0);
     await editor.getByLabel("Description", { exact: true }).fill("Shared help");
     await editor.getByRole("button", { name: "Save", exact: true }).click();
     await expect(editor).toHaveCount(0);

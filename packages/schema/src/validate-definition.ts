@@ -10,6 +10,18 @@ import type {
   Diagnostic,
   FormDefinition,
 } from "./types";
+const validationMessageRules = new Set([
+  "required",
+  "minLength",
+  "maxLength",
+  "min",
+  "max",
+  "pattern",
+  "minItems",
+  "maxItems",
+  "email",
+  "option",
+]);
 export function validateUsing(
   input: unknown,
   registry?: DefinitionRegistry,
@@ -35,6 +47,17 @@ export function validateUsing(
       message,
       ...(id === undefined ? {} : { componentId: id }),
     });
+  const warning = (code: string, message: string, id: string) =>
+    diagnostics.push({ severity: "warning", code, message, componentId: id });
+  const decimalPlaces = (value: number) => {
+    const [mantissa, exponentText] = value.toString().toLowerCase().split("e");
+    const exponent = Number(exponentText ?? 0);
+    const fraction = mantissa?.split(".")[1] ?? "";
+    return Math.max(
+      0,
+      fraction.length - exponent - (fraction.match(/0+$/u)?.[0].length ?? 0),
+    );
+  };
   function expressions(v: unknown, id: string): void {
     if (Array.isArray(v)) {
       for (const child of v) expressions(child, id);
@@ -92,6 +115,34 @@ export function validateUsing(
             node.id,
           );
         }
+      if (node.validation?.step !== undefined) {
+        if (node.validation.step <= 0)
+          warning(
+            "invalid-step",
+            "Number step must be greater than zero; the step rule is ignored.",
+            node.id,
+          );
+        else if (
+          node.validation.decimals !== undefined &&
+          decimalPlaces(node.validation.step) > node.validation.decimals
+        )
+          warning(
+            "step-precision",
+            "Number step needs more decimal places than the configured precision.",
+            node.id,
+          );
+      }
+      for (const key of [
+        ...Object.keys(node.validation?.messages ?? {}),
+        ...Object.keys(node.validation?.messageKeys ?? {}),
+      ])
+        if (!validationMessageRules.has(key))
+          diagnostics.push({
+            severity: "warning",
+            code: "unknown-validation-message-rule",
+            message: `Unknown validation message rule "${key}"; its override is ignored.`,
+            componentId: node.id,
+          });
       for (const expr of [
         node.visibleWhen,
         node.disabledWhen,

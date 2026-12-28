@@ -17,7 +17,7 @@ export interface SubmissionSchemaSource {
     parentId?: string;
     model: {
       dataScope?: string;
-      validators?: readonly string[];
+      validators?: readonly unknown[];
       properties?: Record<string, { default?: unknown }>;
       value?: {
         empty(): unknown;
@@ -97,12 +97,25 @@ export function toSubmissionSchema(form: SubmissionSchemaSource): JSONSchema {
         if (rules[key] !== undefined) constraints[key] = rules[key];
       if (rules.min !== undefined) constraints.minimum = rules.min;
       if (rules.max !== undefined) constraints.maximum = rules.max;
-      if (entry.model.validators?.includes("email"))
+      const modelValidators = (entry.model.validators ?? []).map((validator) =>
+        typeof validator === "string"
+          ? validator
+          : isRecord(validator) && typeof validator.name === "string"
+            ? validator.name
+            : "",
+      );
+      if (modelValidators.includes("email"))
         constraints.allOf = [{ pattern: emailPattern }];
-      if (entry.model.validators?.includes("options"))
+      if (modelValidators.includes("options"))
         constraints.enum = (config.options as { value: string }[]).map(
           (option) => option.value,
         );
+      if (
+        rules.step !== undefined &&
+        rules.step > 0 &&
+        (rules.min === undefined || rules.min === 0)
+      )
+        constraints.multipleOf = rules.step;
       const empty = adapter.serialize
         ? adapter.serialize(adapter.empty())
         : adapter.empty();
@@ -142,11 +155,11 @@ export function toSubmissionSchema(form: SubmissionSchemaSource): JSONSchema {
           : { anyOf: [emptySchema, nonempty] };
       if (
         rules.custom?.length ||
-        entry.model.validators?.some((v) => !["email", "options"].includes(v))
+        modelValidators.some((v) => !["email", "options"].includes(v))
       )
         field["x-ourform-validators"] = {
           custom: rules.custom ?? [],
-          model: entry.model.validators ?? [],
+          model: modelValidators,
         };
       if (entry.node.calculate)
         field["x-ourform-calculate"] = entry.node.calculate;
