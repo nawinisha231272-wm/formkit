@@ -87,9 +87,8 @@ If the URL cannot be used or the upload fails, stop and record only the deployme
 status and sanitized error class. Do not print or persist the URL, create another deployment job,
 or retry the upload until the exact failure and current job state have been reviewed.
 
-References: [Amplify CreateDeployment](https://docs.aws.amazon.com/amplify/hosting/APIReference/API_CreateDeployment.html),
-[Amplify StartDeployment](https://docs.aws.amazon.com/amplify/hosting/APIReference/API_StartDeployment.html),
-and [Amplify ZipUpload](https://docs.aws.amazon.com/amplify/latest/APIReference/API_ZipUpload.html).
+References: [Amplify Hosting CreateDeployment](https://docs.aws.amazon.com/amplify/hosting/APIReference/API_CreateDeployment.html)
+and [Amplify Hosting StartDeployment](https://docs.aws.amazon.com/amplify/hosting/APIReference/API_StartDeployment.html).
 
 ## Select/skip and last-known-good
 
