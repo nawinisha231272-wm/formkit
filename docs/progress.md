@@ -4228,7 +4228,7 @@ orphan cleanup at `2026-12-28T17:30:25Z`; job 9 as an owner-approved Codex cance
 `2026-12-28T18:07:40Z` (its origin was unknown); and job 10 as an owner-approved direct coordinator
 AWS session cancellation at `2026-12-28T18:23:14Z`, after an invalid upload endpoint response, to
 permit the direct upload. Actor roles come from the contemporaneous release handoffs; CloudTrail
-confirms successful stop calls. A later read-only ListJobs/GetBranch/CloudTrail review confirmed all
+confirms successful stop calls.
 A 3:49 PM ET read-only ListJobs/GetBranch/CloudTrail review confirmed all 11 jobs were terminal,
 with no pending or active deployment; job 11 was the active successful release.
 
