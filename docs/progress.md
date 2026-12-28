@@ -4204,6 +4204,54 @@ measurements from that run:
 | Standalone builder package         |            30,930 B |            31,600 B |
 
 The candidate is within every measured ceiling. The broader 17-built-in
-Settings→Preview→download→re-import→public Node chain remains separate and pending; no code has
-been pushed yet. The full verify log is `/tmp/ourform-m09e-required-message-full-verify.log` in
-the local work environment.
+Settings→Preview→download→re-import→public Node chain is covered by test-only PR #34 at
+`d78fe85d33441d58d11368a3660694f1f037c279`. Its exact-head push Verify
+[52340624196](https://github.com/nawinisha231272-wm/formkit/actions/runs/52340624196) and PR Verify
+[52340704454](https://github.com/nawinisha231272-wm/formkit/actions/runs/52340704454) passed on
+attempt 1. PR #34 merged into `next` as `c83c0ae084c39404559a999f7273fb8fcc3783de`; post-merge
+Verify [52358948101](https://github.com/nawinisha231272-wm/formkit/actions/runs/52358948101) passed
+on attempt 1 and printed bundle SHA-256
+`d1c5fd10e48105575381902c838620e78d7a37c2979bf8ae284bb05ac568e9b5` (113 files). No product code
+changed in PR #34. The full verify log is
+`/tmp/ourform-m09e-required-message-full-verify.log` in the local work environment.
+
+### PR #33 rolling preview release — 2026-12-28
+
+The owner-approved rolling release for exact source `5df7870e8f2263386d83515e342656079c21e362`
+completed through deployment job 11. The first-attempt post-merge Verify was run `52327394615`;
+its ZIP SHA-256 `7d4044d843a1ca41e0400c0cf7ad6bdf913b4b41d2c4648817cab06c26031efc` matched the
+clean native rebuild (113 files, 1,333,745 bytes). The bundle passed manifest, allowlist and ZIP
+integrity checks. No signed upload URL or credentials are recorded here.
+
+Before deployment, unstarted jobs 8, 9, and 10 were cancelled. The handoff records job 8 as an
+orphan cleanup at `2026-12-28T17:30:25Z`; job 9 as an owner-approved Codex cancellation at
+`2026-12-28T18:07:40Z` (its origin was unknown); and job 10 as an owner-approved direct coordinator
+AWS session cancellation at `2026-12-28T18:23:14Z`, after an invalid upload endpoint response, to
+permit the direct upload. Actor roles come from the contemporaneous release handoffs; CloudTrail
+confirms successful stop calls. A later read-only ListJobs/GetBranch/CloudTrail review confirmed all
+A 3:49 PM ET read-only ListJobs/GetBranch/CloudTrail review confirmed all 11 jobs were terminal,
+with no pending or active deployment; job 11 was the active successful release.
+
+One fresh deployment job (11) received the exact digest-matched ZIP; its upload returned HTTP 200
+and `StartDeployment` was called once. Job 11 completed `SUCCEED` / DEPLOY+VERIFY from
+`2026-12-28T18:24:13.753Z` to `2026-12-28T18:24:26.757Z`. The deployed version is
+`0.9.0-m09c-dev-20261228+5df7870`.
+
+Five anonymous GET checks returned 401: `/`, `builder.html?empty`, `builder.html?approved`,
+`build.json`, and `assets/builder-CLUTHJ38.js`. App and branch Basic Auth remained enabled, auto-build
+remained disabled, and the custom-header configuration hash remained
+`be0bacbbec91478fee2696c1f60a545c99539b19c647eca67b60289010714da8`. The pinned M09c review
+preview remained on job 1 with Basic Auth enabled, auto-build disabled, and its anonymous builder
+route still returning 401. No authenticated remote smoke or rollback drill is claimed.
+
+This release does not complete M09e-1. PR #34 merged as `c83c0ae084c39404559a999f7273fb8fcc3783de`;
+its post-merge Verify `52358948101` passed on attempt 1 and printed bundle SHA-256
+`d1c5fd10e48105575381902c838620e78d7a37c2979bf8ae284bb05ac568e9b5` (113 files). Test-only PR #36
+added Select/Radio choice rename and add checks, then merged as
+`2b724d4f6550490750ff8d2174cda7f0be45a70e`. Its push/PR Verify runs `52369654412` and `52369760018`
+and post-merge Verify `52387439671` all passed on attempt 1; the post-merge run printed bundle
+SHA-256 `268dc5f754b24997437255c27c7f8e692206c4555fb0e2cddcb56f426342e4c3` (113 files). The tests
+were the only code change in PR #36. Owner visual approval of the private gallery remains pending.
+The separate M09c human-review gate and M11 Delete deferral are unchanged.
+
+See the [detailed PR #33 rolling release receipt](reviews/m09e-pr33-rolling-release-job11.md).
