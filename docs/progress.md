@@ -3831,9 +3831,10 @@ claim it complete based only on S1 coverage.
 
 #### Rejected field-editor split prototype
 
-The one field-editor lazy split prototype is archived in
-[`m09e-checkpoint1`](reviews/m09e-checkpoint1/README.md), including its exact patch and measurement
-JSON. It is rejected under the current gates: UI 32,627/32,600, full initial 77,755/77,500,
+The one field-editor lazy split prototype is preserved outside this repository at
+`/private/tmp/m09e-checkpoint1-preserved/` as `field-editor-split.patch`, `measurement.json` and
+`measurement-errors.txt`. The prior relative link to a README is unavailable in this checkout; the
+archive is local evidence and is not included in this PR. It is rejected under the current gates: UI 32,627/32,600, full initial 77,755/77,500,
 Settings 8,515/8,000, bulk 5,158/4,800, and Select transfer 10,982 versus 10,479 unsplit. No cap
 changed. The split is not on this branch; the structured-editor base is preserved on local branch
 `m09e-structured-editors-held` while clean independent slices continue from `75434683`.
@@ -4160,5 +4161,4 @@ The final 500-field work-count test measured 500 index-node visits (11.498 ms on
 the cached index retained the same 500 visits. Bulk Delete, Move and Required each ran 500 child
 commands, published once and created one history entry. Their advisory local times were 57.365,
 302.054 and 152.825 ms respectively. These timings are environment-specific; deterministic counts
-are the acceptance gate. No assertion or deadline changed. S3a + S3b remains local and unpushed
-pending the exact commit, first-attempt push/PR CI, and Claude's final review.
+are the acceptance gate. No assertion or deadline changed. S3a + S3b merged into `next` through PR #31 as `b5da958bafd6d7a6eea002da65f0e072b30c5a5e`. Post-merge Verify [52197600226](https://github.com/nawinisha231272-wm/formkit/actions/runs/52197600226) passed on attempt 1 for that exact SHA; it printed bundle SHA-256 `7b93cdfd6e64285fd55c6f64a8e50e05ab14148e0a65b57f8924f8fd8653e229` (113 files). The clean native release ZIP matched that digest. Rolling preview job 7 then completed DEPLOY and VERIFY successfully; its five anonymous route checks returned 401. The pinned M09c review preview was unchanged. No authenticated remote smoke or rollback drill is claimed.
